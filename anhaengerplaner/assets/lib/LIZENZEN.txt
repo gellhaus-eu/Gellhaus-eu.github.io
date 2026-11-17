@@ -1,0 +1,4 @@
+Lokal eingebundene Bibliotheken und Schriften (keine Verbindung zu fremden Servern):
+- three.js r128 (MIT), assets/three-r128.min.js
+- jsPDF 2.5.1 (MIT)
+- Schriften Archivo und IBM Plex Mono (SIL Open Font License 1.1, ueber Fontsource)

@@ -1,0 +1,1333 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gellhaus Anhängerplaner</title>
+<meta name="robots" content="noindex, nofollow"><!-- © 2026 Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta. Anhängerplaner. Alle Rechte vorbehalten. Nutzung nur auf gellhaus.eu. -->
+<link rel="stylesheet" href="assets/fonts.css">
+<script>/* Handy-Fassung automatisch bei Fingerbedienung auf kleinem Bildschirm, umschaltbar mit ?ui=handy / ?ui=pc (gespeichert). Eingebettet auf gellhaus.eu: Klasse embed, immer hell. */
+(function(){var d=document.documentElement,q=(location.search.match(/[?&]ui=(pc|handy)/)||[])[1],s=null;try{s=localStorage.getItem("ap_ui")}catch(e){}
+var auto=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<=600);
+if(q)try{localStorage.setItem("ap_ui",q)}catch(e){}
+if(q?q==="handy":s?s==="handy":auto)d.classList.add("m");
+if(window.parent!==window){d.classList.add("embed");d.dataset.theme="light"}})();</script>
+<script src="assets/three-r128.min.js"></script>
+<style>
+/* Konzept „Zeichenblatt“ wie im Hallenplaner: links das Modell mit Schriftfeld wie im CAD, rechts die Schritte als ruhige Blätter mit Haarlinien. Gellhaus-Blau ist die einzige Interaktionsfarbe, Tor-Rot nur Signal: Fortschritt, erledigt, Fehler. */
+:root{
+  --bg:#e9edf1; --panel:#ffffff; --panel-2:#f4f6f8; --ink:#101a26; --muted:#5b6978; --line:#d6dce3; --line-2:#e6eaef;
+  --blue:#2c68ae; --blue-ink:#ffffff; --blue-soft:#e8f0fa; --blue-deep:#1a4a82;
+  --red:#b8232f; --red-soft:#fbe7e9;
+  --ok:#237a4b; --ok-soft:#e3f3ea; --warn-bg:#fff6dd; --warn:#6b4b00; --amber:#c98a00;
+  --shadow:0 1px 2px rgba(16,26,38,.06),0 12px 32px -12px rgba(16,26,38,.14);
+  --display:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --body:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r:6px; --r-lg:12px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c1219;--panel:#151d27;--panel-2:#1b2531;--ink:#e9eef3;--muted:#98a6b5;--line:#2a3542;--line-2:#222c37;
+  --blue:#78abe8;--blue-ink:#07131f;--blue-soft:#182a40;--blue-deep:#a9c9f0;--red:#e9707a;--red-soft:#3a1f24;
+  --ok:#6fc492;--ok-soft:#173226;--warn-bg:#35290f;--warn:#f1cf86;--amber:#e7b443;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1219;--panel:#151d27;--panel-2:#1b2531;--ink:#e9eef3;--muted:#98a6b5;--line:#2a3542;--line-2:#222c37;
+  --blue:#78abe8;--blue-ink:#07131f;--blue-soft:#182a40;--blue-deep:#a9c9f0;--red:#e9707a;--red-soft:#3a1f24;
+  --ok:#6fc492;--ok-soft:#173226;--warn-bg:#35290f;--warn:#f1cf86;--amber:#e7b443;--shadow:0 1px 2px rgba(0,0,0,.4),0 12px 32px -12px rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1280px;margin:0 auto;padding-block:12px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.proto{display:block;font-size:12.5px;color:var(--warn);background:var(--warn-bg);border-radius:var(--r);padding:6px 12px;margin-bottom:12px}
+.proto strong{font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 36px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 22px;margin-bottom:18px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--blue) 0 72%,var(--red) 72% 100%)}
+.logo{height:52px;width:auto;max-width:100%;background:#fff;border-radius:4px;padding:4px 6px}
+.claim{font:600 11px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-stretch:112%}
+h1{font-family:var(--display);font-weight:700;font-stretch:112%;font-size:clamp(26px,3.6vw,38px);line-height:1.02;margin:6px 0 0;text-wrap:balance;letter-spacing:-.03em}
+.hero .red{display:block;width:40px;height:3px;background:var(--red);margin:12px 0 10px}
+.sub{color:var(--muted);max-width:60ch;margin:0;font-size:14.5px}
+.usp{list-style:none;margin:0;padding:0 0 0 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:7px;font-size:13.5px;max-width:240px}
+.usp li{display:flex;gap:9px;align-items:baseline}
+.usp li::before{content:"";flex:none;width:14px;height:2px;background:var(--red);transform:translateY(-3px)}
+.hero .mini{display:none;align-items:center;gap:10px;font-weight:500;font-size:14px;color:var(--muted)}
+.hero .mini b{font-family:var(--display);font-weight:700;font-stretch:112%;font-size:16px;color:var(--ink)}
+.hero .mini i{display:inline-block;width:1px;height:18px;background:var(--line)}
+.compact .hero{padding:9px 16px;margin-bottom:14px;grid-template-columns:auto minmax(0,1fr)}
+.compact .hero h1,.compact .hero .sub,.compact .hero .usp,.compact .hero .red,.compact .hero .claim{display:none}
+.compact .hero .mini{display:flex;flex-wrap:wrap;gap:4px 10px}
+.compact .logo{height:36px}
+@media (max-width:900px){.hero{grid-template-columns:auto minmax(0,1fr)}.hero .usp{display:none}}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px}.logo{height:40px;justify-self:start}.compact .hero{grid-template-columns:auto minmax(0,1fr)}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
+@media (max-width:900px){.stage{position:static}}
+.view{position:relative;aspect-ratio:4/3;max-width:100%;background:#dde5ec;touch-action:none;cursor:grab}
+.view canvas{display:block;width:100%!important;height:100%!important}
+.view:active{cursor:grabbing}
+.tools{position:absolute;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;z-index:2;pointer-events:none}
+.tools>*{pointer-events:auto}
+.tools2{position:absolute;right:10px;bottom:36px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;z-index:2;max-width:calc(100% - 20px)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r);background:rgba(255,255,255,.84);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(16,26,38,.12),0 6px 16px -6px rgba(16,26,38,.25)}
+.seg button{font:500 12px var(--body);padding:6px 10px;border-radius:4px;border:0;background:transparent;color:#101a26;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#101a26;color:#fff}
+.seg button:hover{background:rgba(44,104,174,.14)}
+.seg button[aria-pressed="true"]:hover{background:#101a26}
+.seg button[hidden]{display:none}
+@media (max-width:640px){.seg button{padding:6px 7px;font-size:11px}.caption .hintcap{display:none}.tools2{bottom:10px}}
+.caption{position:absolute;left:10px;bottom:8px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;flex-wrap:wrap}
+.caption span{font:500 11px var(--mono);color:#2b3742;background:rgba(255,255,255,.8);padding:3px 8px;border-radius:4px;backdrop-filter:blur(6px)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--panel-2);margin:0}
+.facts div{padding:10px 14px 11px;border-right:1px solid var(--line);min-width:0}
+.facts div:last-child{border-right:0}
+.facts dt{font:600 10.5px var(--display);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:3px}
+.facts dd{margin:0;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:18px;font-weight:600;letter-spacing:-.02em;line-height:1.15;transition:color .4s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.facts dd small{font:500 11px var(--mono);color:var(--muted);margin-left:3px}
+.facts dd.tick{animation:tick .7s ease}
+@keyframes tick{0%{color:var(--red)}100%{color:var(--ink)}}
+@media (max-width:520px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(2){border-right:0}.facts div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.strip button{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--body);border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink);padding:4px 8px;cursor:pointer}
+.strip button:hover{border-color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--amber)}.dot.bad{background:var(--red)}.dot.info{background:var(--blue)}
+
+.steps{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 0 14px;padding:8px 0 2px;--p:0}
+.steps::before{content:"";position:absolute;left:calc(100%/14);right:calc(100%/14);top:19px;height:2px;background:var(--line)}
+.steps::after{content:"";position:absolute;left:calc(100%/14);width:calc((100% - 100%/7) * var(--p,0));top:19px;height:2px;background:var(--red);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.steps button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:0;border:0;background:transparent;font:600 0/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;cursor:pointer}
+.steps button::before{content:attr(data-n);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);border:2px solid var(--line);color:var(--muted);font:600 10.5px var(--mono);transition:transform .2s,background .2s,border-color .2s}
+.steps button[aria-current="step"],.steps button:hover{font-size:10px;gap:6px;color:var(--ink)}
+.steps button[aria-current="step"]::before{background:var(--blue);border-color:var(--blue);color:#fff;transform:scale(1.15);box-shadow:0 0 0 4px var(--blue-soft)}
+.steps button.done::before{content:"✓";background:var(--red);border-color:var(--red);color:#fff}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px 24px;box-shadow:var(--shadow)}
+.card[data-step]:not([hidden]){animation:rise .36s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:520px){.card{padding:18px 16px 20px}}
+.card h2{font-family:var(--display);font-weight:700;font-stretch:108%;font-size:25px;margin:0 0 4px;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+.card .hint{color:var(--muted);margin:0 0 18px;font-size:14.5px;max-width:62ch}
+.card .hint a,.nolink a{color:var(--blue)}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+legend,.lbl{display:flex;align-items:center;gap:8px;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(--line-2);width:100%}
+legend::before,.lbl::before{content:"";width:6px;height:6px;background:var(--red);flex:none}
+
+.choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.choices.wide{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.choice{position:relative;min-width:0}
+.choice input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;z-index:1}
+.choice span{position:relative;display:block;border:1px solid var(--line);border-radius:var(--r);padding:11px 13px;font-size:14.5px;height:100%;background:var(--panel);transition:border-color .15s,background .15s,box-shadow .15s}
+.choice span em{display:block;font-style:normal;color:var(--muted);font-size:13px;margin-top:2px;line-height:1.35}
+.choice span i{display:block;font-style:normal;font:500 11.5px var(--mono);color:var(--blue-deep);margin-top:6px}
+.choice span svg{display:block;width:100%;height:auto;margin-bottom:8px;color:var(--ink)}
+.choice:hover span{border-color:var(--muted)}
+.choice input:checked+span{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:var(--blue-soft)}
+.choice input:checked+span::after{content:"";position:absolute;right:-1px;top:-1px;border-style:solid;border-width:0 22px 22px 0;border-color:transparent var(--blue) transparent transparent;border-top-right-radius:var(--r)}
+.choice input:focus-visible+span{outline:2px solid var(--blue);outline-offset:2px}
+.choice input:disabled+span{opacity:.45;cursor:not-allowed}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{position:relative;width:44px;height:36px}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.sw span{display:block;width:100%;height:100%;border-radius:4px;border:1px solid rgba(0,0,0,.2)}
+.sw input:checked+span{outline:2px solid var(--blue);outline-offset:2px}
+.sw input:focus-visible+span{outline:2px solid var(--ink);outline-offset:2px}
+.swname{font:500 12px var(--mono);color:var(--muted);margin-top:6px}
+
+.range{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center;margin-bottom:14px}
+.range label{grid-column:1/-1;font-weight:500;font-size:13.5px;display:flex;justify-content:space-between;gap:8px}
+.range label span{font-weight:500;color:var(--muted);font-family:var(--mono);font-size:12px}
+input[type=range]{width:100%;accent-color:var(--blue);min-width:0;height:28px}
+input[type=number],input[type=text],input[type=email],input[type=tel],select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;min-width:0}
+input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+.num{display:flex;align-items:center;gap:6px;font:500 13px var(--body);color:var(--muted)}
+.num input{text-align:right;font:600 16px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--panel-2)}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.row2{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.field label{font-weight:500;font-size:13.5px}
+.field small{color:var(--muted);font-size:12.5px}
+.checks{display:flex;flex-direction:column;gap:9px}
+.checks label{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;cursor:pointer}
+.checks label em{font-style:normal;color:var(--muted);font-size:13px}
+.checks input{margin-top:4px;accent-color:var(--blue)}
+
+.loads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ld{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:13.5px;min-width:0;background:var(--panel);transition:border-color .15s,background .15s}
+.ld small{color:var(--muted);font:500 11px var(--mono);line-height:1.35}
+.ld .ctl{display:flex;align-items:center;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:auto;width:max-content}
+.ld button{width:30px;height:30px;border:0;background:var(--panel-2);color:var(--ink);font-size:16px;cursor:pointer}
+.ld button:hover{background:var(--blue-soft);color:var(--blue-deep)}
+.ld output{font:600 14px var(--mono);min-width:3ch;text-align:center;padding:0 4px}
+.ld.on{border-color:var(--blue);background:var(--blue-soft)}
+.suggest{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:10px 12px;margin-top:12px;font-size:14px}
+.suggest b{font-family:var(--mono);font-weight:600;color:var(--blue-deep)}
+
+.checklist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:4px 0 18px}
+.checklist div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.checklist div:last-child{border-bottom:0}
+.checklist div b{font-weight:600}
+.checklist div em{font-style:normal;color:var(--muted);display:block;font-size:12.5px}
+.checklist div code{font:500 12px var(--mono);color:var(--ink);white-space:nowrap}
+.checklist .dot{transform:translateY(-1px)}
+
+.btn{font:500 14.5px var(--body);padding:10px 16px;border-radius:var(--r);cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:background .15s,border-color .15s,transform .15s}
+.btn:hover{border-color:var(--muted);background:var(--panel-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:var(--blue-ink);box-shadow:0 1px 2px rgba(44,104,174,.3),0 8px 20px -8px rgba(44,104,174,.5)}
+.btn.primary:hover{background:var(--blue-deep);border-color:var(--blue-deep);transform:translateY(-1px)}
+.btn.small{font-size:12.5px;padding:6px 11px}
+.btn.ghost{border-color:transparent;color:var(--muted);background:transparent}
+.err{color:var(--red);font-size:13.5px;min-height:1em;margin:6px 0 0}
+.nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:nowrap;position:sticky;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:30;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;box-shadow:var(--shadow);margin-top:14px}
+.zone{display:flex;gap:10px;align-items:flex-start;background:var(--blue-soft);border-left:3px solid var(--blue);border-radius:0 var(--r) var(--r) 0;padding:10px 12px;font-size:13.5px;margin:4px 0 14px}
+.zone.warn{background:var(--warn-bg);border-left-color:var(--amber);color:var(--warn)}
+.sheet{font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre-wrap;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:16px;overflow-x:auto;margin:12px 0}
+.okline{color:var(--ok);font-weight:600;display:inline-block;background:var(--ok-soft);padding:8px 12px;border-radius:var(--r);font-size:14.5px}
+.note{font-size:13px;color:var(--muted)}
+.nolink{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.code{font-family:var(--mono);font-size:12px;word-break:break-all;background:var(--panel-2);border:1px dashed var(--line);border-radius:var(--r);padding:8px 10px;margin:6px 0}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+.svc div{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;font-size:13px;min-width:0}
+.svc b{display:block;font-family:var(--display);font-weight:600;font-size:14px;margin-bottom:2px}
+@media (max-width:520px){.svc{grid-template-columns:minmax(0,1fr)}}
+details.acc{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--panel);overflow:hidden}
+details.acc[open]{border-color:var(--muted)}
+details.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:600;font-size:14.5px}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::before{content:"";width:6px;height:6px;background:var(--red);flex:none}
+details.acc summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .25s;flex:none}
+details.acc[open] summary::after{transform:rotate(-135deg)}
+details.acc summary .cnt{font:500 11px var(--mono);color:var(--blue-deep);background:var(--blue-soft);border-radius:4px;padding:3px 7px}
+details.acc summary .cnt:empty{display:none}
+details.acc .inner{padding:0 14px 14px}
+footer.ft{margin-top:28px;border-top:1px solid var(--line);padding-top:12px;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ================= Startfassung (2026-11-17): Danke-Seite, Einbettung, Handy ================= */
+#sent .okline{display:block;margin:0 0 4px}
+.mailbox{border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;margin:12px 0;background:var(--panel-2)}
+.mb-h{margin:0 0 8px}
+.mb-steps{margin:0 0 12px;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
+.mb-steps .btn{margin:4px 6px 0 0;text-decoration:none;display:inline-block}
+#mbText{width:100%;font:12px/1.5 var(--mono);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:10px;resize:vertical}
+#shot{width:100%;border:1px solid var(--line);border-radius:var(--r);margin-top:8px}
+.note.rw{margin:-8px 0 16px}
+.m-only,.mstart{display:none}
+.uisw{margin:0 0 6px;width:100%;font-size:13px}.uisw a{color:var(--muted)}
+/* Eingebettet auf gellhaus.eu: Die Website hat eigene Überschrift, also keine Kopfzeile; Vorschau und Leiste werden per Skript nachgeführt */
+.embed body::before{display:none}
+.embed .hero{display:none}
+.embed .wrap{padding-block:0 16px}
+.embed .stage{position:relative;top:auto}
+.embed .nav{position:relative;bottom:auto}
+/* Handy auf gellhaus.eu: Startkachel, der Planer öffnet bildschirmfüllend in einem neuen Tab */
+html.m.embed .wrap{display:none}
+html.m.embed .mstart{display:block;max-width:520px;margin:0 auto;padding:22px 18px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-lg);text-align:center}
+.mstart .mlogo{height:44px;width:auto}
+.mstart h2{font:700 24px var(--display);font-stretch:108%;margin:12px 0 6px}
+.mstart p{color:var(--muted);margin:0 0 16px}
+.mstart .btn{min-height:50px;width:100%;font-size:16px}
+/* Handy-Fassung */
+html.m:not(.embed) .m-only{display:block}
+html.m:not(.embed),html.m:not(.embed) body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.m body{margin:0}
+html.m:not(.embed) .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0;max-width:none}
+html.m .hero{display:none}
+html.m .grid{flex:1;min-height:0;display:flex;flex-direction:column;gap:0}
+html.m .stage{flex:none;position:relative;top:auto;height:36vh;height:36dvh;padding-top:env(safe-area-inset-top,0px);border:0;border-radius:0;box-shadow:none}
+html.m .facts,html.m .strip,html.m .caption{display:none}
+html.m .view{aspect-ratio:auto;height:100%}
+html.m .tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;left:0;right:0;top:8px;padding:0 10px}
+html.m .tools::-webkit-scrollbar{display:none}
+html.m .seg{flex:none}
+html.m .seg button{min-height:44px;min-width:44px;font-size:13px;padding:0 11px}
+html.m .tools2{bottom:auto;top:62px;right:10px}
+html.m .mpill{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;font:600 13px var(--body);color:#101a26;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 2px 10px rgba(0,0,0,.16);pointer-events:none;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden}
+html.m .mpill:empty{display:none}
+html.m #cfg{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 0 calc(92px + env(safe-area-inset-bottom,0px));background:var(--bg);border-radius:16px 16px 0 0;margin-top:-12px;position:relative;z-index:3;box-shadow:0 -6px 18px rgba(0,0,0,.12)}
+html.m .steps{display:none}
+html.m .mbar{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 16px 8px;border-bottom:1px solid var(--line-2);border-radius:16px 16px 0 0}
+html.m .mhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+html.m .mhead b{font:700 17px var(--display);font-stretch:108%}
+html.m .mcall{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:22px;background:var(--blue);color:#fff;flex:none}
+html.m .mq{display:flex;gap:6px;margin:4px 0 2px}
+html.m .mq:empty{display:none}
+html.m .mq i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s,background .2s}
+html.m .mq i.on{width:20px;background:var(--blue)}
+html.m .mq i.done{background:color-mix(in srgb,var(--blue) 40%,transparent)}
+html.m .qh{display:none!important}
+html.m .card{border:0;border-radius:0;box-shadow:none;padding:14px 16px 20px;background:var(--bg)}
+html.m .card h2{font-size:22px}
+html.m .card .hint{font-size:14px;margin-bottom:12px}
+html.m #mainNav{position:fixed;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom,0px));margin:0;z-index:40}
+html.m #mainNav .btn{min-height:50px;font-size:16px}
+html.m #mainNav #next{flex:1}
+html.m .choice span{min-height:48px}
+html.m .ld button{width:44px;height:44px}
+html.m input[type=range]{height:44px}
+html.m input[type=number],html.m input[type=text],html.m input[type=email],html.m input[type=tel],html.m select,html.m textarea{font-size:16px;min-height:44px}
+html.m .checks label{min-height:44px;align-items:center}
+html.m input[type=checkbox]{width:22px;height:22px;flex:none}
+html.m details.acc summary{min-height:48px}
+html.m .btn.small{min-height:44px;font-size:14px}
+html.m .sw{width:48px;height:44px}
+html.m .nolink a,html.m .card .hint a{display:inline-block;padding:11px 0;margin:-11px 0}
+html.m .strip button{min-height:44px}
+html.m .ft{margin:24px 16px 0;padding-top:12px}
+html.m .uisw a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--panel-2);text-decoration:none;font-weight:600}
+</style>
+</head><body>
+
+<div class="mstart" id="mStart"><img class="mlogo" src="assets/logo-blau.png" alt="Gellhaus Fahrzeugbau" height="44"><h2>Anhängerplaner</h2><p>Planen Sie Ihren Anhänger oder Auflieger in 3D: Ladung, Bauart, Maße und Aufbau. Am Ende schicken Sie uns Ihre Anfrage mit Datenblatt.</p><button type="button" class="btn primary" id="mStartBtn">Anhängerplaner öffnen</button></div>
+<div class="wrap" id="app">
+
+  <header class="hero">
+    <img class="logo" src="assets/logo.png" alt="Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH &amp; Co. KG">
+    <div class="mini"><i></i><b>Anhängerplaner</b><span id="miniStep"></span></div>
+    <div>
+      <div class="claim">Seit 1956 · Fahrzeugbau aus Vechta</div>
+      <h1>Ihr Anhänger.<br>Nach Maß gebaut.</h1>
+      <span class="red"></span>
+      <p class="sub">Sagen Sie uns, was Sie transportieren. Der Planer schlägt Bauart, Ladefläche und Gesamtgewicht vor, prüft Maße, Achslast, Rampenwinkel und Führerschein und zeigt Ihren Anhänger live in 3D.</p>
+    </div>
+    <ul class="usp"><li>Anhänger und Auflieger aus eigener Fertigung</li><li>Sonderbau nach Ihrer Zeichnung</li><li>TÜV, SP und Bremsendienst im Haus</li></ul>
+  </header>
+
+  <div class="grid">
+    <section class="stage" aria-label="3D-Vorschau des Anhängers">
+      <div class="view" id="view">
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Blickrichtung">
+            <button type="button" data-v="persp" aria-pressed="true">3D</button>
+            <button type="button" data-v="side" aria-pressed="false">Seite</button>
+            <button type="button" data-v="top" aria-pressed="false">Oben</button>
+            <button type="button" data-v="under" aria-pressed="false" title="Blick von unten auf Achsen und Rahmen">Unten</button>
+          </div>
+          <div class="seg" role="group" aria-label="Einblendungen">
+            <button type="button" id="tDim" aria-pressed="true">Maße</button>
+            <button type="button" id="tLoad" aria-pressed="true">Ladung</button>
+            <button type="button" id="tZug" aria-pressed="true">Zugfahrzeug</button>
+          </div>
+        </div>
+        <div class="tools2">
+          <div class="seg" role="group" aria-label="Bewegen">
+            <button type="button" id="aRamp" aria-pressed="false">Rampen</button>
+            <button type="button" id="aTilt" aria-pressed="false">Kippen</button>
+            <button type="button" id="aDoor" aria-pressed="false">Bordwände</button>
+            <button type="button" id="tReset" title="Ansicht zurücksetzen">↺</button>
+          </div>
+        </div>
+        <div class="mpill m-only" id="mPill" aria-live="polite"></div><div class="caption"><span id="cap">–</span><span class="hintcap">ziehen = drehen · rollen = zoomen</span></div>
+      </div>
+      <dl class="facts">
+        <div><dt>Ladefläche</dt><dd id="fA">–</dd></div>
+        <div><dt title="Geschätzter Richtwert. Verbindliche Werte nennen wir im Angebot.">Nutzlast ca.</dt><dd id="fN">–</dd></div>
+        <div><dt>Zul. Gesamtgew.</dt><dd id="fZ">–</dd></div>
+        <div><dt>Länge ü. a.</dt><dd id="fL">–</dd></div>
+      </dl>
+      <div class="strip" id="strip" aria-live="polite"></div>
+    </section>
+
+    <form id="cfg" novalidate>
+      <nav class="steps" id="stepNav" aria-label="Schritte"></nav>
+      <div class="mbar m-only"><div class="mhead"><b id="mStepT"></b><a class="mcall" href="tel:+4944413804" aria-label="Gellhaus anrufen: 0 44 41 / 38 04"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></a></div><div class="mq" id="mq" aria-hidden="true"></div></div>
+
+      <!-- 1 Einsatz -->
+      <div class="card" data-step="0">
+        <h2>Was wollen Sie transportieren?</h2>
+        <p class="hint">Wählen Sie Zugfahrzeug und Ladung. Daraus schlagen wir Bauart, Ladefläche und Gesamtgewicht vor. Alles lässt sich danach ändern. <a href="#" id="skipToType">Ich weiß schon, welche Bauart ich brauche</a></p>
+        <fieldset><legend>Womit ziehen Sie?</legend>
+          <div class="choices" id="zugChoices"></div>
+          <details class="acc" style="margin-top:10px"><summary><span>Angaben aus dem Fahrzeugschein</span><em class="cnt">optional</em></summary><div class="inner"><div class="row2">
+            <div class="field"><label for="anh">Zulässige Anhängelast laut Fahrzeugschein</label><div class="num"><input type="number" id="anh" data-k="anh" min="0.5" max="60" step="0.1">t</div><small id="anhHint">Feld O.1 im Fahrzeugschein</small></div>
+            <div class="field"><label for="zugZgg">Zulässiges Gesamtgewicht Zugfahrzeug</label><div class="num"><input type="number" id="zugZgg" data-k="zugZgg" min="1" max="44" step="0.1">t</div><small>Feld F.2, für die Führerschein-Prüfung</small></div>
+          </div></div></details>
+        </fieldset>
+        <fieldset><legend>Ladung</legend>
+          <div class="loads" id="loads"></div>
+          <details class="acc" id="moreLoads" style="margin-top:10px"><summary><span>Weitere Ladung und Schüttgut</span><em class="cnt" id="moreCnt"></em></summary><div class="inner"><div class="loads" id="loads2"></div><div class="row2" style="margin-top:10px">
+            <div class="field"><label for="m3">Schüttgut</label><div class="num"><input type="number" id="m3" data-k="m3" min="0" max="80" step="1">m³</div></div>
+            <div class="field"><label for="dens">Material</label><select id="dens" data-k="dens"><option value="1.6">Sand, Kies, Schotter (1,6 t/m³)</option><option value="1.4">Erde, Bauschutt (1,4 t/m³)</option><option value="0.75">Getreide (0,75 t/m³)</option><option value="0.35">Mais- oder Grashäcksel (0,35 t/m³)</option><option value="0.3">Holzhackschnitzel (0,3 t/m³)</option></select></div>
+          </div></div></details>
+          <div class="suggest" id="suggest" hidden></div>
+        </fieldset>
+        <p class="nolink">Sie haben eine Planung gespeichert? <a href="#" id="loadCodeLink">Code einfügen</a></p>
+        <div id="loadCodeBox" hidden><div class="field"><label for="codeIn">Planungs-Code</label><textarea id="codeIn" rows="2"></textarea></div><button type="button" class="btn small" id="codeLoad">Planung laden</button><p class="err" id="codeErr"></p></div>
+      </div>
+
+      <!-- 2 Bauart -->
+      <div class="card" data-step="1" hidden>
+        <h2>Welche Bauart?</h2>
+        <p class="hint">Jede Bauart bauen wir mit freien Maßen. Ausgegraut ist, was nicht zu Ihrem Zugfahrzeug passt. Sonderbauten wie Verkaufs-, Ausstellungs- oder Toilettenanhänger beschreiben Sie im letzten Schritt.</p>
+        <div id="typeGroups"></div>
+      </div>
+
+      <!-- 3 Maße -->
+      <div class="card" data-step="2" hidden>
+        <h2>Maße und Gewicht</h2>
+        <p class="hint" id="dimHint">Innenmaße der Ladefläche. Die Prüfung darunter rechnet bei jeder Änderung mit.</p>
+        <div id="dimRanges"></div>
+        <div class="lbl">Prüfung</div>
+        <div class="checklist" id="checklist"></div>
+        <p class="note rw">Leergewicht und Nutzlast sind geschätzte Richtwerte. Verbindliche Werte nennen wir Ihnen im Angebot.</p>
+      </div>
+
+      <!-- 4 Aufbau -->
+      <div class="card" data-step="3" hidden>
+        <h2>Aufbau</h2>
+        <p class="hint">Bordwände, Boden, Rampen und Kipper. Mit den Knöpfen unter dem Modell sehen Sie Rampen und Kipper in Bewegung.</p>
+        <div id="aufbauBox"></div>
+      </div>
+
+      <!-- 5 Fahrwerk -->
+      <div class="card" data-step="4" hidden>
+        <h2>Fahrwerk und Kupplung</h2>
+        <p class="hint">Bremse und Kupplung stellen wir passend zum Gewicht und zum Zugfahrzeug ein. Unter „Unten“ im Modell sehen Sie Achsen und Rahmen.</p>
+        <div id="fahrBox"></div>
+      </div>
+
+      <!-- 6 Ausstattung -->
+      <div class="card" data-step="5" hidden>
+        <h2>Ausstattung und Farbe</h2>
+        <p class="hint">Alles optional. Was Sie hier nicht finden, schreiben Sie in die Anfrage.</p>
+        <div id="ausBox"></div>
+      </div>
+
+      <!-- 7 Anfrage -->
+      <div class="card" data-step="6" hidden>
+        <h2>Ihre Anfrage</h2>
+        <p class="hint">Prüfen Sie das Datenblatt und senden Sie die Anfrage. Wir melden uns innerhalb von zwei Werktagen mit Rückfragen oder einem Angebot.</p>
+        <div class="lbl">Datenblatt</div>
+        <div class="sheet" id="sheet"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px"><button type="button" class="btn small" id="copySheet">Datenblatt kopieren</button><button type="button" class="btn small" id="copyCode">Planungs-Code kopieren</button><button type="button" class="btn small" id="pdfBtn">PDF-Datenblatt speichern</button><span class="note" id="copyMsg"></span></div>
+        <div class="lbl">Nach dem Kauf bei uns</div>
+        <div class="svc"><div><b>TÜV und SP</b>Hauptuntersuchung und Sicherheitsprüfung bei uns in Vechta.</div><div><b>Bremsendienst</b>Auflauf- und Druckluftbremsen, Ersatzteile, Reparatur.</div><div><b>Umbau</b>Später verlängern, Rampen nachrüsten, neu beschichten.</div></div>
+        <div id="kBox" class="qb">
+        <div class="row2">
+          <div class="field"><label for="kName">Name *</label><input type="text" id="kName" autocomplete="name"></div>
+          <div class="field"><label for="kFirma">Firma oder Betrieb</label><input type="text" id="kFirma" autocomplete="organization"></div>
+          <div class="field"><label for="kTel">Telefon *</label><input type="tel" id="kTel" autocomplete="tel"></div>
+          <div class="field"><label for="kMail">E-Mail</label><input type="email" id="kMail" autocomplete="email"></div>
+          <div class="field"><label for="kOrt">PLZ und Ort</label><input type="text" id="kOrt" autocomplete="postal-code"></div>
+          <div class="field"><label for="art">Projekt</label><select id="art" data-k="art"><option value="neu">Neubau nach Maß</option><option value="zeich">Sonderbau nach Zeichnung</option><option value="umbau">Umbau oder Reparatur eines vorhandenen Anhängers</option></select></div>
+          <div class="field"><label for="kWann">Wann brauchen Sie den Anhänger?</label><select id="kWann"><option>So schnell wie möglich</option><option selected>In etwa 3 Monaten</option><option>In etwa 6 Monaten</option><option>Später, erst informieren</option></select></div>
+        </div>
+        <div class="field"><label for="kMsg">Sonderwünsche, Sonderbau, Fragen</label><textarea id="kMsg" rows="3" placeholder="z. B. Verkaufsanhänger mit Klappe, Toilettenwagen, eigene Zeichnung, vorhandenen Anhänger umbauen"></textarea></div>
+        <div class="field"><label for="kFiles">Zeichnung oder Fotos (optional)</label><input type="file" id="kFiles" multiple accept="image/*,.pdf,.dxf,.dwg"><small id="kFilesMsg"></small></div>
+        <div class="checks"><label><input type="checkbox" id="kDs"> Ich bin einverstanden, dass Gellhaus meine Angaben zur Bearbeitung der Anfrage speichert. *</label></div>
+        <p class="err" id="sendErr"></p>
+        </div>
+        <div id="sent" hidden>
+          <p class="okline" id="okline"></p>
+          <div class="mailbox" id="sendFail">
+            <p class="mb-h"><b>Letzter Schritt: Anfrage an uns schicken</b></p>
+            <ol class="mb-steps">
+              <li>Text kopieren <button type="button" class="btn small primary" id="mbCopy">Text kopieren</button></li>
+              <li>In einer neuen E-Mail an <b>info@gellhaus.eu</b> einfügen und absenden <button type="button" class="btn small" id="mbAddr">Adresse kopieren</button> <a class="btn small" id="mbOpen" target="_top" rel="noopener" href="mailto:info@gellhaus.eu">E-Mail-Programm öffnen</a></li>
+              <li>Gern das PDF-Datenblatt und Ihre Zeichnung oder Fotos anhängen <button type="button" class="btn small" id="mbPdf">PDF speichern</button></li>
+            </ol>
+            <textarea id="mbText" readonly rows="10" aria-label="Text Ihrer Anfrage"></textarea>
+            <p class="note" id="mbMsg" aria-live="polite"></p>
+          </div>
+          <img id="shot" alt="3D-Ansicht Ihres Anhängers" hidden>
+          <p><button type="button" class="btn small" id="backEdit">Planung ändern</button></p>
+        </div>
+      </div>
+
+      <div class="nav" id="mainNav">
+        <button type="button" class="btn ghost" id="prev">Zurück</button>
+        <button type="button" class="btn primary" id="next">Weiter</button>
+      </div>
+    </form>
+  </div>
+
+  <footer class="ft"><p class="uisw" id="uiSwP" hidden><a href="#" id="uiSw"></a></p><span>© 2026 Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH &amp; Co. KG · Visbeker Damm 158 · 49377 Vechta</span><span>Richtwerte nach StVZO und FeV, ohne Gewähr. Kein Angebot.</span></footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)];
+/* Nutzung nur auf gellhaus.eu und in der Ablage bei GitHub Pages. Auf fremden Domains zeigt die Seite nur einen Hinweis. */
+const ALLOWED=["gellhaus.eu","gellhaus-eu.github.io","localhost","127.0.0.1"];
+if(!ALLOWED.some(d=>location.hostname===d||location.hostname.endsWith("."+d))&&location.protocol!=="file:"){
+  document.body.innerHTML='<div style="max-width:560px;margin:80px auto;padding:32px;font-family:system-ui,sans-serif;line-height:1.5;border:1px solid #ccd3da;border-radius:12px"><h1 style="font-size:22px;margin:0 0 12px">Anhängerplaner der Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH &amp; Co. KG</h1><p>Dieser Planer ist nur auf <a href="https://www.gellhaus.eu">gellhaus.eu</a> verfügbar. Eine Nutzung oder Einbindung auf anderen Seiten ist nicht gestattet.</p></div>';
+  throw new Error("Anhängerplaner: nicht freigegebene Domain");
+}
+const EMBED=document.documentElement.classList.contains("embed");
+const MOB=document.documentElement.classList.contains("m");
+const EMB={vp:null};
+let sending=false,GPU={soft:false,weak:false,eco:false};
+
+const de=(v,d=2)=>Number(v).toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- Stammdaten ---------- */
+const ZUG={
+  pkw:{name:"Pkw / SUV",sub:"Kugelkopf, bis 3,5 t",kat:"pkw",anh:2.0,zgg:2.4,len:4.8},
+  van:{name:"Transporter / Pick-up",sub:"Kugelkopf, bis 3,5 t",kat:"pkw",anh:3.0,zgg:3.5,len:5.9},
+  lkw:{name:"Lkw",sub:"Zugöse, Anhänger über 3,5 t",kat:"lkw",anh:24,zgg:26,len:8.8},
+  trak:{name:"Traktor",sub:"Zugöse oder K80, 40 km/h",kat:"lkw",anh:20,zgg:12,len:5.2},
+  szm:{name:"Sattelzugmaschine",sub:"Königszapfen, Auflieger",kat:"sattel",anh:40,zgg:18,len:6.0}
+};
+const ART={neu:"Neubau nach Maß",zeich:"Sonderbau nach Zeichnung",umbau:"Umbau oder Reparatur"};
+const ARTSUB={neu:"wir planen mit Ihnen",zeich:"Ihre Skizze, unsere Statik",umbau:"vorhandener Anhänger"};
+const LOADS=[
+  {id:"mb18",name:"Minibagger 1,8 t",kind:"bagger",l:3.7,w:1.0,h:2.3,t:1.8,ramp:17},
+  {id:"mb35",name:"Minibagger 3,5 t",kind:"bagger",l:4.6,w:1.55,h:2.5,t:3.5,ramp:17},
+  {id:"b8",name:"Kompaktbagger 8 t",kind:"bagger",l:6.1,w:2.3,h:2.6,t:8,ramp:15},
+  {id:"mob14",name:"Mobilbagger 14 t",kind:"mobil",l:7.4,w:2.5,h:3.1,t:14.5,ramp:12},
+  {id:"kb25",name:"Kettenbagger 25 t",kind:"bagger",l:9.6,w:2.8,h:3.0,t:25,ramp:15},
+  {id:"rl5",name:"Radlader 5 t",kind:"radlader",l:5.3,w:1.9,h:2.6,t:5,ramp:15},
+  {id:"tl7",name:"Teleskoplader 7 t",kind:"radlader",l:4.9,w:2.3,h:2.45,t:7,ramp:14},
+  {id:"gs3",name:"Gabelstapler 3 t",kind:"stapler",l:3.7,w:1.2,h:2.2,t:4.6,ramp:10},
+  {id:"tr150",name:"Traktor 150 PS",kind:"traktor",l:4.9,w:2.5,h:3.0,t:7,ramp:15},
+  {id:"pkw",name:"Pkw",kind:"pkw",l:4.6,w:1.85,h:1.5,t:1.6,ramp:10},
+  {id:"pal",name:"Europaletten",kind:"palette",l:1.2,w:0.8,h:1.2,t:0.6,stack:1},
+  {id:"rund",name:"Rundballen Ø 1,5 m",kind:"rund",l:1.5,w:1.2,h:1.5,t:0.35,stack:3},
+  {id:"quad",name:"Quaderballen 2,4 m",kind:"quader",l:2.4,w:1.2,h:0.9,t:0.45,stack:3}
+];
+const L_=id=>LOADS.find(x=>x.id===id);
+const TOPLOADS={pkw:["mb18","mb35","pkw","pal"],lkw:["b8","mob14","rl5","tr150","pal","rund"],sattel:["b8","mob14","kb25","pal"]};
+/* Bauarten: Bereiche [min,max,Standard]. layout: wo die Achsen sitzen. */
+const TYPES={
+  p_tief:{kat:"pkw",name:"Tieflader",sub:"Räder neben der Ladefläche, niedrige Ladekante",L:[2.0,4.0,3.0],B:[1.0,1.6,1.5],h:[0.42,0.55,0.48],ax:[1,2,2],zgg:[0.75,2.7,2.0],bord:[0,0.6,0.35],auf:["offen","plane","gitter"],ramps:["keine","steck"],wR:0.27,wW:0.17,layout:"outside",D:1.5,cH:0.45,boden:"siebdruck",aufH:[0.8,1.8,1.4],rampLen:[1.2,2.2,1.6]},
+  p_hoch:{kat:"pkw",name:"Hochlader-Pritsche",sub:"Räder unter der Ladefläche, breite Pritsche",L:[2.5,6.0,4.0],B:[1.5,2.2,2.0],h:[0.62,0.8,0.68],ax:[1,3,2],zgg:[1.3,3.5,3.0],bord:[0,0.6,0.35],auf:["offen","plane","gitter"],ramps:["keine","steck"],wR:0.29,wW:0.18,layout:"center",D:1.6,cH:0.45,boden:"siebdruck",aufH:[1.0,2.1,1.6],rampLen:[1.5,2.5,2.0]},
+  p_kipper:{kat:"pkw",name:"Kipper",sub:"Rückwärts- oder Dreiseitenkipper",L:[2.5,4.2,3.3],B:[1.5,2.0,1.85],h:[0.68,0.85,0.75],ax:[1,2,2],zgg:[1.5,3.5,3.0],bord:[0.3,0.8,0.35],auf:["offen","gitter"],ramps:["keine"],kipp:["rueck","drei"],wR:0.29,wW:0.18,layout:"center",D:1.6,cH:0.45,boden:"stahl",aufH:[0.6,1.0,0.8],rampLen:[1.5,2.5,2.0]},
+  p_masch:{kat:"pkw",name:"Maschinentransporter",sub:"Tiefe Ladefläche, Klapprampen für Minibagger",L:[3.0,5.0,4.0],B:[1.5,2.0,1.8],h:[0.38,0.6,0.46],ax:[2,3,2],zgg:[2.0,3.5,3.5],bord:[0,0.3,0.1],auf:["offen"],ramps:["klapp","keine"],wR:0.24,wW:0.18,layout:"center",D:1.7,cH:0.45,boden:"holz",aufH:[1,1,1],rampLen:[1.4,2.4,2.0]},
+  p_auto:{kat:"pkw",name:"Fahrzeugtransporter",sub:"Plattform mit Auffahrschienen, optional kippbar",L:[4.0,6.0,4.5],B:[1.9,2.15,2.0],h:[0.55,0.75,0.65],ax:[2,2,2],zgg:[2.0,3.5,3.0],bord:[0,0,0],auf:["offen"],ramps:["einschub","klapp"],kipp:["keine","platt"],wR:0.24,wW:0.18,layout:"center",D:1.8,cH:0.45,boden:"riffel",aufH:[1,1,1],rampLen:[1.6,2.6,2.0]},
+  p_koffer:{kat:"pkw",name:"Kofferanhänger",sub:"Geschlossen, Hecktür oder Rampenklappe",L:[2.5,5.5,3.5],B:[1.3,2.1,1.8],h:[0.6,0.75,0.65],ax:[1,2,2],zgg:[1.3,3.5,2.7],bord:[0,0,0],auf:["koffer"],ramps:["keine","klappe"],wR:0.29,wW:0.18,layout:"center",D:1.6,cH:0.45,boden:"siebdruck",aufH:[1.5,2.2,1.9],rampLen:[1.6,2.2,1.8]},
+  l_tief:{kat:"lkw",name:"Tandem-Tieflader",sub:"Zentralachse, hydraulische Rampen, für Bagger bis 14 t",L:[5.0,8.5,6.5],B:[2.2,2.48,2.48],h:[0.78,1.0,0.88],ax:[2,3,2],zgg:[10,24,18],bord:[0,0.8,0],auf:["offen"],ramps:["hydr","feder","keine"],wR:0.39,wW:0.24,layout:"center",D:2.6,cH:0.9,boden:"holz",aufH:[1,1,1],rampLen:[2.8,4.5,3.6],frame:0.3},
+  l_dreh:{kat:"lkw",name:"Drehschemel-Pritsche",sub:"Pritsche oder Plane, für Paletten und Stückgut",L:[6.0,8.2,7.3],B:[2.4,2.48,2.48],h:[1.05,1.3,1.2],ax:[2,3,2],zgg:[18,24,18],bord:[0.4,2.0,0.6],auf:["offen","plane"],ramps:["keine"],wR:0.48,wW:0.3,layout:"dreh",D:2.0,cH:0.9,boden:"holz",aufH:[2.2,2.8,2.6],rampLen:[3,3,3],frame:0.3},
+  l_kipper:{kat:"lkw",name:"Dreiseitenkipper",sub:"Zentralachse, Stahl- oder Alumulde",L:[5.0,7.0,6.2],B:[2.35,2.48,2.4],h:[1.1,1.35,1.2],ax:[2,3,2],zgg:[14,24,18],bord:[0.6,2.0,0.8],auf:["offen"],ramps:["keine"],kipp:["drei","rueck"],wR:0.48,wW:0.3,layout:"center",D:2.4,cH:0.9,boden:"stahl",aufH:[1,1,1],rampLen:[3,3,3],frame:0.3},
+  l_agrar:{kat:"lkw",name:"Ballen- und Plattformwagen",sub:"Für Traktor, Stirnwand und Rungen, 40 km/h",L:[7.0,9.9,9.0],B:[2.4,2.48,2.48],h:[1.0,1.35,1.15],ax:[2,3,2],zgg:[12,24,18],bord:[0,2.0,0],auf:["rungen","offen"],ramps:["keine"],wR:0.5,wW:0.4,layout:"dreh",D:2.0,cH:0.8,boden:"holz",aufH:[1.5,2.8,2.0],rampLen:[3,3,3],frame:0.28},
+  s_pritsche:{kat:"sattel",name:"Pritschen- und Planenauflieger",sub:"13,6 m, 33 Europaletten, Rungen",L:[12.0,13.6,13.6],B:[2.48,2.48,2.48],h:[1.1,1.3,1.25],ax:[2,3,3],zgg:[30,39,36],bord:[0,1.5,0.6],auf:["offen","plane"],ramps:["keine"],wR:0.54,wW:0.38,layout:"rear",kp:1.6,boden:"holz",aufH:[2.5,2.75,2.7],rampLen:[3,3,3],frame:0.4},
+  s_semi:{kat:"sattel",name:"Semi-Tieflader",sub:"Schwanenhals, hydraulische Rampen, Baumaschinen",L:[12.0,14.0,13.0],B:[2.3,2.48,2.48],h:[0.82,1.0,0.9],ax:[3,4,3],zgg:[36,48,39],bord:[0,0.3,0],auf:["offen"],ramps:["hydr","keine"],wR:0.42,wW:0.3,layout:"rear",kp:1.6,neck:{len:3.4,h:1.4},boden:"holz",aufH:[1,1,1],rampLen:[3.5,5.0,4.2],frame:0.4},
+  s_tief:{kat:"sattel",name:"Tiefbett-Auflieger",sub:"Tiefes Bett für hohe Maschinen, Schwertransport",L:[12.5,16.0,13.6],B:[2.3,2.48,2.48],h:[0.38,0.6,0.45],ax:[3,4,3],zgg:[40,60,48],bord:[0,0,0],auf:["offen"],ramps:["hydr","keine"],wR:0.42,wW:0.3,layout:"rear",kp:1.6,neck:{len:3.4,h:1.4},heck:{len:4.2,h:0.95},boden:"holz",aufH:[1,1,1],rampLen:[3.5,5.0,4.2],frame:0.42},
+  s_kipper:{kat:"sattel",name:"Kippauflieger",sub:"Rundmulde aus Stahl oder Alu, 24 bis 40 m³",L:[8.0,10.5,9.6],B:[2.35,2.48,2.45],h:[1.3,1.5,1.4],ax:[2,3,3],zgg:[30,39,39],bord:[1.2,1.8,1.5],auf:["mulde"],ramps:["keine"],kipp:["rueck"],wR:0.54,wW:0.38,layout:"rear",kp:1.4,boden:"stahl",aufH:[1,1,1],rampLen:[3,3,3],frame:0.4}
+};
+const KAT={pkw:"Pkw-Anhänger bis 3,5 t",lkw:"Lkw- und Agraranhänger",sattel:"Sattelauflieger"};
+const AUF={offen:"Offen mit Bordwänden",plane:"Plane und Spriegel",gitter:"Laubgitter",koffer:"Kofferaufbau",rungen:"Stirnwand und Rungen",mulde:"Rundmulde"};
+const AUFSUB={offen:"Bordwände klappbar",plane:"Wetterschutz, Plane abnehmbar",gitter:"für Grünschnitt und Laub",koffer:"abschließbar, Sandwich",rungen:"für Ballen, Holz, Paletten",mulde:"ohne Kanten, gut für Asphalt"};
+const RAMPS={keine:"Keine Rampen",steck:"Steckrampen",klapp:"Klapprampen, federunterstützt",hydr:"Hydraulische Rampen",feder:"Rampen mit Gasfedern",einschub:"Auffahrschienen, Unterflur",klappe:"Rampenklappe am Heck"};
+const BODENSUB={holz:"griffig, leicht zu tauschen",siebdruck:"glatt, wasserfest",anti:"rutschhemmend, spart Zurrmittel",riffel:"rostfrei, leicht",stahl:"für Ketten und Schüttgut"};
+const BODEN={holz:"Hartholzbohlen",siebdruck:"Siebdruckplatte",anti:"Anti-Rutschboden",riffel:"Alu-Riffelblech",stahl:"Stahlboden 4 mm"};
+const RAL={verz:["Feuerverzinkt","#b4bcc2"],r9005:["RAL 9005 Tiefschwarz","#151617"],r7016:["RAL 7016 Anthrazit","#383e42"],r5015:["RAL 5015 Himmelblau","#2271b3"],r5010:["RAL 5010 Enzianblau","#0e4c92"],r3000:["RAL 3000 Feuerrot","#a72920"],r2011:["RAL 2011 Tieforange","#ec7c26"],r1023:["RAL 1023 Verkehrsgelb","#f0ca00"],r6005:["RAL 6005 Moosgrün","#114232"],r9010:["RAL 9010 Reinweiß","#f1ece1"]};
+const ALU=["Alu natur","#c9ced2"];
+const EXTRAS=[
+  {g:"Ladungssicherung",items:[["zurr","Zurrpunkte im Rahmen, versenkt (EN 12640)"],["schiene","Zurrschienen in der Ladefläche"],["rungen","Steckrungen mit Rungentaschen"],["loch","Lochleiste am Außenrahmen"],["kette","Kettenkasten für Zurrmittel"]]},
+  {g:"Licht und Sicherheit",items:[["led","LED-Beleuchtung"],["work","Arbeitsscheinwerfer am Heck"],["rund","Rundumleuchte gelb"],["warn","Warntafeln rot-weiß am Heck"],["kontur","Konturmarkierung reflektierend"],["unterf","Seitlicher Unterfahrschutz"],["cam","Rückfahrkamera"]]},
+  {g:"Arbeit",items:[["kasten","Staukasten unter der Ladefläche"],["wasser","Wasserkanister mit Seifenspender"],["ersatz","Ersatzrad mit Halter"],["keile","Unterlegkeile mit Halter"],["winde","Seilwinde elektrisch"],["mover","Rangierantrieb (Mover)",["pkw"]],["achsl","Achslastanzeige"],["gps","GPS-Ortung gegen Diebstahl"]]},
+  {g:"Service",items:[["wart","Wartungsvertrag mit HU- und SP-Erinnerung"],["zul","Zulassung und TÜV-Abnahme durch Gellhaus"]]}
+];
+
+/* ---------- Zustand ---------- */
+const S={art:"neu",zug:"pkw",anh:2.0,zugZgg:2.4,loads:{},m3:0,dens:1.6,typ:"p_tief",L:3,B:1.5,h:0.48,ax:2,zgg:2,bord:0.35,auf:"offen",mat:"alu",boden:"siebdruck",ramp:"keine",rampLen:1.6,kipp:"",pumpe:"hand",aufH:1.4,reifen:0,fed:"",achsF:"",kup:"",speed:"",lift:false,lenk:false,verb:false,tele:false,stirn:false,radm:false,extras:[],cR:"verz",cA:"alu",cP:"r7016",text:""};
+let step=0;
+const T=()=>TYPES[S.typ];
+
+function tireOpts(t){
+  if(t.kat==="pkw")return t.wR<0.26?[["10 Zoll",0.24],["13 Zoll",0.29]]:[["13 Zoll",0.29],["14 Zoll",0.31],["15 Zoll",0.33]];
+  if(t.kat==="lkw")return t.wR<0.45?[["17,5 Zoll",0.39],["19,5 Zoll",0.42]]:(S.typ==="l_agrar"?[["Agrar 500/50-17",0.5],["Agrar 560/45 R22.5",0.55]]:[["19,5 Zoll",0.42],["22,5 Zoll",0.48]]);
+  return t.wR<0.5?[["19,5 Zoll",0.42],["17,5 Zoll",0.39]]:[["385/65 R22.5",0.54],["385/55 R22.5",0.5]];
+}
+function applyType(id){
+  S.typ=id;const t=T();
+  S.L=t.L[2];S.B=t.B[2];S.h=t.h[2];S.ax=t.ax[2];S.zgg=t.zgg[2];S.bord=t.bord[2];S.auf=t.auf[0];S.ramp=t.ramps[0];S.rampLen=t.rampLen[2];S.kipp=t.kipp?t.kipp[0]:"";S.aufH=t.aufH[2];S.boden=t.boden;S.reifen=0;
+  S.fed=t.kat==="pkw"?"gummi":(id==="s_tief"?"pendel":(id==="l_kipper"||id==="s_kipper"?"blatt":"luft"));
+  S.achsF=t.kat==="pkw"?"Knott":"BPW";
+  S.kup=t.kat==="pkw"?"kugel":t.kat==="sattel"?"kp2":(S.zug==="trak"?"k80":"oese40");
+  S.speed=t.kat==="pkw"?"":(id==="l_agrar"||S.zug==="trak"?"40":"");
+  S.lift=false;S.lenk=false;S.verb=false;S.tele=false;S.radm=false;S.stirn=false;
+  if(t.kat!==ZUG[S.zug].kat){const z={pkw:"pkw",lkw:"lkw",sattel:"szm"}[t.kat];setZug(z)}
+}
+function setZug(z){S.zug=z;S.anh=ZUG[z].anh;S.zugZgg=ZUG[z].zgg}
+function zggMax(){const t=T(),a=S.ax;
+  if(t.kat==="pkw")return Math.min(t.zgg[1],a===1?1.8:3.5);
+  if(t.kat==="lkw")return Math.min(t.zgg[1],({2:18,3:24}[a]||24)+(t.layout==="center"?1:0));
+  return Math.min(t.zgg[1],({2:18,3:24,4:32}[a])+15);
+}
+function zggMin(){const t=T();return Math.max(t.zgg[0],Math.ceil(leer()*10+1)/10)}
+
+/* ---------- Geometrie und Rechnung ---------- */
+function decks(){const t=T(),L=S.L,h=S.h;
+  if(t.neck&&t.heck){const n=t.neck.len,k=t.heck.len;return[{x0:0,x1:n,h:t.neck.h},{x0:n,x1:L-k,h,main:1},{x0:L-k,x1:L,h:t.heck.h}]}
+  if(t.neck){const n=t.neck.len;return[{x0:0,x1:n,h:t.neck.h},{x0:n,x1:L,h,main:1}]}
+  return[{x0:0,x1:L,h,main:1}];
+}
+const mainDeck=()=>decks().find(d=>d.main);
+function outerW(){const t=T();if(t.layout==="outside")return S.B+2*(t.wW+0.14);return Math.max(S.B+(t.kat==="pkw"?0.06:0.07),S.verb?3.0:0)}
+function frontLen(){const t=T();return t.kat==="sattel"?0:(t.D)}
+function overallLen(){return S.L+frontLen()+0.08}
+function leer(){const t=T(),L=S.L,B=S.B,a=S.ax,alu=S.mat==="alu"?0.6:1;let w;
+  const bord=bordTot()*(2*L+2*B)*(t.kat==="pkw"?0.012:0.05)*alu;
+  if(t.kat==="pkw"){w=0.14+0.05*L*B+0.07*a+bord+(S.ramp!=="keine"?0.05:0)+(S.auf==="plane"?0.03*L:0)+(S.auf==="koffer"?0.07*L*B*0.6+0.1:0)+(t.kipp&&S.kipp!=="keine"?0.12:0)+(S.auf==="gitter"?0.04*L:0);}
+  else if(t.kat==="lkw"){w=1.4+0.3*L+0.55*a+bord+(S.ramp!=="keine"?0.5:0)+(S.auf==="plane"?0.07*L:0)+(S.typ==="l_kipper"?1.2:0)+(t.layout==="dreh"?0.6:0);}
+  else{w=3.2+0.27*L+0.75*a+bord+(t.neck?0.9:0)+(t.heck?1.8:0)+(S.ramp!=="keine"?0.9:0)+(S.auf==="plane"?0.09*L:0)+(S.typ==="s_kipper"?(S.mat==="alu"?1.2:2.6):0)+(S.verb?0.5:0)+(S.tele?1.2:0);}
+  return Math.round(w*20)/20;
+}
+const nutz=()=>Math.max(0,S.zgg-leer());
+const aufsatz=()=>T().kat==="pkw"?0.3:0.6;
+const bordTot=()=>S.bord+(S.stirn&&S.auf==="offen"?aufsatz():0);
+function volume(){return S.typ==="s_kipper"?S.L*S.B*S.bord*0.92:S.L*S.B*bordTot()}
+function rampAngle(){const d=mainDeck();return Math.asin(Math.min(1,d.h/S.rampLen))*180/Math.PI}
+
+function pack(){const d=mainDeck(),Bi=S.B-0.04,items=[];let x=d.x0+0.12,maxH=0,wt=0,overW=0,need=0;
+  const list=Object.entries(S.loads).filter(([,n])=>n>0).map(([id,n])=>({d:L_(id),n})).sort((a,b)=>b.d.l-a.d.l);
+  for(const {d:ld,n} of list){
+    wt+=ld.t*n;
+    const across=ld.stack?Math.max(1,Math.floor(Bi/ld.w)):1;
+    const layers=ld.stack?clamp(Math.floor((4.0-d.h)/ld.h),1,ld.stack):1;
+    const per=across*layers;let left=n;
+    while(left>0){const k=Math.min(per,left);
+      const cols=Math.min(across,k),lay=Math.ceil(k/cols);
+      for(let i=0;i<k;i++){const c=i%cols,ly=Math.floor(i/cols);
+        items.push({ld,x:x+ld.l/2,z:(c-(cols-1)/2)*ld.w,y:d.h+ly*ld.h,lay:ly})}
+      maxH=Math.max(maxH,lay*ld.h);overW=Math.max(overW,ld.stack?0:ld.w);
+      x+=ld.l+(ld.stack?0.02:0.3);left-=k}
+  }
+  need=x-d.x0-(list.length?(list[list.length-1].d.stack?0.02:0.3):0);
+  const usable=d.x1-d.x0;
+  for(const it of items)it.fit=(it.x+it.ld.l/2)<=d.x1+0.01&&(it.ld.stack||it.ld.w<=Bi+0.06||S.verb);
+  if(S.m3>0)wt+=S.m3*S.dens;
+  return{items,wt,maxH,need,usable,maxW:overW,has:list.length>0||S.m3>0};
+}
+function fsClass(){const z=S.zug,T_=S.zgg;
+  if(z==="pkw"||z==="van"){const Z=S.zugZgg;if(T_<=0.75&&Z<=3.5)return["B","Anhänger bis 750 kg"];if(Z+T_<=3.5)return["B","Zug bis 3,5 t"];if(Z+T_<=4.25)return["B96","Zug bis 4,25 t, Schulung nötig"];if(T_<=3.5&&Z<=3.5)return["BE","Anhänger bis 3,5 t"];return["C1E","Zug über 3,5 t Zugfahrzeug"]}
+  if(z==="trak")return["T oder L","T bis 60 km/h, L bis 40 km/h (mit Anhänger 25 km/h)"];
+  if(z==="lkw"){const Z=S.zugZgg;if(Z<=7.5&&Z+T_<=12)return["C1E","Zug bis 12 t"];return["CE","Lkw-Zug"]}
+  return["CE","Sattelkraftfahrzeug"];
+}
+function checks(){const t=T(),P=pack(),out=[],ow=outerW(),dk=mainDeck();
+  const add=(st,lab,val,tx)=>out.push({st,lab,val,tx});
+  add(ow<=2.55?"ok":(S.verb?"warn":"bad"),"Breite außen",de(ow)+" m",ow<=2.55?"bis 2,55 m zulässig":"über 2,55 m: Ausnahmegenehmigung und Kennzeichnung nötig");
+  const topLoad=P.items.length?dk.h+P.maxH:0,topAuf=(S.auf==="plane"||S.auf==="koffer")?S.h+S.aufH+0.08:(S.auf==="mulde"?S.h+S.bord:S.h+Math.max(bordTot(),S.auf==="rungen"?S.aufH:0,S.auf==="gitter"?S.aufH:0));
+  const H=Math.max(topLoad,topAuf);
+  add(H<=4.0?"ok":"bad","Höhe mit Ladung",de(H)+" m",H<=4.0?"bis 4,00 m zulässig":"über 4,00 m: Ladung tiefer stellen oder Tiefbett wählen");
+  if(t.kat==="sattel"){const kpRear=S.L-t.kp,zl=kpRear+4.5;
+    add(kpRear<=12.0?"ok":(S.tele?"warn":"bad"),"Königszapfen bis Heck",de(kpRear)+" m",kpRear<=12?"bis 12,00 m zulässig":"über 12,00 m nur mit Ausnahmegenehmigung");
+    add(zl<=16.5?"ok":"warn","Sattelzug gesamt ca.",de(zl)+" m",zl<=16.5?"bis 16,50 m zulässig":"über 16,50 m: Ausnahmegenehmigung");
+  }else{const al=overallLen(),zl=al+ZUG[S.zug].len+0.3;
+    add(al<=12?"ok":"bad","Anhänger über alles",de(al)+" m",al<=12?"bis 12,00 m zulässig":"Anhänger über 12,00 m");
+    add(zl<=18.75?"ok":"bad","Zuglänge ca.",de(zl)+" m",zl<=18.75?"bis 18,75 m zulässig":"Zug über 18,75 m");
+  }
+  const perAx=(t.kat==="sattel"?S.zgg-15:S.zgg)/S.ax,axLim=t.kat==="pkw"?S.zgg:(S.ax>=2?({2:9,3:8}[S.ax]||8):10);
+  add(perAx<=Math.max(axLim,10)+0.01?"ok":"warn","Achslast je Achse",de(Math.max(0,perAx),1)+" t",t.kat==="pkw"?"Achsen werden passend zum Gewicht gewählt":"Achsaggregat bis "+({2:18,3:24,4:32}[S.ax])+" t");
+  if(t.kat==="sattel"){const lz=Math.max(0,40-7.5-leer());if(P.has){const g=7.5+leer()+P.wt;add(g<=40?"ok":"warn","Zuggewicht beladen ca.",de(g,1)+" t",g<=40?"bis 40 t (44 t im Kombinierten Verkehr)":"über 40 t: Schwertransport mit Genehmigung")}else add("info","Nutzlast im 40-t-Zug",de(lz,1)+" t","mit Sattelzugmaschine ca. 7,5 t leer")}
+  else add(S.zgg<=S.anh+0.001?"ok":"bad","Anhängelast Zugfahrzeug",de(S.zgg,1)+" von "+de(S.anh,1)+" t",S.zgg<=S.anh?"passt zur Anhängelast":"Zugfahrzeug darf nur "+de(S.anh,1)+" t ziehen");
+  if(P.has){const n=nutz();add(P.wt<=n+0.001?"ok":"bad","Ladung zu Nutzlast",de(P.wt,2)+" von "+de(n,2)+" t",P.wt<=n?"Reserve "+de(n-P.wt,2)+" t":"Ladung zu schwer: Gesamtgewicht erhöhen");
+    if(P.items.length){const fitL=P.items.every(i=>i.fit);add(fitL?"ok":"bad","Ladung auf Ladefläche",de(P.need,1)+" von "+de(P.usable,1)+" m",fitL?"passt":(P.maxW>S.B?"Maschine breiter als Ladefläche":"Ladefläche zu kurz"))}}
+  if(S.m3>0&&(t.kipp||S.typ==="s_kipper")){const v=volume();add(v>=S.m3?"ok":"warn","Volumen Mulde",de(v,1)+" m³",v>=S.m3?"reicht für "+de(S.m3,0)+" m³":"Bordwand höher oder länger")}
+  if(S.ramp!=="keine"){const a=rampAngle(),mach=P.items.filter(i=>i.ld.ramp).map(i=>i.ld.ramp),lim=mach.length?Math.min(...mach):16;
+    add(a<=lim?"ok":"warn","Rampenwinkel",de(a,1)+"°",a<=lim?"passt (max. "+lim+"°"+(mach.length?" für Ihre Maschine":"")+")":"zu steil für Ihre Maschine (max. "+lim+"°): Rampen länger");}
+  const fs=fsClass();add("info","Führerschein",fs[0],fs[1]);
+  const br=t.kat==="pkw"?(S.zgg<=0.75?"ungebremst möglich":"Auflaufbremse"):(S.zug==="trak"?"Druckluft-Zweileitung, Traktor":"Druckluft mit EBS");
+  add("info","Bremse",br,t.kat==="pkw"?"ab 750 kg Pflicht":"mit ABS/EBS");
+  return out;
+}
+
+/* ---------- Vorschlag aus Ladung ---------- */
+function suggestion(){const ids=Object.keys(S.loads).filter(k=>S.loads[k]>0);if(!ids.length&&!(S.m3>0))return null;
+  const ld=ids.map(L_),kat=ZUG[S.zug].kat,mach=ld.filter(x=>!x.stack&&x.kind!=="pkw"),cars=ld.some(x=>x.kind==="pkw"),bulk=S.m3>0,small=ld.filter(x=>x.stack);
+  let wt=bulk?S.m3*S.dens:0,len=0,w=0,hi=0;for(const id of ids){const x=L_(id),n=S.loads[id];wt+=x.t*n;w=Math.max(w,x.stack?0:x.w);hi=Math.max(hi,x.h)}
+  let typ;
+  if(kat==="pkw")typ=bulk?"p_kipper":mach.length?"p_masch":cars?"p_auto":small.some(x=>x.kind!=="palette")?"p_hoch":"p_hoch";
+  else if(kat==="lkw")typ=bulk?"l_kipper":mach.length||cars?"l_tief":(S.zug==="trak"?"l_agrar":"l_dreh");
+  else typ=bulk?"s_kipper":mach.length?((hi>3.05||wt>28)?"s_tief":"s_semi"):"s_pritsche";
+  const t=TYPES[typ];
+  /* Länge aus einer Probepackung */
+  const keep={...S};applyType(typ);S.loads=keep.loads;S.m3=keep.m3;S.dens=keep.dens;S.anh=keep.anh;S.zugZgg=keep.zugZgg;S.zug=keep.zug;S.art=keep.art;
+  if(w>0)S.B=clamp(Math.ceil((w+0.06)*20)/20,t.B[0],t.B[1]);
+  if(typ==="p_masch"||typ==="l_tief")S.B=Math.max(S.B,t.B[2]);
+  S.L=t.L[1];let P=pack();const dk=mainDeck(),extra=S.L-(dk.x1-dk.x0);
+  S.L=clamp(Math.ceil((P.need+0.25+extra)*10)/10,t.L[0],t.L[1]);
+  if(bulk&&(t.kipp||typ==="s_kipper")){const need=S.m3/(S.L*S.B*(typ==="s_kipper"?0.92:1));S.bord=clamp(Math.ceil(need*20)/20,t.bord[0],t.bord[1])}
+  const lw=leer();let z=Math.ceil((lw+wt*1.1)*10)/10;
+  for(let a=t.ax[0];a<=t.ax[1];a++){S.ax=a;if(zggMax()>=z)break}
+  S.zgg=clamp(z,t.zgg[0],zggMax());
+  if(t.kat==="pkw"&&S.zgg>2.0)S.ax=Math.max(S.ax,2);
+  if(t.ramps.includes("klapp")||t.ramps.includes("hydr")){const lim=Math.min(16,...ld.filter(x=>x.ramp).map(x=>x.ramp));const dh=mainDeck().h;S.rampLen=clamp(Math.ceil(dh/Math.sin(lim*Math.PI/180)*10)/10,t.rampLen[0],t.rampLen[1])}
+  const res={...S,_wt:wt,_over:wt>t.zgg[1]};
+  Object.assign(S,keep);return res;
+}
+
+/* ---------- UI: Schritte ---------- */
+const STEPS=["Einsatz","Bauart","Maße","Aufbau","Fahrwerk","Ausstattung","Anfrage"];
+function renderNav(){$("stepNav").innerHTML=STEPS.map((s,i)=>`<button type="button" data-n="${i+1}" data-go="${i}" ${i===step?'aria-current="step"':""} class="${i<step?"done":""}">${s}</button>`).join("");
+  $("stepNav").style.setProperty("--p",step/(STEPS.length-1));
+  $$("[data-step]").forEach(c=>c.hidden=+c.dataset.step!==step);
+  $("prev").style.visibility=step?"visible":"hidden";
+  $("next").textContent=step===STEPS.length-1?"Anfrage senden":step===0&&suggestion()?"Vorschlag übernehmen":"Weiter";
+  $("miniStep").textContent=`Schritt ${step+1} von ${STEPS.length} · ${STEPS[step]}`;
+  document.getElementById("app").classList.toggle("compact",step>0);
+}
+function go(n){const prevStep=step;step=clamp(n,0,STEPS.length-1);renderStep();renderNav();
+  if(MOB)return;
+  if(EMBED){if(prevStep!==step&&go.ready)document.querySelector(".grid").scrollIntoView({block:"start",behavior:"smooth"});return}
+  const r=$("cfg").getBoundingClientRect();if(r.top<0)window.scrollTo({top:window.scrollY+r.top-20,behavior:"smooth"});}
+function renderStep(){[r0,r1,r2,r3,r4,r5,r6][step]()}
+
+const radio=(name,val,label,sub,cur,dis,extra="")=>`<label class="choice"><input type="radio" name="${name}" value="${val}" ${String(cur)===String(val)?"checked":""} ${dis?"disabled":""}><span>${extra}${label}${sub?`<em>${sub}</em>`:""}</span></label>`;
+const rng=(k,label,min,max,stepv,unit,dec=2)=>{const v=S[k];return`<div class="range"><label for="r_${k}">${label} <span>${de(min,dec)} bis ${de(max,dec)} ${unit}</span></label><input type="range" id="r_${k}" data-k="${k}" min="${min}" max="${max}" step="${stepv}" value="${v}" ${min===max?"disabled":""}><div class="num"><input type="number" id="n_${k}" data-k="${k}" min="${min}" max="${max}" step="${stepv}" value="${v}" aria-label="${label}">${unit}</div></div>`};
+
+function r0(){
+  $("zugChoices").innerHTML=Object.keys(ZUG).map(k=>radio("zug",k,ZUG[k].name,ZUG[k].sub,S.zug)).join("");
+  $("anh").value=S.anh;$("zugZgg").value=S.zugZgg;$("m3").value=S.m3;$("dens").value=String(S.dens);
+  $("anhHint").textContent=S.zug==="szm"?"Bei Sattelzugmaschinen: zulässige Sattellast und Zuggewicht":"Feld O.1 im Fahrzeugschein";
+  const top=TOPLOADS[ZUG[S.zug].kat],card=l=>{const n=S.loads[l.id]||0;return`<div class="ld ${n?"on":""}"><span>${l.name}</span><small>${de(l.l,1)} × ${de(l.w,2)} × ${de(l.h,1)} m · ${de(l.t,l.t<1?2:1)} t${l.stack?" je Stück":""}</small><div class="ctl"><button type="button" data-ld="${l.id}" data-d="-1" aria-label="${l.name} weniger">−</button><output>${n}</output><button type="button" data-ld="${l.id}" data-d="1" aria-label="${l.name} mehr">+</button></div></div>`};
+  $("loads").innerHTML=LOADS.filter(l=>top.includes(l.id)).map(card).join("");$("loads2").innerHTML=LOADS.filter(l=>!top.includes(l.id)).map(card).join("");
+  const more=LOADS.filter(l=>!top.includes(l.id)&&S.loads[l.id]>0).length+(S.m3>0?1:0);$("moreCnt").textContent=more?more+" gewählt":"";
+  renderSuggest();
+}
+function renderSuggest(){const s=suggestion(),box=$("suggest");if(!s){box.hidden=true;renderNav();return}
+  const t=TYPES[s.typ];box.hidden=false;
+  box.innerHTML=`<span>Vorschlag: <b>${t.name}</b>, Ladefläche <b>${de(s.L,1)} × ${de(s.B,2)} m</b>, <b>${s.ax} Achsen</b>, zGG <b>${de(s.zgg,1)} t</b>. Ladung ca. <b>${de(s._wt,2)} t</b>.</span>${s._over?`<span class="err" style="margin:0">Für ${ZUG[S.zug].name} zu schwer. Wählen Sie ein größeres Zugfahrzeug.</span>`:""}<button type="button" class="btn small primary" id="takeSug">Übernehmen</button>`;
+  renderNav();
+}
+function takeSuggestion(){const s=suggestion();if(!s)return;for(const k of Object.keys(S))if(k in s)S[k]=s[k];S.typ=s.typ;update(true);go(2)}
+
+function svgType(t){const L=t.L[2],D=t.kat==="sattel"?0:t.D,tot=L+D+0.4,sc=150/tot,ox=5+(D+0.2)*sc,gy=52,y=h=>gy-h*sc*1.4;
+  let s=`<svg viewBox="0 0 160 60" aria-hidden="true"><line x1="2" y1="${gy}" x2="158" y2="${gy}" stroke="currentColor" stroke-opacity=".25"/>`;
+  const segs=t.neck&&t.heck?[[0,t.neck.len,t.neck.h],[t.neck.len,L-t.heck.len,t.h[2]],[L-t.heck.len,L,t.heck.h]]:t.neck?[[0,t.neck.len,t.neck.h],[t.neck.len,L,t.h[2]]]:[[0,L,t.h[2]]];
+  for(const [a,b,h] of segs)s+=`<rect x="${ox+a*sc}" y="${y(h)}" width="${(b-a)*sc}" height="3" fill="var(--blue)"/>`;
+  const bord=t.auf[0]==="koffer"?t.aufH[2]:t.auf[0]==="mulde"?t.bord[2]:t.bord[2];
+  if(bord>0)s+=`<rect x="${ox+segs[segs.length-1][0]*sc}" y="${y(t.h[2]+bord)}" width="${(L-segs[segs.length-1][0])*sc}" height="${bord*sc*1.4}" fill="none" stroke="currentColor" stroke-width="1.2"/>`;
+  if(D)s+=`<line x1="${ox}" y1="${y(t.h[2])+2}" x2="${ox-D*sc}" y2="${y(t.cH)}" stroke="currentColor" stroke-width="1.6"/>`;
+  const r=t.wR*sc*1.4,xs=axleXs(t,L,t.ax[2]);for(const x of xs)s+=`<circle cx="${ox+x*sc}" cy="${gy-r}" r="${r}" fill="currentColor"/>`;
+  if(t.ramps[0]==="hydr"||t.ramps[0]==="klapp")s+=`<line x1="${ox+L*sc}" y1="${y(t.h[2])}" x2="${ox+L*sc+3}" y2="${y(t.h[2]+1.6)}" stroke="var(--red)" stroke-width="2"/>`;
+  if(t.kat==="sattel")s+=`<line x1="${ox+3*sc}" y1="${y(t.neck?t.neck.h:t.h[2])}" x2="${ox+3*sc}" y2="${gy}" stroke="currentColor" stroke-width="1.2"/>`;
+  return s+"</svg>";
+}
+function r1(){const kat=ZUG[S.zug].kat;
+  const grp=k=>`<div class="choices wide">${Object.entries(TYPES).filter(([,t])=>t.kat===k).map(([id,t])=>radio("typ",id,t.name,t.sub,S.typ,false,svgType(t))).join("")}</div>`;
+  $("typeGroups").innerHTML=`<fieldset><legend>${KAT[kat]} · passend zu ${ZUG[S.zug].name}</legend>${grp(kat)}</fieldset>`+Object.keys(KAT).filter(k=>k!==kat).map(k=>`<details class="acc"><summary><span>${KAT[k]}</span><em class="cnt">anderes Zugfahrzeug</em></summary><div class="inner">${grp(k)}</div></details>`).join("");
+}
+function r2(){const t=T();
+  $("dimHint").textContent=t.kat==="sattel"?"Länge über die gesamte Ladefläche, Breite innen. Die Prüfung rechnet bei jeder Änderung mit.":"Innenmaße der Ladefläche. Die Prüfung darunter rechnet bei jeder Änderung mit.";
+  let h=rng("L","Länge Ladefläche",t.L[0],t.L[1],0.1,"m",1)+rng("B","Breite innen",t.B[0],t.B[1],0.01,"m")+rng("h",t.neck?"Ladehöhe Hauptdeck":"Ladehöhe",t.h[0],t.h[1],0.01,"m")+
+    `<div class="range"><label>Achsen <span>${t.ax[0]} bis ${t.ax[1]}</span></label><div class="choices" style="grid-column:1/-1;grid-template-columns:repeat(${t.ax[1]-t.ax[0]+1},minmax(0,1fr))">${[...Array(t.ax[1]-t.ax[0]+1)].map((_,i)=>radio("ax",t.ax[0]+i,(t.ax[0]+i)+(t.ax[0]+i===1?" Achse":" Achsen"),"",S.ax)).join("")}</div></div>`+
+    rng("zgg","Zulässiges Gesamtgewicht",zggMin(),zggMax(),t.kat==="pkw"?0.05:0.5,"t",t.kat==="pkw"?2:1);
+  $("dimRanges").innerHTML=h;renderChecks();
+}
+function renderChecks(){const c=checks();
+  const li=c.map(x=>`<div><span class="dot ${x.st}"></span><span><b>${x.lab}</b><em>${x.tx}</em></span><code>${x.val}</code></div>`).join("");
+  if($("checklist"))$("checklist").innerHTML=li;
+  const bad=c.filter(x=>x.st==="bad").length,warn=c.filter(x=>x.st==="warn").length,okc=c.filter(x=>x.st==="ok").length;
+  const prob=c.filter(x=>x.st==="bad"||x.st==="warn");
+  $("strip").innerHTML=(prob.length?prob.map(x=>`<button type="button" data-go="2" title="${esc(x.tx)}"><span class="dot ${x.st}"></span>${x.lab}: ${x.val}</button>`).join(""):`<span class="dot ok"></span><span style="color:var(--ink)">Alle ${okc} Prüfungen im Rahmen</span>`)+`<button type="button" data-go="2">${prob.length?"Alle Prüfungen":"Details"}</button>`;
+}
+function r3(){const t=T();let h="";
+  h+=`<fieldset><legend>Aufbau</legend><div class="choices">${t.auf.map(a=>radio("auf",a,AUF[a],AUFSUB[a],S.auf)).join("")}</div></fieldset>`;
+  if(t.bord[1]>0)h+=rng("bord",S.auf==="mulde"?"Muldenhöhe":"Bordwandhöhe",t.bord[0],t.bord[1],0.05,"m");
+  if(S.auf==="plane"||S.auf==="koffer"||S.auf==="rungen"||S.auf==="gitter")h+=rng("aufH",S.auf==="koffer"?"Innenhöhe Koffer":S.auf==="rungen"?"Höhe Stirnwand und Rungen":S.auf==="gitter"?"Höhe Laubgitter":"Innenhöhe unter Plane",t.aufH[0],t.aufH[1],0.05,"m");
+  if(t.bord[1]>0||S.auf==="mulde")h+=`<fieldset><legend>Material ${S.auf==="mulde"?"Mulde":"Bordwände"}</legend><div class="choices">${radio("mat","alu","Aluminium","leicht, rostfrei",S.mat)}${radio("mat","stahl","Stahl","robust, schweißbar",S.mat)}</div></fieldset>`;
+  if(S.auf!=="mulde")h+=`<fieldset><legend>Boden</legend><div class="choices">${Object.keys(BODEN).map(b=>radio("boden",b,BODEN[b],BODENSUB[b],S.boden)).join("")}</div></fieldset>`;
+  if(t.ramps.length>1||t.ramps[0]!=="keine"){h+=`<fieldset><legend>Rampen</legend><div class="choices">${t.ramps.map(r=>radio("ramp",r,RAMPS[r],"",S.ramp)).join("")}</div></fieldset>`;
+    if(S.ramp!=="keine")h+=rng("rampLen","Rampenlänge",t.rampLen[0],t.rampLen[1],0.1,"m",1)+`<div class="zone" id="rampZone">Auffahrwinkel ${de(rampAngle(),1)}°. Bagger und Radlader schaffen meist bis 15°, Stapler und Pkw nur 10°.</div>`}
+  if(t.kipp){h+=`<fieldset><legend>Kippen</legend><div class="choices">${t.kipp.map(k=>radio("kipp",k,{rueck:"Rückwärtskipper",drei:"Dreiseitenkipper",keine:"Nicht kippbar",platt:"Plattform kippbar"}[k],{rueck:"kippt nach hinten",drei:"nach hinten, links, rechts",keine:"fest",platt:"hydraulisch zum Auffahren"}[k],S.kipp)).join("")}</div></fieldset>`;
+    if(t.kat==="pkw"&&S.kipp!=="keine")h+=`<div class="field"><label for="pumpe">Pumpe</label><select id="pumpe" data-k="pumpe"><option value="hand" ${S.pumpe==="hand"?"selected":""}>Handpumpe</option><option value="e" ${S.pumpe==="e"?"selected":""}>Elektropumpe mit Akku</option><option value="eh" ${S.pumpe==="eh"?"selected":""}>Elektro- und Handpumpe</option></select></div>`}
+  const opt=[];
+  if(S.auf==="offen"&&S.bord>0)opt.push(["stirn",t.kat==="pkw"?"Bordwanderhöhung als Aufsatz, 0,30 m":"Bordwandaufsatz, 0,60 m (z. B. für Häcksel, Schüttgut, Ballen)"]);
+  if(S.typ==="s_semi"||S.typ==="s_tief"||S.typ==="l_tief")opt.push(["verb","Ausziehbare Verbreiterungen auf 3,00 m"]);
+  if(S.typ==="s_semi"||S.typ==="l_tief")opt.push(["radm","Radmulden für Mobilbagger"]);
+  if(S.typ==="s_tief")opt.push(["tele","Teleskopierbar, Bett ausziehbar um 4 m"]);
+  if(opt.length)h+=`<fieldset><legend>Optionen</legend><div class="checks">${opt.map(([k,l])=>`<label><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}> ${l}</label>`).join("")}</div></fieldset>`;
+  $("aufbauBox").innerHTML=h;
+}
+function r4(){const t=T(),to=tireOpts(t);let h="";
+  const fed=t.kat==="pkw"?[["gummi","Gummifederachse","wartungsarm, Standard"],["gummiSD","Gummifederachse mit Stoßdämpfern","ruhiger, für 100 km/h"]]:[["luft","Luftfederung","schonend, Liftachse möglich"],["blatt","Blattfederung","robust für Baustelle und Acker"],["pendel","Pendelachsen","großer Ausgleich, Schwerlast"]].filter(f=>f[0]!=="pendel"||S.typ==="s_tief"||S.typ==="s_semi");
+  h+=`<fieldset><legend>Federung</legend><div class="choices">${fed.map(f=>radio("fed",f[0],f[1],f[2],S.fed)).join("")}</div></fieldset>`;
+  h+=`<details class="acc"><summary><span>Weitere Technik</span><em class="cnt">Achsen, Kupplung, Tempo</em></summary><div class="inner"><div class="row2"><div class="field"><label for="achsF">Achsen von</label><select id="achsF" data-k="achsF">${(t.kat==="pkw"?["Knott","AL-KO","Peitz","egal"]:["BPW","SAF","Gigant","egal"]).map(a=>`<option ${S.achsF===a?"selected":""}>${a}</option>`).join("")}</select></div>`;
+  h+=`<div class="field"><label for="reifen">Bereifung</label><select id="reifen" data-k="reifen">${to.map((o,i)=>`<option value="${i}" ${S.reifen==i?"selected":""}>${o[0]}</option>`).join("")}</select><small>Kleinere Räder senken die Ladehöhe.</small></div></div>`;
+  const kup=t.kat==="pkw"?[["kugel","Zugkugelkupplung"],["schling","Antischlingerkupplung (AKS)"]]:t.kat==="sattel"?[["kp2","Königszapfen 2 Zoll"],["kp35","Königszapfen 3,5 Zoll (Schwerlast)"]]:[["oese40","Zugöse 40 mm"],["oese50","Zugöse 50 mm"],["k80","Kugelkopf K80 (Agrar)"]];
+  h+=`<fieldset><legend>Kupplung</legend><div class="choices">${kup.map(k=>radio("kup",k[0],k[1],"",S.kup)).join("")}</div></fieldset>`;
+  const sp=t.kat==="pkw"?[["","80 km/h"],["100","100 km/h Zulassung"]]:(S.zug==="trak"||S.typ==="l_agrar")?[["25","25 km/h"],["40","40 km/h"],["60","60 km/h (Lkw-Standard)"]]:[["","80 km/h"]];
+  if(sp.length>1)h+=`<fieldset><legend>Geschwindigkeit</legend><div class="choices">${sp.map(s=>radio("speed",s[0],s[1],"",S.speed)).join("")}</div></fieldset>`;
+  const ex=[];if(t.kat!=="pkw"&&S.ax>=3)ex.push(["lift","Liftachse (erste Achse, spart Reifen und Maut)"]);if(t.kat==="sattel"&&S.ax>=3)ex.push(["lenk","Nachlauf-Lenkachse (letzte Achse)"]);
+  if(ex.length)h+=`<fieldset><legend>Achsen</legend><div class="checks">${ex.map(([k,l])=>`<label><input type="checkbox" data-b="${k}" ${S[k]?"checked":""}> ${l}</label>`).join("")}</div></fieldset>`;
+  h+=`</div></details>`;
+  const br=checks().find(c=>c.lab==="Bremse");h+=`<div class="zone">Bremse: <strong>${br.val}</strong>. ${t.kat==="pkw"?"Abreißseil, Rückfahrautomatik und Feststellbremse sind dabei.":"Mit ABS, Federspeicher-Feststellbremse und Anschlüssen für Ihr Zugfahrzeug."}</div>`;
+  $("fahrBox").innerHTML=h;
+}
+function r5(){const t=T(),kat=t.kat;let h="";
+  for(const g of EXTRAS){const it=g.items.filter(i=>!i[2]||i[2].includes(kat));const cnt=it.filter(i=>S.extras.includes(i[0])).length;
+    h+=`<details class="acc" ${g.g==="Ladungssicherung"?"open":""}><summary><span>${g.g}</span><em class="cnt">${cnt||""}</em></summary><div class="inner checks">${it.map(i=>`<label><input type="checkbox" data-x="${i[0]}" ${S.extras.includes(i[0])?"checked":""}> ${i[1]}</label>`).join("")}</div></details>`}
+  const sw=(name,cur,list)=>`<div class="swatches">${list.map(k=>{const c=k==="alu"?ALU:RAL[k];return`<label class="sw" title="${c[0]}"><input type="radio" name="${name}" value="${k}" ${cur===k?"checked":""} aria-label="${c[0]}"><span style="background:${c[1]}"></span></label>`}).join("")}</div><div class="swname" id="${name}Name">${(cur==="alu"?ALU:RAL[cur])[0]}</div>`;
+  h+=`<fieldset style="margin-top:16px"><legend>Rahmen</legend>${sw("cR",S.cR,Object.keys(RAL))}</fieldset>`;
+  if(S.bord>0||S.auf==="mulde"||S.auf==="koffer")h+=`<fieldset><legend>${S.auf==="koffer"?"Koffer":S.auf==="mulde"?"Mulde":"Bordwände"}</legend>${sw("cA",S.cA,["alu",...Object.keys(RAL).filter(k=>k!=="verz")])}</fieldset>`;
+  if(S.auf==="plane")h+=`<fieldset><legend>Plane</legend>${sw("cP",S.cP,Object.keys(RAL).filter(k=>k!=="verz"))}</fieldset>`;
+  h+=`<div class="field"><label for="text">Beschriftung</label><input type="text" id="text" data-k="text" maxlength="28" value="${esc(S.text)}" placeholder="z. B. Ihr Firmenname"><small>Erscheint im Modell auf ${S.auf==="plane"?"der Plane":S.auf==="koffer"?"dem Koffer":"der Bordwand"}.</small></div>`;
+  $("ausBox").innerHTML=h;
+}
+function r6(){$("sheet").textContent=sheet();$("art").value=S.art;if(!sending&&!$("sent").hidden)resetSent()}
+function sheet(){const t=T(),c=checks(),P=pack(),dk=mainDeck(),ex=EXTRAS.flatMap(g=>g.items).filter(i=>S.extras.includes(i[0])).map(i=>i[1]);
+  const L=[];
+  L.push("GELLHAUS ANHÄNGER-ANFRAGE");L.push("");
+  L.push("Projekt        "+ART[S.art]);
+  L.push("Bauart         "+t.name+" ("+KAT[t.kat]+")");
+  L.push("Zugfahrzeug    "+ZUG[S.zug].name+(t.kat==="sattel"?"":", Anhängelast "+de(S.anh,1)+" t"));
+  L.push("Ladefläche     "+de(S.L,2)+" × "+de(S.B,2)+" m, Ladehöhe "+de(dk.h,2)+" m"+(t.neck?" (Hauptdeck "+de(dk.x1-dk.x0,2)+" m)":""));
+  L.push("Außenmaße      Länge "+de(overallLen(),2)+" m, Breite "+de(outerW(),2)+" m");
+  L.push("Gewicht        zGG "+de(S.zgg,2)+" t, leer ca. "+de(leer(),2)+" t, Nutzlast ca. "+de(nutz(),2)+" t (Richtwerte)");
+  L.push("Achsen         "+S.ax+" × "+S.achsF+", "+({gummi:"Gummifederung",gummiSD:"Gummifederung mit Stoßdämpfern",luft:"Luftfederung",blatt:"Blattfederung",pendel:"Pendelachsen"}[S.fed])+", "+tireOpts(t)[S.reifen][0]+(S.lift?", Liftachse":"")+(S.lenk?", Lenkachse":""));
+  L.push("Aufbau         "+AUF[S.auf]+(S.bord>0?", "+(S.auf==="mulde"?"Mulde ":"Bordwand ")+de(S.bord,2)+" m "+(S.mat==="alu"?"Alu":"Stahl"):"")+(["plane","koffer","rungen","gitter"].includes(S.auf)?", Höhe "+de(S.aufH,2)+" m":""));
+  if(S.auf!=="mulde")L.push("Boden          "+BODEN[S.boden]);
+  if(S.ramp!=="keine")L.push("Rampen         "+RAMPS[S.ramp]+", "+de(S.rampLen,1)+" m, Auffahrwinkel "+de(rampAngle(),1)+"°");
+  if(S.kipp&&S.kipp!=="keine")L.push("Kipper         "+({rueck:"Rückwärtskipper",drei:"Dreiseitenkipper",platt:"Plattform kippbar"}[S.kipp]));
+  const opts=[S.verb&&"Verbreiterungen 3,00 m",S.radm&&"Radmulden",S.tele&&"Teleskop +4 m",S.stirn&&(T().kat==="pkw"?"Bordwanderhöhung 0,30 m":"Bordwandaufsatz 0,60 m"),S.speed&&S.speed+" km/h"].filter(Boolean);
+  if(opts.length)L.push("Optionen       "+opts.join(", "));
+  L.push("Kupplung       "+({kugel:"Zugkugelkupplung",schling:"Antischlingerkupplung",kp2:"Königszapfen 2 Zoll",kp35:"Königszapfen 3,5 Zoll",oese40:"Zugöse 40 mm",oese50:"Zugöse 50 mm",k80:"Kugelkopf K80"}[S.kup]));
+  L.push("Farben         Rahmen "+RAL[S.cR][0]+(S.bord>0||S.auf==="mulde"||S.auf==="koffer"?", Aufbau "+(S.cA==="alu"?ALU:RAL[S.cA])[0]:"")+(S.auf==="plane"?", Plane "+RAL[S.cP][0]:""));
+  if(S.text)L.push("Beschriftung   "+S.text);
+  if(ex.length)L.push("Ausstattung    "+ex.join("\n               "));
+  const ld=Object.entries(S.loads).filter(([,n])=>n>0).map(([id,n])=>n+" × "+L_(id).name);if(S.m3>0)ld.push(de(S.m3,0)+" m³ Schüttgut");
+  if(ld.length)L.push("Ladung         "+ld.join(", ")+" (ca. "+de(P.wt,2)+" t)");
+  L.push("");L.push("PRÜFUNG (Richtwerte)");
+  for(const x of c)L.push((x.st==="ok"?"[ok]  ":x.st==="warn"?"[!]   ":x.st==="bad"?"[X]   ":"[i]   ")+x.lab+": "+x.val);
+  return L.join("\n");
+}
+
+/* ---------- Eingaben ---------- */
+const NUMK=["L","B","h","zgg","bord","aufH","rampLen","anh","zugZgg","m3","dens","ax","reifen"];
+$("cfg").addEventListener("input",e=>{const el=e.target,k=el.dataset.k;
+  if(k){let v=el.value;if(NUMK.includes(k)){v=parseFloat(String(v).replace(",","."));if(isNaN(v))return;if(el.type==="number"&&el.min!==""){v=clamp(v,+el.min,+el.max)}}
+    S[k]=v;const tw=el.type==="range"?$("n_"+k):$("r_"+k);if(tw&&el.type!=="number"||tw&&document.activeElement!==tw)tw&&(tw.value=v);
+    if(k==="ax"||k==="L"||k==="B"||k==="bord"){S.zgg=clamp(S.zgg,zggMin(),zggMax());const r=$("r_zgg");if(r){r.min=zggMin();r.max=zggMax();r.value=S.zgg;$("n_zgg").value=S.zgg}}
+    if(k==="h"||k==="rampLen"){const z=$("rampZone");if(z)z.textContent=`Auffahrwinkel ${de(rampAngle(),1)}°. Bagger und Radlader schaffen meist bis 15°, Stapler und Pkw nur 10°.`}
+    if(step===0)renderSuggest();
+    update(k!=="text"||true);return}
+  if(el.dataset.b){S[el.dataset.b]=el.checked;update(true);return}
+  if(el.dataset.x){const id=el.dataset.x;S.extras=el.checked?[...new Set([...S.extras,id])]:S.extras.filter(x=>x!==id);
+    const d=el.closest("details");if(d){const n=d.querySelectorAll("input:checked").length;d.querySelector(".cnt").textContent=n||""}update(true);return}
+  if(el.type==="radio"){const n=el.name,v=el.value;
+    if(n==="typ"){applyType(v);update(true);return}
+    if(n==="zug"){setZug(v);const kat=ZUG[v].kat;if(T().kat!==kat){const first=Object.keys(TYPES).find(id=>TYPES[id].kat===kat);applyType(first)}r0();update(true);return}
+    if(n==="ax"){S.ax=+v;S.zgg=clamp(S.zgg,zggMin(),zggMax());r2();update(true);return}
+    if(["auf","ramp","kipp","mat"].includes(n)){S[n]=v;if(n==="auf"&&v==="offen"&&S.bord===0&&T().bord[1]>0)S.bord=Math.min(T().bord[1],0.35);r3();update(true);return}
+    if(["cR","cA","cP"].includes(n)){S[n]=v;const nm=$(n+"Name");if(nm)nm.textContent=(v==="alu"?ALU:RAL[v])[0];update(true);return}
+    S[n]=v;update(true)}
+});
+$("cfg").addEventListener("change",e=>{if(e.target.dataset.k)update(true)});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ld){const id=b.dataset.ld,n=clamp((S.loads[id]||0)+(+b.dataset.d)*(L_(id).stack?(e.shiftKey?10:1):1),0,L_(id).stack?60:4);S.loads[id]=n;r0();update(true);return}
+  if(b.dataset.go!==undefined){go(+b.dataset.go);return}
+  if(b.id==="takeSug"){takeSuggestion();return}
+});
+$("skipToType").addEventListener("click",e=>{e.preventDefault();go(1)});
+$("prev").addEventListener("click",()=>go(step-1));
+$("next").addEventListener("click",()=>{if(step===0&&suggestion()){takeSuggestion();return}if(step===STEPS.length-1){send();return}go(step+1)});
+$("loadCodeLink").addEventListener("click",e=>{e.preventDefault();$("loadCodeBox").hidden=!$("loadCodeBox").hidden});
+$("codeLoad").addEventListener("click",()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("codeIn").value.trim().replace(/^GH-A-/,"")))));if(!o.typ||!TYPES[o.typ])throw 0;Object.assign(S,o);$("codeErr").textContent="";update(true);go(2)}catch(_){$("codeErr").textContent="Der Code ist unvollständig. Kopieren Sie ihn noch einmal ganz."}});
+const code=()=>"GH-A-"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$("copyMsg").textContent=msg}catch(_){$("sheet").textContent=txt;const r=document.createRange();r.selectNodeContents($("sheet"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("copyMsg").textContent="Markiert. Mit Strg+C kopieren."}}
+$("copySheet").addEventListener("click",()=>copy(sheet()+"\n\nPlanungs-Code: "+code(),"Datenblatt kopiert."));
+$("copyCode").addEventListener("click",()=>copy(code(),"Code kopiert. Im ersten Schritt unter „Code einfügen“ laden."));
+$("kFiles").addEventListener("change",e=>{const f=[...e.target.files];$("kFilesMsg").textContent=f.length?f.map(x=>x.name).join(", "):""});
+/* ---------- Anfrage ----------
+   endpoint: Adresse eines Formulardienstes oder einer Weiterleitung auf gellhaus.eu (gleiches Format wie beim Hallenplaner:
+   FormData mit Textfeldern, PDF-Datenblatt und Kundendateien). Leer = Danke-Seite mit Text zum Kopieren und Knopf für
+   info@gellhaus.eu, weil mailto im iFrame oft blockiert wird. Test-Override: window.AP_INQ. */
+const INQ=Object.assign({endpoint:"",office:"info@gellhaus.eu",timeout:60000},window.AP_INQ||{});
+const v_=id=>($(id)&&$(id).value||"").trim();
+let lastNr="";
+function inqNr(d){return "A-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(Math.floor(Math.random()*900)+100)}
+function officeText(nr,d){const fl=[...$("kFiles").files].map(f=>f.name);
+  return [`Anhängeranfrage ${nr} vom ${d.toLocaleDateString("de-DE")}`,"",
+    `Kunde: ${v_("kName")||"–"}${v_("kFirma")?", "+v_("kFirma"):""}`,`Telefon: ${v_("kTel")||"–"}`,`E-Mail: ${v_("kMail")||"–"}`,`PLZ und Ort: ${v_("kOrt")||"–"}`,
+    `Projekt: ${ART[S.art]}`,`Gewünscht: ${$("kWann").value}`,...(v_("kMsg")?["","Nachricht:",v_("kMsg")]:[]),...(fl.length?["","Zeichnung/Fotos: "+fl.join(", ")]:[]),
+    "",sheet(),"","Planungs-Code (im Planer unter „Code einfügen“ laden):",code()].join("\n")}
+function snap(){if(!renderer)return"";try{camUpdate();renderer.render(scene,camera);return renderer.domElement.toDataURL("image/jpeg",0.86)}catch(e){return""}}
+function loadScript(u){return new Promise((ok,no)=>{if(window.jspdf)return ok();const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function buildPDF(nr,d){await loadScript("assets/lib/jspdf.umd.min.js");const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});const W=210,M=14;let pg=1;
+  const head=t=>{doc.setFillColor(44,104,174);doc.rect(0,0,W,22,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Gellhaus Anhängerplaner",M,10);
+    doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG · Vechta",M,16);doc.setTextColor(24,34,44);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text(t,M,32)};
+  const foot=()=>{doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(90,102,115);doc.text(`Visbeker Damm 158 · 49377 Vechta · 0 44 41 / 38 04 · info@gellhaus.eu · Unverbindliche Planung, kein Angebot. Gewichte sind Richtwerte. Seite ${pg}`,M,290)};
+  const mono=()=>{doc.setFont("courier","normal");doc.setFontSize(8.5);doc.setTextColor(24,34,44)};
+  head(`Anhängerplanung ${nr} · ${d.toLocaleDateString("de-DE")}`);let y=38;const img=snap();
+  if(img){const c=renderer.domElement;const r=c.height/c.width;const iw=Math.min(W-2*M,115/r),ih=iw*r;doc.addImage(img,"JPEG",(W-iw)/2,y,iw,ih);y+=ih+8}
+  mono();const txt=v_("kName")?officeText(nr,d):sheet()+"\n\nPlanungs-Code: "+code();
+  for(const l of txt.split("\n").flatMap(l=>doc.splitTextToSize(l||" ",W-2*M))){if(y>282){foot();doc.addPage();pg++;head("Datenblatt (Fortsetzung)");mono();y=40}doc.text(l,M,y);y+=3.8}
+  foot();return doc.output("blob")}
+async function makePDF(msgEl){msgEl.textContent="PDF wird erstellt …";
+  try{const d=new Date();const nr=lastNr||inqNr(d);const b=await buildPDF(nr,d);const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`Gellhaus-Anhaengerplanung-${nr}.pdf`;
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);msgEl.textContent="PDF gespeichert (Ordner Downloads)."}
+  catch(e){msgEl.textContent="Das PDF ließ sich nicht erstellen. Bitte das Datenblatt kopieren."}}
+async function sendInquiry(nr,d,txt){if(!INQ.endpoint)return{ok:false,why:"aus"};
+  const fd=new FormData();const add=(k,v)=>fd.append(k,v==null?"":String(v));
+  add("_subject",`[Anhängeranfrage] ${nr} ${T().name} ${de(S.L,1)} × ${de(S.B,2)} m, ${v_("kFirma")||v_("kName")}, ${v_("kOrt")}`);
+  add("nummer",nr);add("name",v_("kName"));add("firma",v_("kFirma"));add("telefon",v_("kTel"));add("email",v_("kMail"));add("ort",v_("kOrt"));
+  add("projekt",ART[S.art]);add("termin",$("kWann").value);add("nachricht",v_("kMsg"));add("datenblatt",txt);add("planungs_code",code());
+  add("einwilligung","Ja ("+d.toLocaleString("de-DE")+")");add("_gotcha","");
+  try{fd.append("pdf_datenblatt",await buildPDF(nr,d),`Gellhaus-Anhaengerplanung-${nr}.pdf`)}catch(e){add("hinweis","PDF konnte im Browser nicht erstellt werden.")}
+  [...$("kFiles").files].filter(f=>f.size<10e6).slice(0,5).forEach((f,i)=>fd.append("anhang_"+(i+1),f,f.name));
+  const ac=new AbortController();const to=setTimeout(()=>ac.abort(),INQ.timeout);
+  try{const r=await fetch(INQ.endpoint,{method:"POST",body:fd,headers:{Accept:"application/json"},signal:ac.signal});clearTimeout(to);return{ok:r.ok,why:r.ok?"":"http "+r.status}}
+  catch(e){clearTimeout(to);return{ok:false,why:e.name==="AbortError"?"zeit":"netz"}}}
+async function send(){if(sending)return;const miss=[];if(!v_("kName"))miss.push("Name");if(!v_("kTel"))miss.push("Telefon");if(!$("kDs").checked)miss.push("Einverständnis");
+  if(miss.length){$("sendErr").textContent="Bitte noch ausfüllen: "+miss.join(", ")+".";const f=[$("kName"),$("kTel"),$("kDs")].find(x=>x.type==="checkbox"?!x.checked:!x.value.trim());if(f)f.focus();return}
+  $("sendErr").textContent="";sending=true;const btn=$("next");const was=btn.textContent;btn.disabled=true;btn.textContent="Wird gesendet …";
+  const d=new Date();const nr=inqNr(d);lastNr=nr;const txt=officeText(nr,d);
+  let res={ok:false,why:"aus"};try{res=await sendInquiry(nr,d,txt)}catch(e){res={ok:false,why:"fehler"}}
+  btn.disabled=false;btn.textContent=was;sending=false;const off=res.why==="aus";
+  $("okline").textContent=res.ok?`Danke. Ihre Anfrage ${nr} ist bei Gellhaus im Büro angekommen. Wir melden uns innerhalb von zwei Werktagen.`:off?`Ihre Anfrage ${nr} ist fertig. Bitte schicken Sie sie jetzt wie unten beschrieben an uns.`:`Ihre Anfrage ${nr} ist fertig, konnte aber nicht automatisch übertragen werden. Bitte schicken Sie sie wie unten beschrieben an uns.`;
+  $("sendFail").hidden=res.ok;
+  if(!res.ok){$("mbText").value=txt;let body=txt;if(body.length>1500)body=body.slice(0,1500)+"\n… (vollständig im kopierten Text und im PDF)";
+    $("mbOpen").href=`mailto:${INQ.office}?subject=${encodeURIComponent(`Anhängeranfrage ${nr} – ${v_("kFirma")||v_("kName")}`)}&body=${encodeURIComponent(body)}`;
+    $("mbMsg").innerHTML='Oder rufen Sie uns an: <a href="tel:+4944413804">0 44 41 / 38 04</a>.'}
+  const img=snap();if(img)$("shot").src=img;$("shot").hidden=!img;
+  $("kBox").hidden=true;$("sent").hidden=false;$("next").hidden=true;
+  if(!MOB&&!EMBED)$("sent").scrollIntoView({behavior:"smooth",block:"start"});
+  if(MOB)$("cfg").scrollTop=0}
+function resetSent(){$("sent").hidden=true;$("kBox").hidden=false;$("next").hidden=false}
+$("backEdit").addEventListener("click",()=>{resetSent();go(2)});
+$("pdfBtn").addEventListener("click",()=>makePDF($("copyMsg")));
+const copyTxt=async(t,okMsg)=>{try{await navigator.clipboard.writeText(t);$("mbMsg").textContent=okMsg;return}catch(e){}
+  const ta=$("mbText");const old=ta.value;ta.value=t;ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.value=old;if(t===old)ta.select();
+  $("mbMsg").textContent=ok?okMsg:"Kopieren ging nicht automatisch. Bitte den Text im Feld markieren und kopieren (Strg+C)."};
+$("mbCopy").addEventListener("click",()=>copyTxt($("mbText").value,"Text kopiert. Jetzt in eine E-Mail an info@gellhaus.eu einfügen."));
+$("mbAddr").addEventListener("click",()=>copyTxt("info@gellhaus.eu","Adresse info@gellhaus.eu kopiert."));
+$("mbPdf").addEventListener("click",()=>makePDF($("mbMsg")));
+$("mbOpen").addEventListener("click",()=>{setTimeout(()=>{$("mbMsg").textContent="Falls sich kein E-Mail-Programm geöffnet hat: Text kopieren und in Ihrem Postfach eine neue E-Mail an info@gellhaus.eu schreiben."},1500)});
+$("cfg").addEventListener("submit",e=>e.preventDefault());
+
+function update(rebuild){
+  const t=T(),P=pack(),dk=mainDeck();
+  setFact("fA",`${de(S.L,1)}×${de(S.B,2)}<small>m</small>`);
+  setFact("fN",`${de(nutz(),t.kat==="pkw"?2:1)}<small>t</small>`);
+  setFact("fZ",`${de(S.zgg,t.kat==="pkw"?2:1)}<small>t</small>`);
+  setFact("fL",`${de(overallLen(),2)}<small>m</small>`);
+  $("cap").textContent=`${t.name} · ${S.ax} Achse${S.ax>1?"n":""} · Ladehöhe ${de(dk.h,2)} m`;
+  renderChecks();
+  if(step===6)r6();
+  $("aRamp").hidden=!(S.ramp!=="keine"&&S.ramp!=="einschub")&&S.kipp!=="platt";
+  $("aTilt").hidden=!(t.kipp&&S.kipp&&S.kipp!=="keine"&&S.kipp!=="platt");
+  $("aDoor").hidden=!(S.auf==="offen"&&S.bord>0&&t.kat!=="sattel"||S.typ==="s_pritsche"&&S.bord>0);
+  if(rebuild&&window.THREE&&renderer)build();
+  if(window.mHook)mHook();
+}
+const lastFacts={};
+function setFact(id,html){const el=$(id);if(lastFacts[id]!==html){el.innerHTML=html;if(lastFacts[id]){el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}lastFacts[id]=html}}
+
+/* ---------- 3D ---------- */
+let renderer,scene,camera,root,dimsG,anim={ramp:0,tilt:0,door:0},target={ramp:0,tilt:0,door:0},refs={},dirty=true;
+const view=$("view");
+const col=h=>new THREE.Color(h).convertSRGBToLinear();
+const cam={th:-0.75,ph:1.12,dist:12,tx:0,ty:0.8,tz:0};
+let show={dim:true,load:true,zug:true,man:false};
+const M={};
+function mats(){
+  M.edge=new THREE.LineBasicMaterial({color:0x0f1a24,transparent:true,opacity:.28});
+  M.rubber=new THREE.MeshStandardMaterial({color:col("#1d1f22"),roughness:.88,metalness:0,side:THREE.DoubleSide});
+  M.rim=new THREE.MeshStandardMaterial({color:col("#c7ccd0"),roughness:.3,metalness:.85});
+  M.hub=new THREE.MeshStandardMaterial({color:col("#55595e"),roughness:.5,metalness:.7});
+  M.dark=new THREE.MeshStandardMaterial({color:col("#2a2e33"),roughness:.6,metalness:.5});
+  M.red=new THREE.MeshStandardMaterial({color:col("#c4141c"),roughness:.3,metalness:.1,emissive:col("#3a0000")});
+  M.amber=new THREE.MeshStandardMaterial({color:col("#f39a12"),roughness:.3,emissive:col("#402000")});
+  M.white=new THREE.MeshStandardMaterial({color:col("#f4f4f2"),roughness:.5});
+  M.ghost=new THREE.MeshStandardMaterial({color:col("#b9c3cc"),roughness:.6,metalness:.1,transparent:true,opacity:.5,depthWrite:false});
+  M.glass=new THREE.MeshStandardMaterial({color:col("#4a6175"),roughness:.1,metalness:.3,transparent:true,opacity:.55,depthWrite:false});
+  M.mach=new THREE.MeshStandardMaterial({color:col("#e5ae1c"),roughness:.45,metalness:.15});
+  M.machBad=new THREE.MeshStandardMaterial({color:col("#d2323c"),roughness:.45,metalness:.1,transparent:true,opacity:.85});
+  M.track=new THREE.MeshStandardMaterial({color:col("#26282b"),roughness:.8,metalness:.3});
+  M.straw=new THREE.MeshStandardMaterial({color:col("#d9bf72"),roughness:.95});
+  M.wrap=new THREE.MeshStandardMaterial({color:col("#e9eef1"),roughness:.4,transparent:true,opacity:.92});
+  M.palw=new THREE.MeshStandardMaterial({color:col("#c59b62"),roughness:.9});
+  M.hydr=new THREE.MeshStandardMaterial({color:col("#d9dde0"),roughness:.15,metalness:1});
+}
+const texCache={};
+function canvasTex(key,w,h,draw){if(texCache[key])return texCache[key];const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=8;texCache[key]=t;return t}
+function rnd(i){const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)}
+function floorTex(kind){return canvasTex("floor_"+kind,512,512,(g,w,h)=>{
+  if(kind==="holz"){const n=8;for(let i=0;i<n;i++){const y=i*h/n;g.fillStyle=`hsl(${24+rnd(i)*8},${38+rnd(i+3)*12}%,${30+rnd(i+7)*10}%)`;g.fillRect(0,y,w,h/n);
+      for(let k=0;k<30;k++){g.strokeStyle=`rgba(40,20,8,${.08+rnd(i*31+k)*.12})`;g.lineWidth=1;g.beginPath();const yy=y+rnd(i*7+k)*h/n;g.moveTo(0,yy);g.bezierCurveTo(w*.3,yy+3,w*.6,yy-3,w,yy+1);g.stroke()}
+      g.fillStyle="rgba(15,8,3,.7)";g.fillRect(0,y,w,2);g.fillStyle="rgba(15,8,3,.6)";g.fillRect(rnd(i)*w,y,2,h/n)}}
+  else if(kind==="siebdruck"){g.fillStyle="#4b3426";g.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*4;x<w;x+=8){g.fillStyle="rgba(255,255,255,.06)";g.beginPath();g.arc(x,y,2.4,0,7);g.fill();g.fillStyle="rgba(0,0,0,.22)";g.beginPath();g.arc(x+.8,y+.8,2.2,0,7);g.fill()}}
+  else if(kind==="anti"){g.fillStyle="#2f3236";g.fillRect(0,0,w,h);for(let i=0;i<9000;i++){const v=rnd(i)>.5?255:0;g.fillStyle=`rgba(${v},${v},${v},${.06+rnd(i*7)*.12})`;g.fillRect(rnd(i*3)*w,rnd(i*5)*h,1.6,1.6)}for(let x=0;x<w;x+=128){g.fillStyle="rgba(0,0,0,.4)";g.fillRect(x,0,2,h)}}
+  else if(kind==="riffel"){g.fillStyle="#b8bec3";g.fillRect(0,0,w,h);for(let y=0;y<h;y+=24)for(let x=0;x<w;x+=24){const a=((x+y)/24)%2?.8:-.8;g.save();g.translate(x+12,y+12);g.rotate(a);g.fillStyle="rgba(255,255,255,.55)";g.fillRect(-8,-2,16,3);g.fillStyle="rgba(40,48,56,.35)";g.fillRect(-8,1,16,2);g.restore()}}
+  else{g.fillStyle="#6c7378";g.fillRect(0,0,w,h);for(let i=0;i<2500;i++){g.fillStyle=`rgba(${rnd(i)>.5?255:0},${rnd(i)>.5?255:0},${rnd(i)>.5?255:0},.05)`;g.fillRect(rnd(i*3)*w,rnd(i*5)*h,2,2)}}
+})}
+function aluTex(){return canvasTex("alu",256,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#dfe3e6");gr.addColorStop(1,"#b9bfc4");g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=32){g.fillStyle="rgba(255,255,255,.7)";g.fillRect(0,y,w,2);g.fillStyle="rgba(30,40,50,.28)";g.fillRect(0,y+29,w,3)}})}
+function textTex(txt,bg,fg){return canvasTex("txt_"+txt+bg+fg,2048,512,(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);for(let x=0;x<w;x+=170){g.fillStyle="rgba(0,0,0,.06)";g.fillRect(x,0,3,h)}
+  if(txt){g.fillStyle=fg;g.font="700 190px Archivo, Arial, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt.toUpperCase(),w/2,h/2,w*.9)}})}
+function stripeTex(){return canvasTex("warn",128,128,(g,w,h)=>{g.fillStyle="#fff";g.fillRect(0,0,w,h);g.fillStyle="#c4141c";for(let i=-2;i<4;i++){g.beginPath();g.moveTo(i*48,0);g.lineTo(i*48+24,0);g.lineTo(i*48+24+h,h);g.lineTo(i*48+h,h);g.fill()}})}
+
+function edges(m,op){const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,28),op?new THREE.LineBasicMaterial({color:0x0f1a24,transparent:true,opacity:op}):M.edge);e.raycast=()=>{};m.add(e);return m}
+function box(w,h,d,mat,x,y,z,par,ed=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;(par||root).add(m);if(ed)edges(m);return m}
+function cyl(r,len,mat,x,y,z,axis,par,seg=20,ed=false){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,seg),mat);if(axis==="z")m.rotation.x=Math.PI/2;if(axis==="x")m.rotation.z=Math.PI/2;m.position.set(x,y,z);m.castShadow=true;(par||root).add(m);if(ed)edges(m);return m}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function beam(p1,p2,t,hh,mat,par){const v=p2.clone().sub(p1),len=v.length();const m=box(len,hh,t,mat,0,0,0,par);m.position.copy(p1).add(p2).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(1,0,0),v.normalize());return m}
+function wheel(r,w,x,z,par){const g=new THREE.Group(),ri=r*0.6,c=0.035;
+  const pts=[[ri,-w/2],[r-c*1.5,-w/2],[r-c*.4,-w/2+c*.6],[r,-w/2+c*1.6],[r,w/2-c*1.6],[r-c*.4,w/2-c*.6],[r-c*1.5,w/2],[ri,w/2]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const tire=new THREE.Mesh(new THREE.LatheGeometry(pts,48),M.rubber);tire.castShadow=true;g.add(tire);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(ri,ri,w*.86,36),M.rim);g.add(rim);
+  const dish=new THREE.Mesh(new THREE.CylinderGeometry(ri*.72,ri*.72,w*.9,30),M.hub);g.add(dish);
+  for(let i=0;i<(r>.4?10:5);i++){const a=i/(r>.4?10:5)*Math.PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(ri*.07,ri*.07,w*.94,8),M.rim);b.position.set(Math.cos(a)*ri*.45,0,Math.sin(a)*ri*.45);g.add(b)}
+  g.rotation.x=Math.PI/2;g.position.set(x,r,z);(par||root).add(g);return g}
+function axleXs(t,L,ax){const sp=t.wR*2+0.14;
+  if(t.layout==="rear"){const end=t.heck?L-t.heck.len/2:L-1.4-(ax-1)*0.65;const c=t.heck?end:end;return[...Array(ax)].map((_,i)=>c+(i-(ax-1)/2)*Math.max(sp,1.31))}
+  if(t.layout==="dreh"){const r=[1.25];const rr=L-1.6;for(let i=1;i<ax;i++)r.push(rr+(i-1-(ax-2)/2)*1.35);return r}
+  const c=L*(t.kat==="pkw"?0.55:0.56);return[...Array(ax)].map((_,i)=>c+(i-(ax-1)/2)*Math.max(sp,t.kat==="pkw"?0.0:1.0))}
+
+function build(){
+  scene.remove(root);root=new THREE.Group();scene.add(root);refs={ramps:[],doors:[]};
+  const t=T(),L=S.L,B=S.B,ds=decks(),dk=mainDeck(),r=tireOpts(t)[S.reifen]?tireOpts(t)[S.reifen][1]:t.wR,ww=t.wW,fh=t.frame||0.14;
+  const frameMat=new THREE.MeshStandardMaterial({color:col(RAL[S.cR][1]),roughness:S.cR==="verz"?.42:.38,metalness:S.cR==="verz"?.75:.35});
+  const aufCol=S.cA==="alu"?null:RAL[S.cA][1];
+  const sideMat=aufCol?new THREE.MeshStandardMaterial({color:col(aufCol),roughness:.4,metalness:.3}):new THREE.MeshStandardMaterial({map:aluTex(),roughness:.32,metalness:.75,color:0xffffff});
+  const fl=floorTex(S.auf==="mulde"?"stahl":S.boden).clone();fl.needsUpdate=true;fl.repeat.set(L/2,1);
+  const floorMat=new THREE.MeshStandardMaterial({map:fl,roughness:S.boden==="riffel"?.35:.85,metalness:S.boden==="riffel"?.7:(S.boden==="stahl"?.5:0)});
+  /* Kipp-Gruppe: alles, was beim Kippen mitgeht */
+  const tiltable=t.kipp&&S.kipp&&S.kipp!=="keine";
+  const pivot=new THREE.Group();pivot.position.set(L,dk.h-0.06,0);root.add(pivot);
+  const body=new THREE.Group();body.position.set(-L,-(dk.h-0.06),0);pivot.add(body);refs.pivot=tiltable?pivot:null;
+  const deckPar=tiltable?body:root;
+  /* Ladeflächen und Rahmen */
+  const zb=t.layout==="outside"?B/2-0.08:Math.min(B/2-0.2,t.kat==="pkw"?0.55:0.5);
+  ds.forEach((d,i)=>{const len=d.x1-d.x0,cx=(d.x0+d.x1)/2;
+    const fm=floorMat.clone();fm.map=fl.clone();fm.map.needsUpdate=true;fm.map.repeat.set(len/2,1);
+    const deckT=t.kat==="pkw"?0.04:0.06;
+    box(len,deckT,B,fm,cx,d.h-deckT/2,0,deckPar);
+    box(len,0.12,0.06,frameMat,cx,d.h-0.06,B/2+0.03,deckPar);box(len,0.12,0.06,frameMat,cx,d.h-0.06,-B/2-0.03,deckPar);
+    const bh=t.kat==="sattel"&&!t.neck?fh:(t.kat==="sattel"?Math.min(fh,d.h-r*2-0.04>0.1?fh:Math.max(0.12,d.h-0.18)):fh);
+    for(const s of[-1,1])box(len,bh,0.1,frameMat,cx,d.h-deckT-bh/2,s*zb,tiltable&&t.kat!=="sattel"?root:deckPar);
+    const nq=Math.max(2,Math.round(len/0.7));for(let k=0;k<=nq;k++)box(0.06,0.08,B,frameMat,d.x0+0.03+k*(len-0.06)/nq,d.h-deckT-0.04,0,deckPar,false);
+    if(i>0){const p=ds[i-1],hi=Math.max(p.h,d.h),lo=Math.min(p.h,d.h);box(0.12,hi-lo+0.12,B+0.12,frameMat,d.x0,(hi+lo)/2-0.06,0,root)}
+  });
+  if(tiltable&&t.kat!=="sattel"){/* Hilfsrahmen unten */}
+  /* Achsen und Räder */
+  const xs=axleXs(t,L,S.ax),zW=t.layout==="outside"?B/2+0.12+ww/2:Math.min(outerW()/2-ww/2-0.02,1.25-ww/2+0.02);
+  const axleDeck=ds.find(d=>xs[0]>=d.x0-0.01&&xs[0]<=d.x1+0.01)||dk;
+  xs.forEach((x,i)=>{const lifted=S.lift&&i===0&&t.kat!=="pkw";const y0=lifted?0.12:0;
+    for(const s of[-1,1]){const w=wheel(r,ww,x,s*zW,root);w.position.y+=y0;if(t.kat!=="pkw"&&t.wR>0.45&&S.typ!=="l_agrar"){const w2=wheel(r,ww*0.9,x,s*(zW-ww*0.95),root);w2.position.y+=y0}}
+    cyl(0.05,zW*2,M.dark,x,r+y0,0,"z",root);
+    const top=Math.max(r+0.05,axleDeck.h-fh-0.06);if(top>r+0.08)for(const s of[-1,1])box(0.14,top-r,0.1,M.dark,x,(top+r)/2+y0,s*zb,root);
+    if(t.kat==="pkw"&&t.layout!=="outside")for(const s of[-1,1])box(0.5,0.05,0.12,M.dark,x+0.25,r,s*(zb),root,false);
+  });
+  /* Kotflügel */
+  if(t.layout==="outside"){for(const s of[-1,1]){const x0=Math.min(...xs)-r-0.08,x1=Math.max(...xs)+r+0.08;
+    const f=new THREE.Mesh(new THREE.CylinderGeometry(r+0.06,r+0.06,ww+0.08,28,1,true,Math.PI/2,Math.PI),M.dark);f.rotation.x=Math.PI/2;f.scale.set((x1-x0)/(2*r+0.12),1,1);f.position.set((x0+x1)/2,r,s*zW);f.material=new THREE.MeshStandardMaterial({color:col("#2b2f34"),roughness:.35,metalness:.2,side:THREE.DoubleSide});f.castShadow=true;root.add(f);
+    box(x1-x0,0.03,ww+0.1,f.material,(x0+x1)/2,dk.h+0.02,s*zW,root)}}
+  else if(t.kat!=="pkw"){const x1=Math.max(...xs)+r+0.15;for(const s of[-1,1])box(0.03,0.45,ww*2+0.05,M.dark,x1,r+0.08,s*(zW-ww*0.45),root,false)}
+  else{const x0=Math.min(...xs)-r-0.05,x1=Math.max(...xs)+r+0.05;for(const s of[-1,1])box(x1-x0,0.03,ww+0.06,M.dark,(x0+x1)/2,Math.min(dk.h-0.08,2*r+0.04),s*zW,root)}
+  /* Deichsel, Zugeinrichtung, Stützen */
+  const frontD=ds[0];
+  if(t.kat!=="sattel"){const D=t.D,cH=t.cH,yb=frontD.h-0.12-(fh/2);
+    const x0=t.layout==="dreh"?xs[0]:0;
+    if(t.layout==="dreh"){cyl(0.9,0.06,M.dark,xs[0],frontD.h-fh-0.1,0,"y",root,32,true);const xa=xs[0];beam(V(xa-0.2,r,0.7),V(-D,cH,0),0.09,0.12,frameMat,root);beam(V(xa-0.2,r,-0.7),V(-D,cH,0),0.09,0.12,frameMat,root);box(0.35,0.08,1.5,frameMat,xa-0.2,r,0,root)}
+    else{beam(V(0.6,yb,zb),V(-D+0.25,cH,0),0.09,t.kat==="pkw"?0.09:0.16,frameMat,root);beam(V(0.6,yb,-zb),V(-D+0.25,cH,0),0.09,t.kat==="pkw"?0.09:0.16,frameMat,root)}
+    if(S.kup==="kugel"||S.kup==="schling"){box(0.42,0.1,0.12,M.dark,-D+0.1,cH,0,root);const k=new THREE.Mesh(new THREE.SphereGeometry(0.07,20,14,0,Math.PI*2,0,Math.PI/2),S.kup==="schling"?M.red:M.dark);k.rotation.z=Math.PI;k.position.set(-D-0.08,cH,0);root.add(k);if(S.kup==="schling")box(0.08,0.12,0.18,M.red,-D+0.02,cH+0.06,0,root)}
+    else if(S.kup==="k80"){const k=new THREE.Mesh(new THREE.SphereGeometry(0.06,16,12),M.dark);k.position.set(-D-0.05,cH-0.02,0);root.add(k);box(0.3,0.1,0.12,M.dark,-D+0.12,cH,0,root)}
+    else{const tor=new THREE.Mesh(new THREE.TorusGeometry(S.kup==="oese50"?0.07:0.06,0.028,12,24),M.dark);tor.rotation.x=Math.PI/2;tor.position.set(-D-0.02,cH,0);root.add(tor);box(0.35,0.08,0.1,M.dark,-D+0.2,cH,0,root)}
+    if(t.kat==="pkw"){const sx=-D*0.55;cyl(0.028,cH+0.05,M.rim,sx,cH/2+0.05,0.14,"y",root);const sw=cyl(0.09,0.06,M.rubber,sx,0.09,0.14,"z",root);box(0.06,0.14,0.08,M.dark,sx+0.08,cH+0.05,0.14,root)}
+    else{const sx=-D*0.45;box(0.08,cH-0.05,0.08,M.dark,sx,cH/2,0,root);box(0.25,0.03,0.25,M.dark,sx,0.015,0,root)}
+  }else{const kp=t.kp,yk=frontD.h-fh-0.07;cyl(0.05,0.12,M.dark,kp,yk-0.06,0,"y",root);box(1.6,0.03,1.6,M.dark,kp,yk+0.02,0,root,false);
+    const lx=Math.min(3.6,(frontD.x1||3)-0.2)>2.5?3.4:2.6;for(const s of[-1,1]){box(0.12,yk,0.12,M.dark,lx,yk/2,s*0.95,root);box(0.3,0.04,0.3,M.dark,lx,0.02,s*0.95,root);box(0.1,0.1,0.06,M.dark,lx+0.12,yk*0.6,s*0.95,root,false)}
+    beam(V(lx,0.5,0.95),V(lx,0.5,-0.95),0.04,0.04,M.dark,root);
+  }
+  /* Rückleuchten, Kennzeichen, Seitenmarkierung */
+  const rearH=ds[ds.length-1].h-0.17;box(0.06,0.12,B+0.06,frameMat,L+0.03,rearH,0,root);
+  for(const s of[-1,1]){box(0.05,0.09,0.22,M.red,L+0.06,rearH,s*(B/2-0.15),root,false);box(0.03,0.05,0.07,M.amber,L+0.06,rearH,s*(B/2-0.33),root,false)}
+  box(0.02,0.11,0.52,M.white,L+0.065,rearH,0,root,false);
+  if(t.kat!=="pkw"){for(let x=1.5;x<L-0.5;x+=3)for(const s of[-1,1])box(0.06,0.04,0.02,M.amber,x,ds.find(d=>x>=d.x0&&x<=d.x1)?.h-0.12||dk.h-0.12,s*(B/2+0.07),root,false)}
+  if(S.extras.includes("warn"))for(const s of[-1,1]){const m=new THREE.MeshStandardMaterial({map:stripeTex(),roughness:.5});box(0.02,0.42,0.14,m,L+0.08,rearH+0.15,s*(B/2-0.07),root,false)}
+  if(S.extras.includes("kasten")){const kx=t.kat==="sattel"?L*0.45:Math.max(0.3,xs[0]-r-0.7);box(0.7,0.4,0.45,frameMat,kx,dk.h-fh-0.28,(t.layout==="outside"?0:zb+0.28)||0.6,root)}
+  if(S.extras.includes("ersatz")){const w=wheel(r,ww,0,0,root);if(t.kat==="sattel"){w.rotation.set(0,0,0);w.position.set(L*0.62,dk.h-fh-ww/2-0.12,0)}else{w.rotation.set(0,0,0);w.position.set(0.35,ds[0].h+ww/2+0.01,0)}}
+  if(S.extras.includes("rund")){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.12,16),M.amber);m.position.set(t.kat==="sattel"?0.3:0.12,(S.auf==="plane"||S.auf==="koffer"?dk.h+S.aufH+0.14:ds[0].h+Math.max(S.bord,0.5)+0.1),0);root.add(m)}
+  if(S.extras.includes("unterf")&&t.kat!=="pkw"){const x0=t.kat==="sattel"?3.8:(t.layout==="dreh"?xs[0]+r+0.3:0.6),x1=Math.min(...xs.filter(x=>x>x0+0.5),L)-r-0.25;if(x1>x0+0.5)for(const s of[-1,1])for(const yy of[0.55,0.85])box(x1-x0,0.08,0.03,M.rim,(x0+x1)/2,yy,s*(B/2-0.02),root,false)}
+  if(S.extras.includes("zurr")){for(const d of ds){const n=Math.max(1,Math.floor((d.x1-d.x0)/(t.kat==="pkw"?0.8:1.0)));for(let k=0;k<n;k++)for(const s of[-1,1]){const tor=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.01,8,16),M.rim);tor.rotation.x=Math.PI/2;tor.position.set(d.x0+(k+0.5)*(d.x1-d.x0)/n,d.h+0.005,s*(B/2-0.07));deckPar.add(tor)}}}
+  if(S.extras.includes("work"))for(const s of[-1,1])box(0.05,0.1,0.16,M.white,L+0.05,rearH+0.18,s*0.35,root,false);
+  if(S.extras.includes("winde")&&t.kat==="pkw"){box(0.3,0.18,0.25,M.dark,0.2,ds[0].h+0.09,0,deckPar)}
+  /* Aufbau */
+  buildBody(t,ds,dk,L,B,sideMat,frameMat,deckPar);
+  /* Rampen */
+  buildRamps(t,dk,L,B,frameMat);
+  /* Kippzylinder */
+  if(tiltable){const p=V(t.kat==="sattel"?1.6:0.5,dk.h-fh-0.15,0);refs.cyl={p1:p,m:beam(p,V(p.x+0.01,p.y+0.2,0),0.11,0.11,M.hydr,root),top:V(t.kat==="sattel"?1.0:0.45,dk.h-0.06,0)};}
+  /* Ladung */
+  if(show.load)buildLoad(t,deckPar);
+  if(show.zug)buildZug(t);
+  if(show.man)buildMan(t);
+  buildDims(t,ds,dk);
+  applyAnim(true);
+  fitShadow();dirty=true;
+}
+function buildBody(t,ds,dk,L,B,sideMat,frameMat,par){
+  const top=ds[ds.length-1],last=ds.filter(d=>d.main||!t.neck).length?ds:ds;
+  const bord=S.bord,a=S.auf;
+  const deckFor=t.neck?ds.slice(1):ds;
+  if(a==="mulde"){const x0=dk.x0,len=L-x0,hb=bord,th=0.05;
+    const sh=new THREE.Shape(),bw=B/2,bb=B/2-0.32,ri=0.32;sh.moveTo(-bw,hb);sh.lineTo(-bw+th,hb);sh.lineTo(-bb+th*0.5,ri*0.5);sh.quadraticCurveTo(-bb+0.06,th,-bb+ri,th);sh.lineTo(bb-ri,th);sh.quadraticCurveTo(bb-0.06,th,bb-th*0.5,ri*0.5);sh.lineTo(bw-th,hb);sh.lineTo(bw,hb);sh.lineTo(bb,ri*0.5);sh.quadraticCurveTo(bb,0,bb-ri,0);sh.lineTo(-bb+ri,0);sh.quadraticCurveTo(-bb,0,-bb,ri*0.5);sh.closePath();
+    const mm=S.cA==="alu"?new THREE.MeshStandardMaterial({color:col("#cfd4d8"),roughness:.3,metalness:.8}):new THREE.MeshStandardMaterial({color:col(RAL[S.cA][1]),roughness:.35,metalness:.3});
+    const g=new THREE.ExtrudeGeometry(sh,{depth:len-0.4,bevelEnabled:false});const m=new THREE.Mesh(g,mm);m.rotation.y=Math.PI/2;m.position.set(x0+0.2,dk.h,0);m.castShadow=true;par.add(m);edges(m,.2);
+    const fw=new THREE.Mesh(new THREE.ShapeGeometry(sh),mm);fw.rotation.y=Math.PI/2;fw.position.set(x0+0.2,dk.h,0);par.add(fw);
+    box(0.08,hb+0.25,B,mm,x0+0.16,dk.h+(hb+0.25)/2,0,par);
+    const door=new THREE.Group();door.position.set(L-0.2,dk.h+hb,0);par.add(door);const dm=box(0.06,hb,B-0.05,mm,0,-hb/2,0,door);refs.doors.push({g:door,axis:"z",max:-0.9});
+    if(S.text){const tm=new THREE.MeshStandardMaterial({map:textTex(S.text,(S.cA==="alu"?"#cfd4d8":RAL[S.cA][1]),"#101a26"),roughness:.4,transparent:false});for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(len*0.6,hb*0.55),tm);p.position.set(x0+len/2,dk.h+hb*0.55,s*(B/2+0.005));p.rotation.y=s<0?Math.PI:0;par.add(p)}}
+    for(let x=x0+1;x<L-0.5;x+=1.4)for(const s of[-1,1])box(0.08,0.06,0.04,mm,x,dk.h+hb-0.04,s*(B/2+0.01),par,false);
+    return}
+  const segs=deckFor;
+  if(bord>0&&(a==="offen"||a==="plane"||a==="gitter")){
+    for(const d of segs){const len=d.x1-d.x0;const np=t.kat==="sattel"?Math.max(1,Math.round(len/2.6)):(len>3.2&&t.kat!=="pkw"?2:1);const pl=len/np;
+      for(let i=0;i<np;i++)for(const s of[-1,1]){const g=new THREE.Group();g.position.set(d.x0+pl*i+pl/2,d.h,s*(B/2+0.02));par.add(g);
+        const mtx=sideMat.map?sideMat.clone():sideMat;if(mtx.map){mtx.map=sideMat.map.clone();mtx.map.needsUpdate=true;mtx.map.repeat.set(1,bord/0.25)}
+        box(pl-0.04,bord,0.035,mtx,0,bord/2,0,g);refs.doors.push({g,axis:"x",max:s*1.55,s});
+        if(i>0)box(0.06,bord+0.02,0.06,M.rim,-pl/2,bord/2,0,g,false)}
+      if(S.text&&a!=="plane"){const tm=new THREE.MeshBasicMaterial({map:textTex(S.text,"rgba(0,0,0,0)","#101a26"),transparent:true});const p=new THREE.Mesh(new THREE.PlaneGeometry(Math.min(len*0.8,bord*8),bord*0.8),tm);p.position.set(d.x0+len/2,d.h+bord/2,B/2+0.045);par.add(p)}
+    }
+    const ah=S.stirn?aufsatz():0,f=segs[0];box(0.035,bord+ah+(t.kat==="lkw"?0.15:0),B+0.08,sideMat,f.x0+0.02,f.h+(bord+ah+(t.kat==="lkw"?0.15:0))/2,0,par);
+    if(!(S.ramp==="hydr"||S.ramp==="klapp")||t.kat==="pkw"&&S.ramp!=="klapp"){const rg=new THREE.Group();rg.position.set(L-0.02,dk.h,0);par.add(rg);box(0.035,bord,B,sideMat,0,bord/2,0,rg);refs.doors.push({g:rg,axis:"z",max:-1.5})}
+    if(S.stirn)for(const d of segs)for(const s of[-1,1])box(d.x1-d.x0-0.05,ah,0.03,sideMat,(d.x0+d.x1)/2,d.h+bord+ah/2,s*(B/2+0.02),par);
+    if(t.kat!=="pkw")for(const d of segs)for(let x=d.x0;x<=d.x1+0.01;x+=(d.x1-d.x0)/Math.max(1,Math.round((d.x1-d.x0)/2.6)))for(const s of[-1,1])box(0.07,bord+0.05,0.07,M.rim,x,d.h+(bord+0.05)/2,s*(B/2+0.05),par,false);
+  }
+  if(a==="gitter"){const hh=S.aufH,m=new THREE.MeshStandardMaterial({color:col("#3a3f44"),roughness:.5,metalness:.6,wireframe:true});for(const d of segs){const len=d.x1-d.x0;for(const s of[-1,1]){const g=new THREE.Mesh(new THREE.PlaneGeometry(len,hh-bord,Math.round(len/0.1),Math.round((hh-bord)/0.1)),m);g.position.set((d.x0+d.x1)/2,d.h+bord+(hh-bord)/2,s*(B/2+0.02));par.add(g)}
+    const g2=new THREE.Mesh(new THREE.PlaneGeometry(B,hh-bord,Math.round(B/0.1),Math.round((hh-bord)/0.1)),m);g2.rotation.y=Math.PI/2;g2.position.set(d.x0,d.h+bord+(hh-bord)/2,0);par.add(g2);
+    for(const x of[d.x0,d.x1])for(const s of[-1,1])box(0.04,hh,0.04,M.dark,x,d.h+hh/2,s*(B/2+0.02),par,false)}}
+  if(a==="plane"){const hh=S.aufH,pc=RAL[S.cP][1];const tm=new THREE.MeshStandardMaterial({map:textTex(S.text,pc,parseInt(pc.slice(1,3),16)>150?"#101a26":"#ffffff"),roughness:.75,side:THREE.DoubleSide});const plain=new THREE.MeshStandardMaterial({color:col(pc),roughness:.75,side:THREE.DoubleSide});
+    for(const d of segs){const len=d.x1-d.x0,y0=d.h+(bord||0),hgt=hh-(bord||0);
+      for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(len,hgt),S.text?tm:plain);p.position.set((d.x0+d.x1)/2,y0+hgt/2,s*(B/2+0.04));p.rotation.y=s<0?Math.PI:0;p.castShadow=true;par.add(p);edges(p,.15)}
+      const roof=new THREE.Mesh(new THREE.PlaneGeometry(len,B+0.08),plain);roof.rotation.x=-Math.PI/2;roof.position.set((d.x0+d.x1)/2,d.h+hh,0);roof.castShadow=true;par.add(roof);edges(roof,.15);
+      for(const x of[d.x0+0.02,d.x1-0.02]){const e=new THREE.Mesh(new THREE.PlaneGeometry(B+0.08,hgt),plain);e.rotation.y=Math.PI/2;e.position.set(x,y0+hgt/2,0);par.add(e)}
+      for(let x=d.x0;x<=d.x1+0.01;x+=(d.x1-d.x0)/Math.max(2,Math.round((d.x1-d.x0)/1.2)))box(0.03,0.03,B+0.1,M.dark,x,d.h+hh-0.01,0,par,false)}}
+  if(a==="koffer"){const hh=S.aufH,kc=S.cA==="alu"?"#e9ecee":RAL[S.cA][1],km=new THREE.MeshStandardMaterial({color:col(kc),roughness:.35,metalness:.1});const tm=new THREE.MeshStandardMaterial({map:textTex(S.text,kc,parseInt(kc.slice(1,3),16)>150?"#101a26":"#ffffff"),roughness:.35});
+    const d=segs[0],len=d.x1-d.x0;const k=box(len,hh,B+0.08,km,(d.x0+d.x1)/2,d.h+hh/2,0,par);
+    for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(len*0.9,hh*0.5),S.text?tm:km);p.position.set((d.x0+d.x1)/2,d.h+hh*0.55,s*(B/2+0.045));p.rotation.y=s<0?Math.PI:0;par.add(p)}
+    const alu=new THREE.MeshStandardMaterial({color:col("#c9ced2"),roughness:.3,metalness:.85});for(const y of[d.h+0.03,d.h+hh-0.03])for(const s of[-1,1])box(len+0.02,0.06,0.06,alu,(d.x0+d.x1)/2,y,s*(B/2+0.04),par,false);
+    for(const x of[d.x0,d.x1])for(const s of[-1,1])box(0.06,hh,0.06,alu,x,d.h+hh/2,s*(B/2+0.04),par,false);
+    if(S.ramp==="klappe"){const g=new THREE.Group();g.position.set(d.x1+0.04,d.h,0);par.add(g);box(0.04,hh-0.06,B,km,0,(hh-0.06)/2,0,g);refs.ramps.push({g,single:true,len:hh-0.06,kind:"klappe"})}
+    else{for(const s of[-1,1]){const g=new THREE.Group();g.position.set(d.x1+0.045,d.h+hh/2,s*(B/2+0.02));par.add(g);box(0.035,hh-0.08,B/2-0.02,km,0,0,-s*(B/4),g);refs.doors.push({g,axis:"y",max:s*1.9,s})}}
+    box(0.02,0.05,0.4,M.amber,d.x0+0.2,d.h+hh-0.1,B/2+0.05,par,false)}
+  if(a==="rungen"){const hh=S.aufH,d=segs[0];box(0.08,hh,B,frameMat,d.x0+0.04,d.h+hh/2,0,par);for(let x=d.x0+0.04;x<B*0;x++);for(let y=d.h+0.3;y<d.h+hh;y+=0.3)box(0.1,0.05,B+0.02,M.dark,d.x0+0.04,y,0,par,false);
+    if(S.extras.includes("rungen")||true){const n=Math.max(2,Math.round((d.x1-d.x0)/2));for(let i=1;i<=n;i++){const x=d.x0+i*(d.x1-d.x0)/n-0.04;for(const s of[-1,1])box(0.07,hh*0.8,0.07,frameMat,x,d.h+hh*0.4,s*(B/2+0.03),par)}}}
+  if(S.extras.includes("rungen")&&a!=="rungen"&&bord>=0){for(const d of segs){const n=Math.max(1,Math.round((d.x1-d.x0)/2.4));for(let i=0;i<=n;i++)for(const s of[-1,1])box(0.06,Math.max(1.0,bord+0.5),0.06,M.rim,d.x0+0.05+i*(d.x1-d.x0-0.1)/n,d.h+Math.max(1.0,bord+0.5)/2,s*(B/2+0.05),par,false)}}
+  if(S.radm)for(const s of[-1,1])box(1.2,0.02,0.55,M.dark,dk.x0+1.5,dk.h+0.005,s*(B/2-0.4),par,false);
+  if(S.verb)for(let x=dk.x0+0.6;x<dk.x1;x+=1.2)for(const s of[-1,1])box(0.08,0.06,0.25,M.rim,x,dk.h-0.06,s*(B/2+0.15),par,false);
+}
+function buildRamps(t,dk,L,B,frameMat){const k=S.ramp;if(k==="keine"||k==="klappe")return;
+  const len=S.rampLen,wid=t.kat==="pkw"?0.32:(k==="hydr"?0.75:0.6),gap=t.kat==="pkw"?Math.min(B/2-wid/2-0.08,0.55):B/2-wid/2-0.05;
+  const rm=new THREE.MeshStandardMaterial({color:col(S.cR==="verz"?"#b8bfc4":RAL[S.cR][1]),roughness:.4,metalness:.6});
+  const two=len>2.6&&k!=="einschub";const a=two?len*0.55:len,b=len-a;
+  for(const s of[-1,1]){const pv=new THREE.Group();pv.position.set(L+0.02,dk.h,s*gap);root.add(pv);
+    const A=box(a,0.05,wid,rm,a/2,0.025,0,pv);for(let i=0.15;i<a;i+=0.18)box(0.025,0.02,wid,M.dark,i,0.06,0,pv,false);
+    let Bp=null;if(two){Bp=new THREE.Group();Bp.position.set(a,0,0);pv.add(Bp);box(b,0.05,wid*0.92,rm,b/2,0.025,0,Bp);for(let i=0.15;i<b;i+=0.18)box(0.025,0.02,wid*0.92,M.dark,i,0.06,0,Bp,false)}
+    if(k==="hydr")refs.hcyl=true;
+    refs.ramps.push({g:pv,B:Bp,len,a,b,kind:k})}
+}
+function machine(ld,mat){const g=new THREE.Group(),l=ld.l,w=ld.w,h=ld.h;
+  const add=(bw,bh,bd,x,y,z,m)=>box(bw,bh,bd,m||mat,x,y,z,g,true);
+  if(ld.kind==="bagger"){add(l*0.62,h*0.2,w*0.28,0,h*0.1,w*0.36,M.track);add(l*0.62,h*0.2,w*0.28,0,h*0.1,-w*0.36,M.track);add(l*0.5,h*0.28,w*0.95,-l*0.05,h*0.36,0);add(l*0.22,h*0.42,w*0.45,l*0.02,h*0.71,w*0.22,M.glass);add(l*0.06,h*0.42,w*0.45,l*0.13,h*0.71,w*0.22);
+    const arm=new THREE.Group();arm.position.set(l*0.16,h*0.5,-w*0.1);g.add(arm);const b1=box(l*0.45,h*0.1,0.16,mat,l*0.2,h*0.12,0,arm);b1.rotation.z=0.45;const b2=box(l*0.3,h*0.08,0.14,mat,l*0.42,-h*0.05,0,arm);b2.rotation.z=-1.1;box(0.3,0.25,w*0.4,M.dark,l*0.48,-h*0.36,0,arm)}
+  else if(ld.kind==="mobil"||ld.kind==="radlader"||ld.kind==="traktor"||ld.kind==="stapler"||ld.kind==="pkw"){const wr=ld.kind==="traktor"?h*0.28:ld.kind==="pkw"?0.32:h*0.2;
+    for(const fx of[-l*0.3,l*0.3])for(const s of[-1,1]){const rr=ld.kind==="traktor"&&fx<0?wr*1.35:wr;const m=new THREE.Mesh(new THREE.CylinderGeometry(rr,rr,w*0.22,24),M.rubber);m.rotation.x=Math.PI/2;m.position.set(fx,rr,s*(w/2-w*0.11));m.castShadow=true;g.add(m)}
+    if(ld.kind==="pkw"){add(l,h*0.42,w,0,h*0.42,0);add(l*0.5,h*0.36,w*0.9,-l*0.05,h*0.8,0,M.glass)}
+    else if(ld.kind==="traktor"){add(l*0.55,h*0.25,w*0.4,l*0.15,h*0.38,0);add(l*0.32,h*0.5,w*0.62,-l*0.15,h*0.7,0,M.glass);add(l*0.34,0.05,w*0.66,-l*0.15,h*0.97,0)}
+    else if(ld.kind==="stapler"){add(l*0.6,h*0.3,w*0.9,-l*0.1,h*0.3,0);add(0.08,h,w*0.6,l*0.28,h*0.5,0,M.dark);add(l*0.3,0.05,w*0.3,l*0.42,0.12,0,M.dark);add(l*0.3,h*0.45,w*0.8,-l*0.1,h*0.68,0,M.glass)}
+    else{add(l*0.6,h*0.32,w*0.9,-l*0.05,h*0.36,0);add(l*0.25,h*0.4,w*0.7,-l*0.05,h*0.72,0,M.glass);if(ld.kind==="radlader")add(0.35,h*0.28,w,l*0.45,h*0.2,0,M.dark);else{const b=box(l*0.5,h*0.09,0.16,mat,l*0.25,h*0.62,0,g);b.rotation.z=0.25}}}
+  else if(ld.kind==="palette"){add(l,0.14,w,0,0.07,0,M.palw);add(l*0.96,h-0.14,w*0.96,0,0.14+(h-0.14)/2,0,M.wrap)}
+  else if(ld.kind==="rund"){const m=new THREE.Mesh(new THREE.CylinderGeometry(l/2,l/2,w,28),M.straw);m.rotation.x=Math.PI/2;m.position.set(0,l/2,0);m.castShadow=true;g.add(m);edges(m,.12)}
+  else if(ld.kind==="quader"){add(l,h,w,0,h/2,0,M.straw)}
+  return g}
+function buildLoad(t,par){const P=pack();for(const it of P.items){const m=machine(it.ld,it.fit?M.mach:M.machBad);m.position.set(it.x,it.y,it.z);par.add(m)}
+  if(S.m3>0&&(t.kipp||S.typ==="s_kipper")){const v=volume(),fill=Math.min(1,S.m3/Math.max(0.1,v)),dk=mainDeck(),hb=S.bord*fill;if(hb>0.02){const c=S.dens>1?"#a8916f":"#c9b46a";const m=new THREE.MeshStandardMaterial({color:col(c),roughness:1});
+    const g=new THREE.BoxGeometry(S.L-dk.x0-0.5,hb,S.B-(S.typ==="s_kipper"?0.5:0.1),8,1,6);const pos=g.attributes.position;for(let i=0;i<pos.count;i++){if(pos.getY(i)>0){const x=pos.getX(i)/(S.L/2),z=pos.getZ(i)/(S.B/2);pos.setY(i,pos.getY(i)+Math.max(0,0.25*(1-x*x)*(1-z*z)))}}g.computeVertexNormals();
+    const mm=new THREE.Mesh(g,m);mm.position.set((dk.x0+S.L)/2,dk.h+hb/2+0.03,0);mm.castShadow=true;par.add(mm)}}}
+function buildZug(t){const z=S.zug,Z=ZUG[z],g=new THREE.Group();root.add(g);const add=(w,h,d,x,y,zz,m)=>box(w,h,d,m||M.ghost,x,y,zz,g,true);
+  const wh=(x,r,wz,wd)=>{for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,wd,20),M.ghost);m.rotation.x=Math.PI/2;m.position.set(x,r,s*wz);g.add(m);edges(m,.18)}};
+  if(t.kat==="sattel"){const kp=t.kp,x1=kp+0.9;/* Sattelzugmaschine */add(2.3,2.9,2.5,kp-4.5+1.15,1.0+1.45,0);add(4.6,0.35,0.9,kp-1.6,0.95,0);add(1.4,0.12,1.2,kp,1.12,0,M.ghost);wh(kp-4.5+1.1,0.52,1.0,0.35);wh(kp+0.2,0.52,1.0,0.5);return}
+  const D=t.D,cx=-D-0.15;
+  if(z==="pkw"){const x0=cx-4.75;add(4.75,0.75,1.85,x0+2.375,0.65,0);add(2.4,0.55,1.6,x0+2.4,1.3,0);wh(x0+0.95,0.34,0.8,0.24);wh(x0+3.75,0.34,0.8,0.24);box(0.25,0.06,0.06,M.ghost,cx+0.1,0.45,0,g)}
+  else if(z==="van"){const x0=cx-5.9;add(5.9,1.95,2.0,x0+2.95+0.4,0.45+1.0,0);add(1.1,1.0,1.9,x0+0.55,0.9,0);wh(x0+1.0,0.36,0.85,0.25);wh(x0+4.6,0.36,0.85,0.25)}
+  else if(z==="lkw"){const x0=cx-9.6;add(2.3,2.9,2.5,x0+1.15,1.0+1.45,0);add(7.0,2.6,2.55,x0+2.5+3.5,1.3+1.3,0);wh(x0+1.3,0.52,1.0,0.35);wh(x0+5.6,0.52,1.0,0.5);wh(x0+6.95,0.52,1.0,0.5)}
+  else if(z==="trak"){const x0=cx-5.0;add(2.4,1.0,1.0,x0+1.3,1.2,0);add(1.6,1.7,1.4,x0+3.3,2.0,0,M.glass);wh(x0+0.9,0.6,0.9,0.45);wh(x0+3.6,0.9,0.95,0.6)}
+}
+function buildMan(t){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:col("#2c68ae"),roughness:.6});
+  const x=S.L+(S.ramp!=="keine"?S.rampLen+0.8:1.2),z=1.4;
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.09,0.9,12),m);leg.position.set(x,0.45,z-0.1);g.add(leg);const leg2=leg.clone();leg2.position.z=z+0.1;g.add(leg2);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.19,0.15,0.62,14),m);body.position.set(x,1.22,z);g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,12),new THREE.MeshStandardMaterial({color:col("#e2b48f")}));head.position.set(x,1.68,z);g.add(head);
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});root.add(g)}
+function sprite(txt){const c=document.createElement("canvas"),g=c.getContext("2d"),f=44;g.font=`600 ${f}px "IBM Plex Mono", monospace`;const w=Math.ceil(g.measureText(txt).width)+28;c.width=w;c.height=f+22;
+  g.fillStyle="rgba(255,255,255,.92)";g.beginPath();g.roundRect?g.roundRect(0,0,w,c.height,10):g.rect(0,0,w,c.height);g.fill();g.strokeStyle="rgba(16,26,38,.25)";g.lineWidth=2;g.stroke();
+  g.font=`600 ${f}px "IBM Plex Mono", monospace`;g.fillStyle="#101a26";g.textBaseline="middle";g.fillText(txt,14,c.height/2+2);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,transparent:true,sizeAttenuation:false}));const k=0.022/c.height;s.scale.set(w*k,c.height*k,1);s.renderOrder=10;return s}
+function dimLine(p1,p2,txt,off){const g=new THREE.Group(),a=p1.clone().add(off),b=p2.clone().add(off);
+  const mat=new THREE.LineBasicMaterial({color:0x1a4a82,depthTest:false,transparent:true});
+  const geo=new THREE.BufferGeometry().setFromPoints([p1,a,a,b,b,p2]);const l=new THREE.LineSegments(geo,mat);l.renderOrder=9;g.add(l);
+  const dir=b.clone().sub(a).normalize(),n=off.clone().normalize().multiplyScalar(0.12);
+  const tick=new THREE.BufferGeometry().setFromPoints([a.clone().sub(n),a.clone().add(n),b.clone().sub(n),b.clone().add(n)]);const tl=new THREE.LineSegments(tick,mat);tl.renderOrder=9;g.add(tl);
+  const s=sprite(txt);s.position.copy(a).add(b).multiplyScalar(.5);g.add(s);dimsG.add(g)}
+function buildDims(t,ds,dk){scene.remove(dimsG);dimsG=new THREE.Group();scene.add(dimsG);dimsG.visible=show.dim;
+  const ow=outerW()/2,L=S.L,front=t.kat==="sattel"?0:-t.D-0.08;
+  dimLine(V(front,0.02,ow),V(L+0.08,0.02,ow),"ü. a. "+de(overallLen(),2)+" m",V(0,0,0.9));
+  dimLine(V(dk.x0,dk.h,-S.B/2),V(dk.x1,dk.h,-S.B/2),"Ladefläche "+de(dk.x1-dk.x0,2)+" m",V(0,0,-0.5-(ow-S.B/2)));
+  dimLine(V(L+0.1,0.02,-S.B/2),V(L+0.1,0.02,S.B/2),"innen "+de(S.B,2)+" m",V(1.1,0,0));
+  dimLine(V(L+0.1,0,ow+0.05),V(L+0.1,dk.h,ow+0.05),"Ladehöhe "+de(dk.h,2)+" m",V(0.6,0,0.3));
+  const P=pack(),tA=(S.auf==="plane"||S.auf==="koffer")?S.h+S.aufH:0,tL=P.items.length&&show.load?dk.h+P.maxH:0,H=Math.max(tA,tL,S.auf==="mulde"?S.h+S.bord:0,S.auf==="offen"&&bordTot()>0.5?S.h+bordTot():0);
+  if(H>0)dimLine(V(dk.x0+0.3,0,-ow),V(dk.x0+0.3,H,-ow),"Höhe "+de(H,2)+" m",V(0,0,-0.7));
+}
+function applyAnim(force){const t=T();
+  for(const r of refs.ramps){if(r.kind==="klappe"){r.g.rotation.z=-anim.ramp*(Math.PI/2+Math.asin(Math.min(1,mainDeck().h/r.len)))+0;continue}
+    if(r.kind==="einschub"){const p=anim.ramp;r.g.visible=p>0.02;const ang=Math.asin(Math.min(1,mainDeck().h/r.len));r.g.rotation.z=-ang;r.g.scale.x=Math.max(0.01,p);continue}
+    const ang=Math.asin(Math.min(1,mainDeck().h/r.len)),p=anim.ramp;
+    if(r.B){const pa=clamp(p*1.4,0,1),pb=clamp(p*1.6-0.6,0,1);r.g.rotation.z=Math.PI/2*(1-pa)+(-ang)*pa;r.B.rotation.z=Math.PI*0.98*(1-pb)}
+    else r.g.rotation.z=(Math.PI/2-0.05)*(1-p)+(-ang)*p}
+  for(const d of refs.doors){const p=anim.door;if(d.axis==="x")d.g.rotation.x=d.max*p;else if(d.axis==="z")d.g.rotation.z=d.max*p;else d.g.rotation.y=d.max*p}
+  if(refs.pivot){const max=S.typ==="s_kipper"?0.85:0.7;refs.pivot.rotation.z=-anim.tilt*max;
+    if(refs.cyl){refs.pivot.updateMatrixWorld(true);const p2=refs.cyl.top.clone();const loc=p2.clone().sub(refs.pivot.position);loc.applyAxisAngle(V(0,0,1),refs.pivot.rotation.z);const w=loc.add(refs.pivot.position);
+      const p1=refs.cyl.p1,v=w.clone().sub(p1),len=Math.max(0.05,v.length());refs.cyl.m.scale.x=len;refs.cyl.m.position.copy(p1).add(w).multiplyScalar(.5);refs.cyl.m.quaternion.setFromUnitVectors(V(1,0,0),v.normalize());refs.cyl.m.visible=anim.tilt>0.03}}
+}
+
+function fitShadow(){const L=S.L,ls=scene.userData.sun;const ext=Math.max(8,L+8);const c=ls.shadow.camera;c.left=-ext;c.right=ext;c.top=ext;c.bottom=-ext;c.updateProjectionMatrix();ls.target.position.set(L/2-2,0,0);ls.position.set(L/2+4,14,9)}
+function frame(view){const t=T(),front=t.kat==="sattel"?-(show.zug?1.5:0.3):-(t.D+(show.zug?1.2:0.2)),back=S.L+(S.ramp!=="keine"&&anim.ramp>0.5?S.rampLen:0.5);
+  const len=back-front,cx=(front+back)/2;cam.tx=cx;cam.ty=Math.max(0.8,S.h+0.6);cam.tz=0;
+  const fov=camera.fov*Math.PI/180,asp=camera.aspect;const fit=Math.max(len/asp,3.5)/(2*Math.tan(fov/2));
+  const v={persp:[-0.72,1.15,1.05],side:[0,Math.PI/2-0.02,0.9],top:[0,0.02,1.0],rear:[Math.PI/2,1.4,0.45],under:[-0.6,2.25,0.95]}[view||"persp"];
+  cam.th=v[0];cam.ph=v[1];cam.dist=fit*v[2]*(view==="persp"||!view?1.0:1.05)+1.2;if(view==="rear"){cam.tx=S.L;cam.dist=Math.max(7,S.B*3.2)}
+  dirty=true}
+function camUpdate(){const sp=Math.sin(cam.ph);camera.position.set(cam.tx+cam.dist*sp*Math.sin(cam.th),cam.ty+cam.dist*Math.cos(cam.ph),cam.tz+cam.dist*sp*Math.cos(cam.th));camera.lookAt(cam.tx,cam.ty,cam.tz);
+  const below=camera.position.y<0.05;scene.userData.ground.visible=!below;scene.userData.grid.visible=!below}
+
+function init3D(){
+  /* Sparmodus wie beim Hallenplaner: schwache Onboard-Grafik (Intel HD/UHD/Iris ohne Xe, Mali/Adreno) zeichnet mit geringerer Auflösung und kleinerer Schattenkarte, Rechner ohne Grafikkarte (Software-Darstellung) zusätzlich ohne Kantenglättung. */
+  GPU=(()=>{let soft=false,weak=false;try{const gl=document.createElement("canvas").getContext("webgl");if(gl){const di=gl.getExtension("WEBGL_debug_renderer_info");const rs=String(di?gl.getParameter(di.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER));
+    soft=/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rs);weak=!soft&&(/intel/i.test(rs)&&!/arc\b|iris\(r\) xe|iris xe/i.test(rs)||/mali|adreno|powervr|videocore/i.test(rs));const lc=gl.getExtension("WEBGL_lose_context");if(lc)lc.loseContext()}}catch(e){}return{soft,weak,eco:soft||weak}})();
+  const dpr=window.devicePixelRatio||1;
+  renderer=new THREE.WebGLRenderer({antialias:!GPU.soft,powerPreference:"high-performance"});renderer.setPixelRatio(GPU.soft?1:GPU.weak?Math.min(MOB?1.5:1.25,dpr):Math.min(2,dpr));
+
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;renderer.shadowMap.enabled=true;renderer.shadowMap.type=GPU.eco?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
+  renderer.setClearColor(0xdde5ec,1);view.prepend(renderer.domElement);
+  scene=new THREE.Scene();scene.fog=new THREE.Fog(0xdde5ec,40,120);
+  camera=new THREE.PerspectiveCamera(32,4/3,0.1,400);
+  mats();
+  /* Umgebung für Reflexionen: Himmel, Boden, zwei Softboxen */
+  const envS=new THREE.Scene();const sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,vertexColors:true}));
+  const cg=sky.geometry,pos=cg.attributes.position,cols=[];for(let i=0;i<pos.count;i++){const y=pos.getY(i)/50,c=y>0?new THREE.Color().lerpColors(new THREE.Color(0xe8eef3),new THREE.Color(0x8fb2d6),y):new THREE.Color().lerpColors(new THREE.Color(0xc9cdd0),new THREE.Color(0x5d625f),-y);cols.push(c.r,c.g,c.b)}cg.setAttribute("color",new THREE.Float32BufferAttribute(cols,3));envS.add(sky);
+  for(const [x,y,z] of[[20,30,10],[-25,20,-15]]){const p=new THREE.Mesh(new THREE.PlaneGeometry(18,10),new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,0,0);envS.add(p)}
+  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(envS,0.04).texture;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9aa4ad,0.45));
+  const sun=new THREE.DirectionalLight(0xffffff,1.55);sun.castShadow=true;sun.shadow.mapSize.set(GPU.eco?1024:2048,GPU.eco?1024:2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;sun.shadow.radius=4;scene.add(sun);scene.add(sun.target);scene.userData.sun=sun;
+  const fill=new THREE.DirectionalLight(0xdfe8f2,0.35);fill.position.set(-10,6,-8);scene.add(fill);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshStandardMaterial({color:col("#d3dbe2"),roughness:1}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);scene.userData.ground=ground;
+  const grid=new THREE.GridHelper(120,120,0x9fb0bf,0xbdc8d2);grid.position.y=0.002;grid.material.transparent=true;grid.material.opacity=.45;scene.add(grid);scene.userData.grid=grid;
+  root=new THREE.Group();scene.add(root);dimsG=new THREE.Group();scene.add(dimsG);
+  const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true});ro.observe(view);
+  const w=view.clientWidth||800,h=view.clientHeight||600;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  /* Bedienung */
+  let drag=null,pinch=null;const pts=new Map();
+  view.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;view.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)drag={x:e.clientX,y:e.clientY};if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),dist:cam.dist}}});
+  view.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2&&pinch){const [a,b]=[...pts.values()];cam.dist=clamp(pinch.dist*pinch.d/Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),3,90);dirty=true;return}
+    if(drag){cam.th-=(e.clientX-drag.x)*0.006;cam.ph=clamp(cam.ph-(e.clientY-drag.y)*0.005,0.02,2.6);drag={x:e.clientX,y:e.clientY};setView(null);dirty=true}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null};view.addEventListener("pointerup",up);view.addEventListener("pointercancel",up);
+  view.addEventListener("wheel",e=>{e.preventDefault();cam.dist=clamp(cam.dist*(1+Math.sign(e.deltaY)*0.09),3,90);dirty=true},{passive:false});
+  build();frame("persp");loop();
+}
+let curView="persp";
+function setView(v){curView=v;$$("[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)))}
+$$("[data-v]").forEach(b=>b.addEventListener("click",()=>{setView(b.dataset.v);frame(b.dataset.v)}));
+const tog=(id,key)=>$(id).addEventListener("click",()=>{show[key]=!show[key];$(id).setAttribute("aria-pressed",String(show[key]));if(key==="dim"){dimsG.visible=show.dim;dirty=true}else{build();if(key==="zug")frame(curView||"persp")}});
+tog("tDim","dim");tog("tLoad","load");tog("tZug","zug");
+const atog=(id,key)=>$(id).addEventListener("click",()=>{target[key]=target[key]?0:1;$(id).setAttribute("aria-pressed",String(!!target[key]))});
+atog("aRamp","ramp");atog("aTilt","tilt");atog("aDoor","door");
+$("tReset").addEventListener("click",()=>{setView("persp");frame("persp")});
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function loop(){requestAnimationFrame(loop);let moving=false;for(const k of["ramp","tilt","door"]){const d=target[k]-anim[k];if(Math.abs(d)>0.002){anim[k]+=reduce?d:d*0.07;moving=true}else anim[k]=target[k]}
+  if(moving){applyAnim();dirty=true}
+  if(!dirty)return;dirty=false;camUpdate();renderer.render(scene,camera)}
+
+/* ---------- Start: Beispiel, damit das Modell nicht leer ist ---------- */
+applyType("p_masch");S.zug="van";S.anh=3.5;S.zugZgg=3.5;S.loads={mb18:1};
+(function(){const s=suggestion();if(s){for(const k of Object.keys(S))if(k in s)S[k]=s[k]}})();
+renderStep();renderNav();update(false);go.ready=1;
+if(window.THREE&&!(MOB&&EMBED)){init3D()}else{$("view").insertAdjacentHTML("beforeend",'<p style="position:absolute;inset:40% 20px auto;text-align:center;color:#101a26">Die 3D-Ansicht konnte nicht geladen werden. Alle Schritte funktionieren trotzdem.</p>')}
+
+/* ---------- Planung aus dem Link (#GH-A-…) laden, z. B. nach dem Wechsel PC/Handy ---------- */
+try{const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith("GH-A-")){const o=JSON.parse(decodeURIComponent(escape(atob(h.slice(5)))));if(o.typ&&TYPES[o.typ]){Object.assign(S,o);update(true);go(2)}}}catch(e){}
+
+/* ---------- Eingebettet auf gellhaus.eu (PC): Vorschau und Weiter-Leiste laufen mit ----------
+   Die Website scrollt, nicht der iFrame. Sie meldet den sichtbaren Bereich per postMessage {type:'parentViewport', top, height};
+   der Planer fordert ihn mit {type:'requestViewport'} an. Gleiches Verfahren wie beim Hallenplaner (Vorgabe experia 2026-11-12).
+   Ab 901 px Breite. Nur bei Wertänderung und auf ganze Pixel schreiben, sonst entsteht mit dem Höhen-Skript eine Dauerschleife. */
+if(EMBED&&!MOB){
+  const stage=document.querySelector(".stage"),mnav=$("mainNav"),desktop=matchMedia("(min-width:901px)");let vp=null,raf=0,curS=0,curN=0;
+  const set=(el,v,cur)=>{if(v!==cur)el.style.transform=v?`translateY(${v}px)`:"";return v};
+  function place(){raf=0;
+    if(!vp||!desktop.matches){curS=set(stage,0,curS);curN=set(mnav,0,curN);return}
+    const col=stage.parentElement.getBoundingClientRect(),r=stage.getBoundingClientRect(),top0=r.top-curS,bot0=r.bottom-curS;
+    curS=set(stage,Math.round(Math.min(Math.max(0,vp.top+8-top0),Math.max(0,col.bottom-bot0))),curS);
+    const n=mnav.getBoundingClientRect(),nt=n.top-curN,nb=n.bottom-curN,form=$("cfg").getBoundingClientRect();
+    curN=set(mnav,Math.round(Math.min(0,Math.max(form.top-nt,vp.top+vp.height-8-nb))),curN)}
+  const ask=()=>{if(!raf)raf=requestAnimationFrame(place)};
+  window.addEventListener("message",e=>{if(e.source!==window.parent||!e.data||e.data.type!=="parentViewport")return;const d=e.data;if(vp&&vp.top===+d.top&&vp.height===+d.height)return;vp={top:+d.top,height:+d.height};EMB.vp=vp;ask()});
+  window.addEventListener("resize",ask);new ResizeObserver(ask).observe($("cfg"));
+  window.parent.postMessage({type:"requestViewport"},"*");
+}
+
+/* ---------- Handy-Fassung (html.m): Modell oben, darunter eine Frage pro Bildschirm ----------
+   Weiter/Zurück blättern erst durch die Fragen eines Schritts, dann zum nächsten Schritt (wie beim Hallenplaner). */
+(function(){
+  const sw=$("uiSw"),swp=$("uiSwP"),coarse=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+  if(MOB||coarse||window.innerWidth<760){swp.hidden=false;sw.textContent=MOB?"Zur PC-Ansicht wechseln":"Zur Handy-Ansicht wechseln"}
+  sw.addEventListener("click",e=>{e.preventDefault();try{localStorage.setItem("ap_ui",MOB?"pc":"handy")}catch(er){}const u=new URL(location.href);u.searchParams.delete("ui");u.hash=code();location.replace(u.toString());setTimeout(()=>location.reload(),50)});
+  if(!MOB)return;
+  if(EMBED){$("mStartBtn").addEventListener("click",()=>{const u=new URL(location.href);u.searchParams.set("ui","handy");u.hash="";window.open(u.toString(),"_blank","noopener")});return}
+  const ft=document.querySelector(".ft");if(ft)$("cfg").appendChild(ft);
+  const CONT=new Set(["typeGroups","dimRanges","aufbauBox","fahrBox","ausBox"]);
+  let units=[],qi=0,qback=false;
+  const card=()=>document.querySelector(`.card[data-step="${step}"]`);
+  function compute(){units=[];let cur=null;const bl=[];
+    for(const c of card().children){if(c.tagName==="H2"||c.matches("p.hint"))continue;if(CONT.has(c.id))bl.push(...c.children);else bl.push(c)}
+    for(const el of bl){const k=el.classList.contains("qb")?"b":el.matches("fieldset")?"q":el.matches(".range")?"r":el.matches("details")?"d":"x";
+      if(k==="x"&&cur){cur.els.push(el);continue}
+      if(k==="d"&&cur&&cur.k!=="x"){cur.els.push(el);continue}
+      if(k==="r"&&cur&&cur.r<3&&(cur.k==="r"||(cur.k==="q"&&cur.r===0))){cur.els.push(el);cur.r++;continue}
+      cur={k,els:[el],r:k==="r"?1:0};units.push(cur)}
+    if(!units.length)units=[{k:"x",els:[],r:0}]}
+  function labels(){const last=qi>=units.length-1;
+    $("mStepT").textContent=`${step+1}/${STEPS.length} ${STEPS[step]}`;
+    $("next").textContent=!last?"Weiter":step===STEPS.length-1?"Anfrage senden":step===0&&suggestion()?"Vorschlag übernehmen":"Weiter: "+STEPS[step+1];
+    $("prev").style.visibility=step||qi?"visible":"hidden"}
+  function show(){const c=card();compute();qi=Math.max(0,Math.min(qi,units.length-1));
+    c.querySelectorAll(".qh").forEach(e=>e.classList.remove("qh"));
+    units.forEach((u,i)=>{if(i!==qi)u.els.forEach(e=>e.classList.add("qh"))});
+    const h=c.querySelector(":scope>p.hint");if(h)h.classList.toggle("qh",qi>0);
+    const dots=units.length>1?units.map((u,i)=>`<i class="${i===qi?"on":i<qi?"done":""}"></i>`).join(""):"";if($("mq").innerHTML!==dots)$("mq").innerHTML=dots;
+    labels()}
+  const top=()=>{$("cfg").scrollTop=0};
+  const oGo=go;go=function(n){oGo(n);qi=qback?99:0;qback=false;show();top()};
+  const oNav=renderNav;renderNav=function(){oNav();if(units.length)labels()};
+  $("mainNav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.id==="next"&&qi<units.length-1){e.stopPropagation();qi++;show();top();return}
+    if(b.id==="prev"&&qi>0){e.stopPropagation();qi--;show();top();return}
+    if(b.id==="prev")qback=true},true);
+  /* Schritte bauen ihre Felder bei Änderungen neu auf: dann Fragen neu zuordnen, aktuelle Frage bleibt */
+  let pend=false;new MutationObserver(ms=>{if(pend||!ms.some(m=>m.target.closest&&!m.target.closest(".mbar,.nav")))return;pend=true;queueMicrotask(()=>{pend=false;show()})}).observe($("cfg"),{childList:true,subtree:true});
+  window.mHook=()=>{const c=checks(),bad=c.some(x=>x.st==="bad"),warn=c.some(x=>x.st==="warn");
+    $("mPill").innerHTML=`${de(S.L,1)} × ${de(S.B,2)} m · Nutzlast ca. ${de(nutz(),T().kat==="pkw"?2:1)} t${bad||warn?` <span class="dot ${bad?"bad":"warn"}"></span>`:""}`};
+  mHook();show();
+})();
+</script>
+<!-- Höhen-Code der Agentur experia für den iFrame auf gellhaus.eu (Wortlaut unverändert wie beim Hallenplaner, läuft nur eingebettet außerhalb der Claude-Ansicht) -->
+<script>
+if(window.parent!==window&&!(window.claude&&typeof window.claude.use==="function")){
+function sendHeight() {
+const height = document.documentElement.scrollHeight || document.body.scrollHeight;
+window.parent.postMessage({
+type: 'sendHeight',
+height: height
+}, '*');
+}
+window.addEventListener('load', sendHeight);
+window.addEventListener('resize', sendHeight);
+const observer = new MutationObserver(sendHeight);
+observer.observe(document.body, {
+attributes: true,
+childList: true,
+subtree: true
+});
+/* Ergänzung: scrollHeight wird nie kleiner als der iFrame. Direkt danach die tatsächliche Inhaltshöhe im selben Format melden, damit der Rahmen bei kürzeren Schritten wieder schrumpft. */
+(function(){let last=0;const real=()=>{const h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h&&h!==last){last=h}if(h)window.parent.postMessage({type:'sendHeight',height:h},'*')};
+window.addEventListener('load',real);window.addEventListener('resize',real);new MutationObserver(real).observe(document.body,{attributes:true,childList:true,subtree:true});if(window.ResizeObserver)new ResizeObserver(real).observe(document.body);setTimeout(real,600)})();
+}
+</script>
+</body></html>
