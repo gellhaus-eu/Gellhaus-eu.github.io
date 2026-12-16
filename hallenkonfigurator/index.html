@@ -603,6 +603,7 @@ h1{font-size:30px}
 @media (max-width:640px){.dims{grid-template-columns:repeat(3,minmax(0,1fr))}.dims .btn{grid-column:1/-1}}
 .planstat b,.suggest b,.sheet,.code,.cmp td b,.vars .chip b,.choice span i{font-family:var(--body)}
 .sheet{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.sheet.nice{font-family:var(--body);font-size:14px;line-height:1.6;padding:18px 20px}
 /* ---------- 3D-Engine 2: Sonnenstand, Schnitt, Blickrichtungen, Vollbild ---------- */
 .tools.tr{justify-content:flex-end;max-width:calc(100% - 20px)}
 .tools.tr .seg.vp button{min-width:0;font:600 13.5px var(--body);padding:6px 11px}
@@ -1250,10 +1251,10 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
           <div><b>Angebot</b><span>für Stahlbau, Fertigung und Montage</span></div>
           <div><b>Fertigung</b><span>in Vechta, Montage durch unser eigenes Team</span></div>
         </div>
-        <p class="note">Im Modell läuft gerade der Bauablauf Ihrer Halle, so wie wir sie aufstellen. Darunter das Datenblatt, das im Büro ankommt.</p>
+        <p class="note">Im Modell läuft gerade der Bauablauf Ihrer Halle, so wie wir sie aufstellen. Darunter Ihre Anfrage, so wie sie bei uns im Büro ankommt.</p>
         <img class="shot" id="shot" alt="Ansicht Ihrer Halle">
         <div class="sheet" id="sheet"></div>
-        <div class="plantools"><button type="button" class="btn primary" id="pdfBtn2">PDF-Datenblatt mit 4 Ansichten</button><button type="button" class="btn" id="passBtn">Hallenpass mit QR-Code</button><button type="button" class="btn" id="elevBtn2">Ansichten mit Maßketten</button><button type="button" class="btn" id="mailOffice" hidden>Per E-Mail ans Büro senden</button><button type="button" class="btn" id="icsBtn" hidden>Termin in den Kalender</button><button type="button" class="btn" id="expBtn2">Export (JSON, CSV, DXF)</button></div>
+        <div class="plantools"><button type="button" class="btn primary" id="pdfBtn2">PDF zum Ausdrucken</button><button type="button" class="btn" id="passBtn">Hallenpass mit QR-Code</button><button type="button" class="btn" id="elevBtn2">Ansichten mit Maßketten</button><button type="button" class="btn" id="mailOffice" hidden>Per E-Mail ans Büro senden</button><button type="button" class="btn" id="icsBtn" hidden>Termin in den Kalender</button><button type="button" class="btn" id="expBtn2">Export (JSON, CSV, DXF)</button></div>
         <p class="note" id="pdfMsg"></p>
         <details class="acc" open><summary><span>Ihre Checkliste bis zur Montage</span><em class="cnt" id="chkCnt"></em></summary><fieldset><legend>Checkliste</legend>
           <p class="hint">Das können Sie schon jetzt anstoßen. Die Haken bleiben in diesem Browser gespeichert, die Liste steht auch im PDF-Datenblatt.</p>
@@ -2779,6 +2780,16 @@ function ausLines(){
    PDF und DXF als E-Mail an office weiter. Leer = Notlösung über das E-Mail-Programm des Kunden. */
 const INQ=Object.assign({endpoint:"",office:"info@gellhaus.eu",timeout:60000},window.HP_INQ||{});
 document.querySelectorAll(".sendhint").forEach(el=>el.hidden=!INQ.endpoint);
+/* Fortlaufende Anfragenummer H-JJJJ-0001: Zähler je Jahr beim freien Zähldienst Abacus (kein Konto, keine Personendaten,
+   nur +1). Gezählt wird nur auf der echten Seite (github.io / gellhaus.eu), Tests und Teststand zählen nicht mit.
+   Fällt der Dienst aus: Ersatznummer aus Datum und Uhrzeit, z. B. H-2026-1216-2201 (eindeutig und zeitlich sortierbar). */
+const NRC=Object.assign({url:"https://abacus.jasoncameron.dev/hit/gellhaus-eu/hallenanfrage-",timeout:4000,
+  live:/(^|\.)(gellhaus-eu\.github\.io|gellhaus\.eu)$/i.test(location.hostname)},window.HP_NR||{});
+async function nextNr(d){const y=d.getFullYear();
+  if(NRC.live&&NRC.url){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),NRC.timeout);
+    const r=await fetch(NRC.url+y,{cache:"no-store",signal:ac.signal});clearTimeout(t);const n=r.ok?+(await r.json()).value:0;
+    if(n>0&&n<1e6)return `H-${y}-${String(n).padStart(4,"0")}`}catch(e){}}
+  const p=v=>String(v).padStart(2,"0");return `H-${y}-${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`}
 async function sendInquiry(nr,d,txt){
   if(!INQ.endpoint)return{ok:false,why:"aus"};
   const fd=new FormData();const pr=prio();const link=location.href.split("#")[0]+"#"+encodeState();
@@ -2786,7 +2797,7 @@ async function sendInquiry(nr,d,txt){
   add("_subject",`[Hallenanfrage ${pr.k}] ${nr} ${fmt(S.L,1)} × ${fmt(S.B,1)} m, ${$("firma").value||$("name").value}, ${($("plz").value+" "+$("ort").value).trim()}`);
   add("nummer",nr);add("name",$("name").value.trim());add("email",$("mail").value.trim());add("firma",$("firma").value.trim());add("telefon",$("tel").value.trim());
   add("rueckruf",$("rueck").checked?"ja":"nein");add("bauort",($("plz").value+" "+$("ort").value).trim());add("prioritaet",pr.t);
-  add("halle",`${PRESETS[S.preset].n}, ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}`);add("link_zur_planung",link);add("datenblatt",txt);
+  add("halle",`${PRESETS[S.preset].n}, ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}`);add("link_zur_planung",link);add("anfrage",officeText(nr,true,d));add("datenblatt_technisch",txt);
   add("einwilligung","Ja, Datenschutzerklärung gelesen ("+d.toLocaleString("de-DE")+")");add("_gotcha","");
   const base=`Gellhaus-Hallenplanung-${nr}`;
   if(THREE_OK){try{fd.append("pdf_datenblatt",await buildPDF(nr,d),base+".pdf")}catch(e){add("hinweis","PDF konnte im Browser nicht erstellt werden, bitte über den Link öffnen.")}}
@@ -2800,16 +2811,16 @@ let sending=false;
 async function submit(){
   if(sending)return;sending=true;const btn=$("next");const was=btn.textContent;btn.disabled=true;btn.textContent="Wird gesendet …";$("formErr").textContent="";
   const G=geometry();const d=new Date();
-  const nr="H-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+"-"+String(Math.floor(Math.random()*900)+100);
-  const txt=sheetLines(nr,d).join("\n");$("sheet").textContent=txt;
+  const nr=await nextNr(d);
+  const txt=sheetLines(nr,d).join("\n");$("sheet").textContent=officeText(nr,true,d);$("sheet").classList.add("nice");
   let res={ok:false,why:"aus"};try{res=await sendInquiry(nr,d,txt)}catch(e){res={ok:false,why:"fehler"}}
   btn.disabled=false;btn.textContent=was;sending=false;
   document.body.classList.toggle("sent",res.ok);
   const off=res.why==="aus";
   $("okline").textContent=res.ok?`Ihre Anfrage ${nr} ist bei Gellhaus im Büro angekommen.`:off?`Ihre Anfrage ${nr} ist fertig. Bitte schicken Sie sie jetzt wie unten beschrieben an uns.`:`Ihre Anfrage ${nr} ist fertig, konnte aber nicht automatisch übertragen werden.`;
   $("sendFail").hidden=res.ok;$("mailOffice").hidden=true;
-  if(!res.ok){$("mbText").value=officeText(nr,false)+"\n\nDas PDF-Datenblatt enthält alle Einzelheiten und den Link zur Planung.";const subj=`Hallenanfrage ${nr} – ${$("firma").value||$("name").value}`;
-    let body=officeText(nr,false);if(body.length>1500)body=body.slice(0,1500)+"\n…";
+  if(!res.ok){$("mbText").value=officeText(nr,true,d);const subj=`Hallenanfrage ${nr} – ${$("firma").value||$("name").value}`;
+    let body=officeText(nr,false,d);if(body.length>1500)body=body.slice(0,1500)+"\n…";
     $("mbOpen").href=`mailto:info@gellhaus.eu?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`}
   $("icsBtn").hidden=!$("tDatum").value;renderChecklist();
   if(THREE_OK){inside=false;$("tInside").setAttribute("aria-pressed",false);cam.az=-0.8;cam.pol=1.26;fitCamera();highlight=false;stage=99;cutOff();build();placeCamera();$("shot").src=E.snapshot({frames:6,type:"image/jpeg",quality:0.86});render()}
@@ -2817,20 +2828,22 @@ async function submit(){
 }
 function prio(){const t=$("termin").value,ph=$("phase").value;if(t==="So bald wie möglich"||ph==="Will zeitnah beauftragen")return{k:"A",t:"A, zeitnah (Rückruf am selben Tag)"};if(t==="In 3 bis 6 Monaten"||ph==="Konkrete Planung"||ph==="Vergleiche Angebote")return{k:"B",t:"B, konkret (Rückruf in 2 Werktagen)"};return{k:"C",t:"C, Orientierung (Rückruf in der Woche)"}}
 /* Lesbarer Text der Anfrage fürs Büro (ohne Tabellen-Code und ohne lange Links) */
-function officeText(nr,withLink){
-  const G=geometry();const [tw,th]=S.torGr.split("x").map(Number);const v=id=>($(id)&&$(id).value||"").trim();
+function officeText(nr,withLink,d){
+  d=d||new Date();const G=geometry();const [tw,th]=S.torGr.split("x").map(Number);const v=id=>($(id)&&$(id).value||"").trim();const pr=prio();
   const walls=WALLS.map(([k,n])=>{if(sideOpen(k))return `${n}: offen`;const w=S.walls[k];const a=[];if(w.g)a.push(`${w.g} Tor${w.g>1?"e":""}`);if(w.d)a.push(`${w.d} Tür${w.d>1?"en":""}`);if(w.w)a.push(`${w.w} Fenster`);return a.length?`${n}: ${a.join(", ")}`:""}).filter(Boolean);
-  const aus=ausLines().map(l=>l.trim()).filter(l=>l&&l!=="–");
-  const L=[`Hallenanfrage ${nr}`,``,
-`Kunde: ${v("name")}${v("firma")?", "+v("firma"):""}`,`Telefon: ${v("tel")||"–"}${$("rueck").checked?" (bitte zurückrufen)":""}`,`E-Mail: ${v("mail")}`,`Bauort: ${(v("plz")+" "+v("ort")).trim()||"–"}`,
-`Gesprächswunsch: ${$("tArt").value?$("tArt").value+(v("tDatum")?", "+new Date(v("tDatum")).toLocaleDateString("de-DE"):"")+", "+$("tZeit").value:"Rückruf"}`,`Fertigstellung: ${$("termin").value} · ${$("phase").value}`,``,
-`Halle: ${PRESETS[S.preset].n}, ${formText(S)}`,`Maße: ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Grundfläche ${fmt(G.area)} m²`,`Höhe: Traufe ${fmt(S.H,2)} m, First ${fmt(G.ridge,2)} m`,
-`Dach: ${S.dach}${S.dach!=="Flachdach"?", "+S.P+"°":""}, ${S.dh}, ${RAL[S.cr][0]}`,`Wände: ${S.wand}, ${RAL[S.cw][0]}`,
-`Tore: ${S.torTyp} ${fmt(tw,1)} × ${fmt(th,1)} m${S.torE?", elektrisch":""}`,...walls.map(w=>"  "+w),
-...(extrasText(", ")?[`Extras: ${extrasText(", ")}`]:[]),...(aus.length?["Ausstattung:",...aus.map(a=>"  "+a.replace(/\s{2,}/g," "))]:[]),
-`Baugenehmigung: ${$("genehm").value} · Fundamente: ${$("fund").value}`,
-...(v("msg")?[``,`Hinweis: ${v("msg")}`]:[])];
-  if(withLink)L.push(``,`Planung im Hallenplaner öffnen:`,location.href.split("#")[0]+"#"+encodeState());
+  const aus=ausLines().map(l=>l.trim().replace(/:\s+/,": ")).filter(l=>l&&l!=="–");
+  const sec=(t,rows)=>{const r=rows.filter(Boolean);return r.length?["",`■ ${t}`,...r]:[]};
+  const gw=$("tArt").value?$("tArt").value+(v("tDatum")?", "+new Date(v("tDatum")).toLocaleDateString("de-DE"):"")+", "+$("tZeit").value:"Rückruf";
+  const L=[`HALLENANFRAGE ${nr}`,`${d.toLocaleDateString("de-DE")}, ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · Priorität ${pr.t}`,
+    ...sec("KONTAKT",[`Name: ${v("name")||"–"}`,v("firma")&&`Firma: ${v("firma")}`,`Telefon: ${v("tel")||"–"}${$("rueck").checked?" (bitte zurückrufen)":""}`,`E-Mail: ${v("mail")||"–"}`,`Bauort: ${(v("plz")+" "+v("ort")).trim()||"–"}`,`Gesprächswunsch: ${gw}`]),
+    ...sec("HALLE",[`Typ: ${PRESETS[S.preset].n}, ${formText(S)}`,`Maße: ${fmt(S.L,1)} × ${fmt(S.B,1)} m, ${fmt(G.area)} m² Grundfläche`,`Höhe: ${traufeText(G)}`,
+      `Dach: ${S.dach}${S.dach!=="Flachdach"?" "+S.P+"°":""}, ${S.dh}, ${RAL[S.cr][0]}`,`Wände: ${S.wand}, ${RAL[S.cw][0]}`,
+      `Tore: ${S.torTyp} ${fmt(tw,1)} × ${fmt(th,1)} m${S.torE?", elektrisch":""}`,...walls.map(w=>"   – "+w),extrasText(", ")&&`Extras: ${extrasText(", ")}`]),
+    ...sec("AUSSTATTUNG",aus.map(a=>"– "+a)),
+    ...sec("PROJEKT",[`Fertigstellung: ${$("termin").value}`,`Stand: ${$("phase").value}`,`Baugenehmigung: ${$("genehm").value}`,`Fundamente: ${$("fund").value}`]),
+    ...sec("HINWEIS DES KUNDEN",[v("msg"),$("plan").files[0]&&`Anhang: ${$("plan").files[0].name}`])];
+  if(withLink)L.push(...sec("PLANUNG IN 3D ÖFFNEN",[location.href.split("#")[0]+"#"+encodeState()]));
+  L.push("","Erstellt mit dem Gellhaus Hallenplaner · www.gellhaus.eu/hallenkonfigurator");
   return L.join("\n");
 }
 function sheetLines(nr,d){
@@ -2866,16 +2879,53 @@ async function makePDF(msgEl){if(!THREE_OK){msgEl.textContent="Ohne 3D-Ansicht k
   const nr=(step===ST_RESULT&&$("okline").textContent.match(/H-[\d-]+/)||["Entwurf"])[0];let blob;
   try{blob=await buildPDF(nr,new Date())}catch(e){msgEl.textContent="PDF-Bibliothek konnte nicht geladen werden (kein Internet?).";return}
   await saveFile(`Gellhaus-Hallenplanung-${nr}.pdf`,blob,msgEl)}
-async function buildPDF(nr,d){await loadScript("assets/lib/jspdf.umd.min.js");
+function imgDims(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
+async function cropTo(src,ratio){const im=await imgDims(src);if(!im)return src;let cw=im.width,ch=cw/ratio;if(ch>im.height){ch=im.height;cw=ch*ratio}
+  const c=document.createElement("canvas");c.width=Math.round(cw);c.height=Math.round(ch);c.getContext("2d").drawImage(im,(im.width-cw)/2,(im.height-ch)/2,cw,ch,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.9)}
+async function fileData(url){const b=await(await fetch(url)).blob();return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b)})}
+/* Druckfassung: Deckblatt mit Zusammenfassung, eine Seite Ansichten, eine Seite Maßketten. Das lange Datenblatt geht nur ins Büro (E-Mail). */
+async function buildPDF(nr,d){await loadScript("assets/lib/jspdf.umd.min.js");try{await loadScript("assets/lib/qrcode-generator.js")}catch(e){}
   const views=await captureViews();const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
-  const W=210,M=14;const head=(title)=>{doc.setFillColor(44,104,174);doc.rect(0,0,W,22,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("Gellhaus Hallenplaner",M,10);doc.setFontSize(9);doc.setFont("helvetica","normal");doc.text("Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG · Vechta · EN 1090-2",M,16);doc.setFillColor(184,35,47);doc.rect(0,22,W,1.2,"F");doc.setTextColor(24,34,44);doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(title,M,33)};
-  const foot=(n)=>{doc.setFontSize(8);doc.setTextColor(90,102,115);doc.setFont("helvetica","normal");doc.text(`Visbeker Damm 158 · 49377 Vechta · 0 44 41 / 38 04 · info@gellhaus.eu · Unverbindliche Planungsskizze, kein Angebot. Seite ${n}`,M,290)};
-  head(`Hallenplanung ${nr} · ${d.toLocaleDateString("de-DE")}`);doc.setFont("helvetica","normal");doc.setFontSize(10);
-  doc.text(`${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}, ${formText(S)}. Grundfläche ${fmt(geometry().area)} m².`,M,40);
-  const iw=(W-2*M-6)/2,ih=iw*0.75;let y=46;views.slice(0,4).forEach(([t,img],i)=>{const x=M+(i%2)*(iw+6);const yy=y+Math.floor(i/2)*(ih+10);doc.addImage(img,"JPEG",x,yy,iw,ih);doc.setFontSize(9);doc.setTextColor(44,104,174);doc.text(t,x,yy+ih+4)});
-  y=46+2*(ih+10)+2;const [,plan]=views[4];const ph=Math.min(70,290-12-y);doc.addImage(plan,"JPEG",M,y,ph*1.5,ph);doc.setTextColor(44,104,174);doc.text("Grundriss mit Innenfläche",M,y+ph+4);foot(1);
-  doc.addPage();head("Ansichten mit Maßketten");{const ev=renderElevs(true);let ey=38;for(const [t,c] of ev){const eh=(W-2*M)*c.height/c.width;doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",M,ey,W-2*M,eh);ey+=eh+4;if(ey>240&&t!=="Giebel rechts"){foot(2);doc.addPage();head("Ansichten mit Maßketten (Fortsetzung)");ey=38}}renderElevs();foot(2)}
-  doc.addPage();head("Datenblatt");doc.setFont("courier","normal");doc.setFontSize(8.5);doc.setTextColor(24,34,44);const lines=sheetLines(nr,d).flatMap(l=>doc.splitTextToSize(l||" ",W-2*M));let yy=40,pg=3;for(const l of lines){if(yy>282){foot(pg);doc.addPage();head("Datenblatt (Fortsetzung)");pg++;yy=40;doc.setFont("courier","normal");doc.setFontSize(8.5);doc.setTextColor(24,34,44)}doc.text(l,M,yy);yy+=3.8}foot(pg);
+  const W=210,M=16,CW=W-2*M,G=geometry();const BL=[44,104,174],RD=[184,35,47],INK=[24,34,44],MUT=[96,108,121],SOFT=[240,244,249],LN=[214,221,230];
+  const tc=c=>doc.setTextColor(...c),F=(st,sz)=>{doc.setFont("helvetica",st);doc.setFontSize(sz)};const v=id=>($(id)&&$(id).value||"").trim();
+  let logo=null;try{logo=await fileData("assets/logo-blau.png")}catch(e){}
+  const link=location.href.split("#")[0]+"#"+encodeState();let qr=null;try{const q=window.qrcode(0,"L");q.addData(link);q.make();qr=q.createDataURL(4,0)}catch(e){}
+  const draft=!/^H-\d/.test(nr);
+  const head=()=>{if(logo)doc.addImage(logo,"PNG",M,12,40,40*264/900);else{F("bold",16);tc(BL);doc.text("GELLHAUS",M,21)}
+    F("normal",7.5);tc(MUT);doc.text(draft?"HALLENPLANUNG":"HALLENANFRAGE",W-M,15,{align:"right"});F("bold",12);tc(INK);doc.text(draft?"Entwurf":nr,W-M,21,{align:"right"});
+    doc.setFillColor(...RD);doc.rect(M,28,16,0.9,"F");doc.setDrawColor(...LN);doc.setLineWidth(0.25);doc.line(M+16,28.45,W-M,28.45)};
+  const cap=(t,x,y)=>{F("bold",7.5);tc(MUT);doc.text(t.toUpperCase(),x,y,{charSpace:0.35})};
+  const pic=(img,x,y,w,h)=>{doc.addImage(img,"JPEG",x,y,w,h);doc.setDrawColor(...LN);doc.setLineWidth(0.2);doc.rect(x,y,w,h)};
+  /* Seite 1: Deckblatt */
+  head();cap("Ihre Halle",M,40);F("bold",24);tc(INK);doc.text(`Halle ${fmt(S.L,1)} × ${fmt(S.B,1)} m`,M,50);
+  F("normal",10.5);tc(MUT);doc.text(doc.splitTextToSize(`${PRESETS[S.preset].n} · ${S.dach}${S.dach!=="Flachdach"?" "+S.P+"°":""} · ${traufeText(G)}`,CW)[0],M,57);
+  const heroH=CW/2;pic(await cropTo(views[0][1],2),M,62,CW,heroH);let y=62+heroH+7;
+  const nG=WALLS.reduce((a,[k])=>a+(sideOpen(k)?0:S.walls[k].g),0),nD=WALLS.reduce((a,[k])=>a+(sideOpen(k)?0:S.walls[k].d),0);
+  const hl=S.dach==="Flachdach"?"Traufe / Attika":S.dach==="Pultdach"?"Traufen":"Traufe / First";
+  const tiles=[["Grundfläche",`${fmt(G.area)} m²`],["Länge × Breite",`${fmt(S.L,1)} × ${fmt(S.B,1)} m`],[hl,`${fmt(S.H,2)} / ${fmt(G.ridge,2)} m`],["Tore / Türen",`${nG} / ${nD}`]];
+  const tw=(CW-9)/4;tiles.forEach(([k,val],i)=>{const x=M+i*(tw+3);doc.setFillColor(...SOFT);doc.roundedRect(x,y,tw,20,2,2,"F");cap(k,x+4,y+7);F("bold",13);tc(BL);doc.text(val,x+4,y+15.5)});
+  y+=29;const colW=(CW-10)/2;
+  const rowsL=[["Grundriss",formText(S)],["Dach",`${S.dach}${S.dach!=="Flachdach"?" "+S.P+"°":""}, ${S.dh}, ${RAL[S.cr][0]}`],["Wände",`${S.wand}, ${RAL[S.cw][0]}`],["Tore",`${S.torTyp} ${fmt(+S.torGr.split("x")[0],1)} × ${fmt(+S.torGr.split("x")[1],1)} m${S.torE?", elektrisch":""}`],["Extras",extrasText(", ")||"–"]];
+  const rowsR=[["Bauort",(v("plz")+" "+v("ort")).trim()||"noch offen"],...(v("name")||v("firma")?[["Für",[v("name"),v("firma")].filter(Boolean).join(", ")]]:[]),["Fertigstellung",$("termin").value||"–"],["Stand der Planung",d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})]];
+  const col=(rows,x,title)=>{let yy=y;cap(title,x,yy);doc.setDrawColor(...LN);doc.line(x,yy+2,x+colW,yy+2);yy+=8;
+    for(const [k,val] of rows){const ls=doc.splitTextToSize(String(val),colW-30).slice(0,2);if(yy+ls.length*4.3>250)break;F("normal",8.5);tc(MUT);doc.text(k,x,yy);F("normal",9.5);tc(INK);doc.text(ls,x+30,yy);yy+=ls.length*4.3+2.6}};
+  col(rowsL,M,"Ausführung");col(rowsR,M+colW+10,"Projekt");
+  const by=253;doc.setFillColor(...BL);doc.roundedRect(M,by,CW,24,2,2,"F");doc.setTextColor(255,255,255);F("bold",11);doc.text("Fragen zur Planung? Wir sind für Sie da.",M+6,by+8);
+  F("normal",9);doc.text("Gellhaus Stahl- und Fahrzeugbau · Visbeker Damm 158 · 49377 Vechta",M+6,by+14);F("bold",9);doc.text("0 44 41 / 38 04  ·  info@gellhaus.eu",M+6,by+19.5);
+  if(qr){doc.setFillColor(255,255,255);doc.roundedRect(W-M-22,by+2,20,20,1.5,1.5,"F");doc.addImage(qr,"PNG",W-M-21,by+3,18,18);F("normal",7);doc.text("Planung in 3D",W-M-25,by+10,{align:"right"});doc.text("öffnen: scannen",W-M-25,by+14,{align:"right"});doc.link(W-M-22,by+2,20,20,{url:link})}
+  /* Seite 2: Ansichten */
+  doc.addPage();head();cap("Ansichten",M,40);F("bold",16);tc(INK);doc.text("Ihre Halle aus allen Richtungen",M,48);
+  const gw=(CW-6)/2,gh=gw*3/4;for(let i=0;i<3;i++){const [t,img]=views[i+1];const x=M+(i%2)*(gw+6),yy=56+Math.floor(i/2)*(gh+11);pic(await cropTo(img,4/3),x,yy,gw,gh);cap(t,x,yy+gh+5)}
+  {const [t,img]=views[4];const im=await imgDims(img);const x=M+gw+6,yy=56+gh+11;let w=gw,h=im?w*im.height/im.width:gh;if(h>gh){h=gh;w=im?h*im.width/im.height:gw}pic(img,x+(gw-w)/2,yy+(gh-h)/2,w,h);cap("Grundriss mit Innenfläche",x,yy+gh+5)}
+  {const fy=56+2*(gh+11)+4;doc.setFillColor(...SOFT);doc.roundedRect(M,fy,CW,16,2,2,"F");F("normal",9);tc(INK);
+    doc.text(doc.splitTextToSize(`Grundfläche ${fmt(G.area)} m², Dachfläche ${fmt(G.roofArea)} m², ${G.bays} Binderfelder à ${fmt(G.raster,2)} m. Rahmen ${FRAME[S.cf][0]}. Alle Werte sind Richtwerte aus dem Hallenplaner. Statik, Fundamente und Ausführung klären wir im persönlichen Gespräch.`,CW-10),M+5,fy+7)}
+  /* Seite 3: Maßketten */
+  doc.addPage();head();cap("Ansichten mit Maßketten",M,40);F("bold",16);tc(INK);doc.text("Maße der Außenwände",M,48);
+  {const ev=renderElevs(true);let yy=55;const put=(t,c,x,w)=>{const h=w*c.height/c.width;doc.addImage(c.toDataURL("image/jpeg",0.9),"JPEG",x,yy,w,h);cap(t,x,yy+h+4);return h};
+    const h1=put(ev[0][0],ev[0][1],M,CW);yy+=h1+9;const h2=put(ev[1][0],ev[1][1],M,CW);yy+=h2+9;const hw=(CW-6)/2;put(ev[2][0],ev[2][1],M,hw);put(ev[3][0],ev[3][1],M+hw+6,hw);renderElevs()}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(...LN);doc.setLineWidth(0.25);doc.line(M,282,W-M,282);F("normal",7.5);tc(MUT);
+    doc.text("Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG · Visbeker Damm 158 · 49377 Vechta · www.gellhaus.eu",M,287);
+    doc.text("Unverbindliche Planungsskizze, kein Angebot.",M,291);doc.text(`Seite ${i} von ${n}`,W-M,291,{align:"right"})}
   return doc.output("blob")}
 $("pdfBtn").onclick=()=>makePDF($("shareMsg"));$("pdfBtn2").onclick=()=>makePDF($("pdfMsg"));
 
@@ -2888,7 +2938,7 @@ $("mbCopy").onclick=()=>copyTxt($("mbText").value,"Text kopiert. Jetzt in eine E
 $("mbAddr").onclick=()=>copyTxt("info@gellhaus.eu","Adresse info@gellhaus.eu kopiert.");
 $("mbPdf").onclick=()=>makePDF($("mbMsg"));
 $("mbOpen").addEventListener("click",()=>{setTimeout(()=>{$("mbMsg").textContent="Falls sich kein E-Mail-Programm geöffnet hat: Text kopieren und in Ihrem Postfach (z. B. Gmail, Outlook, GMX) eine neue E-Mail an info@gellhaus.eu schreiben."},1500)});
-$("mailOffice").onclick=()=>{const nr=($("okline").textContent.match(/H-[\d-]+/)||["Entwurf"])[0];const pr=prio();const txt=$("sheet").textContent;const short=txt.length>1600?txt.slice(0,1600)+"\n… (gekürzt, vollständig über den Link)":txt;
+$("mailOffice").onclick=()=>{const nr=($("okline").textContent.match(/H-[\d-]+/)||["Entwurf"])[0];const pr=prio();const txt=officeText(nr,false);const short=txt.length>1600?txt.slice(0,1600)+"\n… (gekürzt)":txt;
   location.href=`mailto:info@gellhaus.eu?subject=${encodeURIComponent(`[Hallenanfrage ${pr.k}] ${nr} ${$("firma").value||$("name").value}`)}&body=${encodeURIComponent(short)}`};
 $("icsBtn").onclick=()=>{const dt=$("tDatum").value;if(!dt)return;const h=($("tZeit").value.match(/\d+/)||["9"])[0].padStart(2,"0");const ds=dt.replace(/-/g,"");const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gellhaus//Hallenplaner//DE","BEGIN:VEVENT",`UID:${Date.now()}@gellhaus.eu`,`DTSTAMP:${ds}T${h}0000`,`DTSTART:${ds}T${h}0000`,`DTEND:${ds}T${String(+h+1).padStart(2,"0")}0000`,`SUMMARY:Gespräch Hallenplanung Gellhaus (${$("tArt").value||"Rückruf"})`,"LOCATION:Franz-Josef Gellhaus, Visbeker Damm 158, 49377 Vechta",`DESCRIPTION:Wunschtermin, Bestätigung durch Gellhaus folgt. ${location.href.split("#")[0]}#${encodeState()}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");saveFile("Gellhaus-Termin.ics",new Blob([ics],{type:"text/calendar"}),$("pdfMsg"))};
 
