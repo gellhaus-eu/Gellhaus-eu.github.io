@@ -3145,12 +3145,12 @@ async function sendInquiry(nr,d,txt){
 }
 /* ---------- Nutzung zählen ----------
    Nur +1 je Ereignis und Besuch: kein Cookie, keine Kennung, keine Angaben aus der Planung. Gezählt wird nur auf der echten Seite.
-   url leer: freier Zähldienst Abacus (derselbe wie bei der Anfragenummer), je Monat ein Zähler, Auswertung in zahlen.html.
+   url leer: es wird nichts gezählt. Die Zahlen darf nur Matthias Gellhaus sehen, also nur ein Dienst mit Anmeldung.
    url gesetzt: POST mit ereignis und geraet an die eigene Adresse. Eigene Geräte zählen nicht mit: Seite einmal mit ?intern=1 öffnen. */
-const HIT=Object.assign({url:"",base:"https://abacus.jasoncameron.dev/hit/gellhaus-eu/hp-",live:NRC.live,log:null},window.HP_HIT||{}),hitSeen=new Set();
+const HIT=Object.assign({url:"",live:NRC.live,log:null},window.HP_HIT||{}),hitSeen=new Set();
 function hit(ev){if(hitSeen.has(ev))return;hitSeen.add(ev);const g=MOB?"handy":"pc";if(HIT.log)HIT.log(ev,g);let own=!!navigator.webdriver;try{const q=(location.search.match(/[?&]intern=([01])/)||[])[1];if(q)localStorage.setItem("hp_intern",q);if(localStorage.getItem("hp_intern")==="1")own=true;}catch(e){}
-  if(!HIT.live||own||(EMBED&&MOB))return;/* am Handy steht auf gellhaus.eu nur die Startkachel, gezählt wird erst der geöffnete Planer */const o={mode:"no-cors",cache:"no-store",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"};
-  try{if(HIT.url)fetch(HIT.url,Object.assign({method:"POST",body:new URLSearchParams({ereignis:ev,geraet:g})},o)).catch(()=>{});else fetch(HIT.base+new Date().toISOString().slice(0,7)+"-"+ev+(ev==="offen"?"-"+g:""),o).catch(()=>{})}catch(e){}}
+  if(!HIT.url||!HIT.live||own||(EMBED&&MOB))return;/* am Handy steht auf gellhaus.eu nur die Startkachel, gezählt wird erst der geöffnete Planer */const o={mode:"no-cors",cache:"no-store",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"};
+  try{fetch(HIT.url,Object.assign({method:"POST",body:new URLSearchParams({ereignis:ev,geraet:g})},o)).catch(()=>{})}catch(e){}}
 setTimeout(()=>hit("offen"),1500);for(const t of["pointerdown","keydown"])document.addEventListener(t,()=>hit("benutzt"),{once:true,capture:true});
 let sending=false;
 async function submit(){
