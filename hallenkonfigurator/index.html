@@ -27,7 +27,21 @@ html.m .wk-tx{grid-column:1/-1;min-height:104px}html.m .wk-tx h4{font-size:17px}
 @media (prefers-reduced-transparency:reduce){.wk-map,.wk-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 @media (min-width:641px) and (max-width:1500px){html:not(.m) .wk-bar{padding:10px 12px 11px 16px;gap:8px 12px;border-radius:18px}html:not(.m) .wk-tx{min-height:58px}html:not(.m) .wk-tx small{display:inline;margin-right:8px}html:not(.m) .wk-tx h4{display:inline;font-size:16px}html:not(.m) .wk-tx p{font-size:13.5px;line-height:1.38;margin-top:1px}html:not(.m) .wk-ct button{width:42px;height:42px}html:not(.m) .wk-ct button.pri{width:48px;height:48px}html:not(.m) .wk-end{min-height:42px}html:not(.m) .wk-hint{bottom:118px}}
-</style></head><body>
+</style><style>/* Luftbild v9 */
+.lb-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}.lb-row .field{flex:1 1 220px;margin:0}.lb-row .btn{min-height:44px;flex:0 0 auto}
+.lb-note{font-size:12.5px;line-height:1.45;color:var(--muted);margin:8px 0 10px}
+.lb-box{position:relative;border-radius:var(--r-lg,14px);overflow:hidden;background:#d9e3ea;box-shadow:0 0 0 1px var(--line)}
+.lb-box canvas{display:block;width:100%;aspect-ratio:4/3;touch-action:none;cursor:grab}.lb-box canvas.drag{cursor:grabbing}.lb-box canvas:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.lb-zoom{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.lb-zoom button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.9);color:#18222c;font:600 20px/1 var(--body);cursor:pointer;box-shadow:0 1px 2px rgba(16,26,38,.15),0 6px 16px -6px rgba(16,26,38,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.lb-zoom button:hover{background:#fff}
+.lb-tools{margin-top:10px}.lb-rot{display:flex;align-items:center;gap:8px}.lb-rot input{flex:1;min-width:0}.lb-rot .btn{min-width:44px;min-height:44px;font-size:18px}
+.lb-lbl{font-weight:600;font-size:13.5px;min-width:52px}
+.lb-out{font-size:13px;line-height:1.45;color:var(--muted);margin:6px 0 0}.lb-out b{color:var(--ink);font-weight:600}
+.lb-3d{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px;min-height:44px}
+.lb-msg{font-size:13.5px;margin:8px 0 0;min-height:1px}.lb-msg.bad{color:var(--red,#b8232f)}
+</style>
+</head><body>
 <title>Gellhaus Hallenplaner</title>
 <meta name="robots" content="noindex, nofollow"><!-- © 2026 Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta. Hallenplaner. Alle Rechte vorbehalten. Nutzung nur auf gellhaus.eu. -->
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1235,6 +1249,21 @@ html:not(.m) #formErr:not(:empty){position:sticky;bottom:88px;z-index:29;backgro
           <div class="field"><label for="ort">Ort</label><input type="text" id="ort" placeholder="Vechta"></div>
         </div>
         <div class="zone" id="zone" hidden></div>
+        <fieldset id="lbSet" hidden><legend>Halle auf Ihrem Grundstück (Luftbild)</legend>
+          <p class="hint">Geben Sie die Adresse ein. Dann sehen Sie Ihre Halle maßstäblich auf dem Luftbild und schieben sie an ihren Platz.</p>
+          <div class="lb-row"><div class="field"><label for="lbStr">Straße und Hausnummer</label><input type="text" id="lbStr" autocomplete="street-address" placeholder="Hauptstraße 1"></div>
+            <button type="button" class="btn primary" id="lbGo">Luftbild zeigen</button></div>
+          <p class="lb-note">PLZ und Ort nehmen wir aus den Feldern oben. Erst beim Klick geht die Adresse an OpenStreetMap (Adresssuche) und das Luftbild kommt vom Landesamt (LGLN, in NRW Geobasis NRW). Dabei sehen diese Dienste Ihre IP-Adresse. Gespeichert wird nur die Lage der Halle, nicht die Adresse.</p>
+          <div class="lb-box" id="lbBox" hidden><canvas id="lbC" tabindex="0" aria-label="Luftbild mit Ihrer Halle. Ziehen verschiebt die Halle, mit zwei Fingern drehen, Pfeiltasten verschieben um 1 m."></canvas>
+            <div class="lb-zoom"><button type="button" id="lbIn" aria-label="Näher heran">+</button><button type="button" id="lbOut" aria-label="Weiter weg">−</button><button type="button" id="lbMid" aria-label="Ausschnitt auf die Halle mitteln" title="Ausschnitt auf die Halle mitteln">◎</button></div></div>
+          <div class="lb-tools" id="lbTools" hidden>
+            <div class="lb-rot"><span class="lb-lbl">Drehen</span><button type="button" class="btn small" id="lbL" aria-label="5 Grad nach links drehen">↺</button><input type="range" id="lbRot" min="0" max="359" step="1" value="180" aria-label="Richtung der Vorderseite in Grad"><button type="button" class="btn small" id="lbR" aria-label="5 Grad nach rechts drehen">↻</button></div>
+            <p class="lb-out">Vorderseite (rote Linie) zeigt nach <b id="lbRotT">180°, Süden</b>. Der Sonnenstand im Modell folgt der Lage.</p>
+            <p class="lb-out" id="lbBand"></p>
+            <label class="lb-3d" id="lb3dRow" hidden><input type="checkbox" id="lb3d"> Luftbild auch im 3D-Modell als Boden zeigen</label>
+            <button type="button" class="linkbtn" id="lbOff">Lage entfernen</button></div>
+          <p class="lb-msg" id="lbMsg" role="status" aria-live="polite"></p>
+        </fieldset>
         <fieldset><legend>Grundstücks-Check (optional, 4 Fragen)</legend>
           <div class="row2">
             <div class="field"><label for="gLage">Wo liegt das Grundstück?</label><select id="gLage" data-g="lage"><option value="">Weiß ich nicht</option><option value="innen">Im Ort oder Gewerbegebiet</option><option value="aussen">Außerhalb, auf der Hofstelle (Außenbereich)</option></select></div>
@@ -2000,7 +2029,7 @@ function sunPos(t,jz){const s=SEASON[jz]||SEASON.fh,rad=Math.PI/180,lat=52.73*ra
   return{el,az}}
 function applySun(redraw){if(!THREE_OK)return;
   let p=sunPos(SUNP.t,SUNP.jz);if(SUNP.dusk)p={el:-7*Math.PI/180,az:300*Math.PI/180};
-  const a=p.az-(ORI[S.ori]??180)*Math.PI/180,ce=Math.cos(p.el),was=night;
+  const a=p.az-((S.lb&&S.lb.on)?S.lb.rot:(ORI[S.ori]??180))*Math.PI/180,ce=Math.cos(p.el),was=night;
   E.setSun(new THREE.Vector3(-Math.sin(a)*ce,Math.sin(p.el),Math.cos(a)*ce));night=E.night;
   const hh=Math.floor(SUNP.t),mm=Math.round((SUNP.t-hh)*60);$("sunTo").textContent=`${hh}:${String(mm).padStart(2,"0")} Uhr`;
   const dn=Object.keys(ORI)[Math.round(p.az*180/Math.PI/45)%8];
@@ -2801,7 +2830,7 @@ $("sunT").addEventListener("input",()=>{SUNP.t=+$("sunT").value;SUNP.dusk=false;
 document.querySelectorAll("#sunPop [data-jz]").forEach(b=>b.onclick=()=>{SUNP.jz=b.dataset.jz;SUNP.dusk=false;document.querySelectorAll("#sunPop [data-jz]").forEach(q=>q.setAttribute("aria-pressed",q===b));applySun()});
 $("sunOri").addEventListener("change",()=>{S.ori=$("sunOri").value;applySun(false);draw()});
 /* Nordpfeil auf dem Hof: zeigt, wie die Halle zur Sonne steht */
-function northArrow(){const b=(ORI[S.ori]??180)*Math.PI/180,x=-S.L/2-4.5,z=S.B/2+9,y=0.235;
+function northArrow(){const b=((S.lb&&S.lb.on)?S.lb.rot:(ORI[S.ori]??180))*Math.PI/180,x=-S.L/2-4.5,z=S.B/2+9,y=0.235;
   const disc=new THREE.Mesh(new THREE.CircleGeometry(2.3,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,depthWrite:false}));disc.position.set(x,y,z);labels.add(disc);
   const ring=new THREE.Mesh(new THREE.RingGeometry(2.18,2.3,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x18222c}));ring.position.set(x,y+0.01,z);labels.add(ring);
   const sh=polyShape([[0,1.75],[0.72,0.1],[0.2,0.42],[0.2,-1.5],[-0.2,-1.5],[-0.2,0.42],[-0.72,0.1]]);
@@ -2883,6 +2912,128 @@ $("fotoFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new I
 $("fotoSave").onclick=async()=>{const c=$("fotoC");const name="gellhaus-halle-hoffoto.jpg";
   if(CAP.downloads){try{const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.9));await CAP.downloads.save({filename:name,data:blob});$("fotoMsg").textContent="Gespeichert."}catch(e){$("fotoMsg").textContent="Speichern abgebrochen."}}
   else{const a=document.createElement("a");a.href=c.toDataURL("image/jpeg",0.9);a.download=name;document.body.appendChild(a);a.click();a.remove();$("fotoMsg").textContent="Falls kein Download startet: Rechtsklick auf das Bild und speichern."}};
+
+/* ---------- Luftbild: Halle auf dem eigenen Grundstück (v9) ----------
+   Adresse -> Koordinate (OpenStreetMap Nominatim, nur auf Klick), Luftbild als WMS-Ausschnitt in ETRS89/UTM32 (EPSG:25832).
+   Niedersachsen: LGLN DOP20 (CC BY 4.0), NRW: Geobasis NRW DOP (dl-de/zero-2-0), sonst Karte von basemap.de (BKG, CC BY 4.0).
+   Nichts wird ohne Klick geladen. Gespeichert wird nur die Lage (S.lb), nie die eingegebene Straße. */
+const LB_ON=(()=>{try{const q=new URLSearchParams(location.search).get("luftbild");if(q==="0"){localStorage.removeItem("hp_lb");return false}if(q==="1"){localStorage.setItem("hp_lb","1");return true}return window.HP_LB===true||localStorage.getItem("hp_lb")==="1"}catch(e){return window.HP_LB===true}})();
+const LBY=new Date().getFullYear();
+const LBSRC={
+  ni:{t:"Luftbild",url:"https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms",names:["ni_dop20","dop20","WMS_NI_DOP20","ni_dop"],re:/dop/i,fmt:"image/jpeg",att:`Luftbild © LGLN (${LBY}), CC BY 4.0`},
+  nw:{t:"Luftbild",url:"https://www.wms.nrw.de/geobasis/wms_nw_dop",names:["nw_dop_rgb","nw_dop"],re:/dop.*rgb|rgb.*dop/i,fmt:"image/jpeg",att:`Luftbild © Geobasis NRW (${LBY}), dl-de/zero-2-0`},
+  de:{t:"Karte",url:"https://sgx.geodatenzentrum.de/wms_basemapde",names:["de_basemapde_web_raster_farbe"],re:/farbe/i,fmt:"image/png",att:`Karte © GeoBasis-DE / BKG (${LBY}), CC BY 4.0`}};
+const LB={img:null,cors:false,busy:false,ptr:new Map(),gest:null,mesh:null,caps:{},tries:{}};
+function lbUtm(lat,lon){const a=6378137,f=1/298.257222101,k0=0.9996,e2=f*(2-f),ep=e2/(1-e2),r=Math.PI/180,p=lat*r,s=Math.sin(p),c=Math.cos(p),t=Math.tan(p);
+  const N=a/Math.sqrt(1-e2*s*s),T=t*t,C=ep*c*c,A=c*(lon-9)*r;
+  const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+  return{e:500000+k0*N*(A+(1-T+C)*A**3/6+(5-18*T+T*T+72*C-58*ep)*A**5/120),n:k0*(M+N*t*(A*A/2+(5-T+9*C+4*C*C)*A**4/24+(61-58*T+T*T+600*C-330*ep)*A**6/720))}}
+/* Lage der Halle: Mitte als Versatz (m) zur Bildmitte, rot = Himmelsrichtung, in die die Vorderseite zeigt (Grad, 0 = Norden) */
+const lbDir=a=>{a*=Math.PI/180;return[Math.sin(a),Math.cos(a)]};
+function lbLocal(x,z){const r=S.lb.rot,u=lbDir(r-90),v=lbDir(r);return[S.lb.dx+x*u[0]+z*v[0],S.lb.dy+x*u[1]+z*v[1]]}
+function lbRects(){const R=[[-S.L/2,-S.B/2,S.L/2,S.B/2]];wings().forEach(w=>R.push([w.x1,-S.B/2-w.fL,w.x2,-S.B/2]));return R}
+function lbOriKey(){const k=Object.keys(ORI);let b="S",d=999;k.forEach(n=>{const x=Math.abs(((ORI[n]-S.lb.rot)%360+540)%360-180);if(x<d){d=x;b=n}});return b}
+function lbHallLatLon(){const l=S.lb,m=111320,dN=l.dy+(l.cn-l.n0),dE=l.dx+(l.ce-l.e0);return[l.lat+dN/m,l.lon+dE/(m*Math.cos(l.lat*Math.PI/180))]}
+function lbLines(){if(!S.lb||!S.lb.on)return[];const[a,b]=lbHallLatLon();const la=a.toFixed(6),lo=b.toFixed(6);
+  return[`  Lage:      vom Kunden auf dem ${LBSRC[S.lb.src]?.t||"Luftbild"} gesetzt: ${la}, ${lo}, Vorderseite ${Math.round(S.lb.rot)}° (${ORIN[lbOriKey()]})`,`             https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=19/${la}/${lo}`]}
+function lbMsg(t,bad){const m=$("lbMsg");m.textContent=t||"";m.classList.toggle("bad",!!bad)}
+async function lbLayer(k){const s=LBSRC[k];if(LB.caps[k])return LB.caps[k];
+  try{const r=await fetch(s.url+"?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0",{mode:"cors",credentials:"omit"});const x=new DOMParser().parseFromString(await r.text(),"text/xml");
+    const nm=[...x.getElementsByTagName("Layer")].map(l=>{const n=[...l.children].find(c=>c.localName==="Name");return n&&n.textContent.trim()}).filter(Boolean);
+    const hit=s.names.find(n=>nm.includes(n))||nm.find(n=>s.re.test(n));if(hit)return LB.caps[k]=[hit]}catch(e){}
+  return s.names}
+function lbUrl(k,layer,e,n,ext,w,h){const s=LBSRC[k],hy=ext*h/w/2;
+  return`${s.url}?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=${encodeURIComponent(layer)}&STYLES=&CRS=EPSG:25832&BBOX=${(e-ext/2).toFixed(1)},${(n-hy).toFixed(1)},${(e+ext/2).toFixed(1)},${(n+hy).toFixed(1)}&WIDTH=${w}&HEIGHT=${h}&FORMAT=${encodeURIComponent(s.fmt)}`}
+function lbImg(url,cors){return new Promise((ok,no)=>{const im=new Image();if(cors)im.crossOrigin="anonymous";im.decoding="async";im.onload=()=>im.naturalWidth>8?ok(im):no(new Error("leer"));im.onerror=()=>no(new Error("Bild"));im.src=url})}
+/* Ausschnitt um (e,n) laden, Quelle k, Breite ext Meter */
+async function lbLoad(k,e,n,ext){const W=MOB?1024:1280,H=Math.round(W*0.75);let last=null;
+  for(const kk of k==="de"?["de"]:[k,"de"]){const layers=await lbLayer(kk);
+    for(const ly of layers){const url=lbUrl(kk,ly,e,n,ext,W,H);
+      try{const im=await lbImg(url,true);return{im,cors:true,src:kk}}catch(err){last=err}
+      try{const im=await lbImg(url,false);return{im,cors:false,src:kk}}catch(err){last=err}}}
+  throw last||new Error("kein Bild")}
+async function lbGeocode(){const str=$("lbStr").value.trim(),plz=$("plz").value.trim(),ort=$("ort").value.trim();
+  if(!str&&!plz&&!ort)throw new Error("leer");
+  const q=new URLSearchParams({format:"jsonv2",addressdetails:"1",limit:"1",countrycodes:"de","accept-language":"de"});
+  if(str)q.set("street",str);if(plz)q.set("postalcode",plz);if(ort)q.set("city",ort);
+  const now=Date.now();if(LB.lastQ&&now-LB.lastQ<1100)await new Promise(r=>setTimeout(r,1100-(now-LB.lastQ)));LB.lastQ=Date.now();
+  let r=await fetch("https://nominatim.openstreetmap.org/search?"+q,{credentials:"omit"});let j=await r.json();
+  if(!j.length&&str&&(plz||ort)){q.delete("street");await new Promise(r=>setTimeout(r,1100));LB.lastQ=Date.now();r=await fetch("https://nominatim.openstreetmap.org/search?"+q,{credentials:"omit"});j=await r.json();if(j.length)j[0].grob=true}
+  if(!j.length)throw new Error("nicht gefunden");const h=j[0],ad=h.address||{};
+  const st=(ad.state||"")+" "+(ad["ISO3166-2-lvl4"]||"");const src=/Niedersachsen|DE-NI/.test(st)?"ni":/Nordrhein|DE-NW/.test(st)?"nw":"de";
+  return{lat:+h.lat,lon:+h.lon,src,grob:!!h.grob||!str,name:[ad.road&&(ad.road+(ad.house_number?" "+ad.house_number:"")),ad.postcode,ad.village||ad.town||ad.city||ad.municipality].filter(Boolean).join(", ")}}
+function lbExt(){return Math.max(120,Math.min(600,Math.ceil(Math.max(S.L,S.B+(wings()[0]?.fL||0))*4/20)*20))}
+async function lbShow(fresh){if(LB.busy)return;LB.busy=true;const b=$("lbGo");b.disabled=true;lbMsg("Luftbild wird geladen …");
+  try{if(fresh||!S.lb){const g=await lbGeocode();const u=lbUtm(g.lat,g.lon);
+      S.lb={on:true,lat:g.lat,lon:g.lon,e0:u.e,n0:u.n,ce:u.e,cn:u.n,dx:0,dy:0,rot:S.lb&&S.lb.on?S.lb.rot:(ORI[S.ori]??180),ext:lbExt(),src:g.src};LB.found=g}
+    const L=S.lb;const r=await lbLoad(L.src,L.ce,L.cn,L.ext);LB.img=r.im;LB.cors=r.cors;LB.shown=r.src;L.on=true;
+    $("lbBox").hidden=false;$("lbTools").hidden=false;$("lb3dRow").hidden=!(r.cors&&THREE_OK);
+    const f=LB.found;lbMsg((r.src!==L.src?"Für diesen Ort gibt es hier kein amtliches Luftbild, deshalb sehen Sie die Karte. ":r.src==="de"?"Außerhalb von Niedersachsen und NRW zeigen wir die Karte. ":"")+(f&&f.grob?"Adresse nur ungefähr gefunden: Bitte schieben Sie die Halle auf Ihr Grundstück.":f?"Gefunden: "+f.name+". Schieben und drehen Sie die Halle an ihren Platz.":""));
+    lbSync();lbDraw();lb3d();planTouch&&planTouch()}
+  catch(e){const m=e.message;lbMsg(m==="leer"?"Bitte geben Sie Straße und Ort oder die PLZ ein.":m==="nicht gefunden"?"Die Adresse wurde nicht gefunden. Bitte prüfen Sie Straße, PLZ und Ort.":"Das Luftbild ließ sich gerade nicht laden. Bitte später noch einmal versuchen.",true)}
+  finally{LB.busy=false;b.disabled=false}}
+function lbSync(){if(!S.lb)return;const k=lbOriKey();if(S.ori!==k){S.ori=k;if(THREE_OK){$("sunOri").value=k;applySun(false)}}
+  $("lbRot").value=Math.round(S.lb.rot);$("lbRotT").textContent=`${Math.round(S.lb.rot)}°, ${ORIN[k]}`}
+function lbDraw(){const c=$("lbC");if(!c||$("lbBox").hidden||!LB.img)return;const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.round(c.clientWidth*dpr),h=Math.round(w*0.75);
+  if(!w)return;if(c.width!==w){c.width=w;c.height=h}const g=c.getContext("2d"),L=S.lb,ppm=w/L.ext,cx=w/2,cy=h/2;
+  g.drawImage(LB.img,0,0,w,h);const P=(x,z)=>{const[e,n]=lbLocal(x,z);return[cx+e*ppm,cy-n*ppm]};const R=lbRects(),band=Math.max(3,0.5*S.H);
+  /* Abstandsfläche als Band */
+  const o=LB.oc||(LB.oc=document.createElement("canvas"));o.width=w;o.height=h;const q=o.getContext("2d");q.fillStyle="#b8232f";
+  const poly=(G,r,d)=>{const p=[P(r[0]-d,r[1]-d),P(r[2]+d,r[1]-d),P(r[2]+d,r[3]+d),P(r[0]-d,r[3]+d)];G.beginPath();p.forEach((v,i)=>i?G.lineTo(v[0],v[1]):G.moveTo(v[0],v[1]));G.closePath()};
+  R.forEach(r=>{poly(q,r,band);q.fill()});q.globalCompositeOperation="destination-out";R.forEach(r=>{poly(q,r,0);q.fill()});q.globalCompositeOperation="source-over";
+  g.save();g.globalAlpha=.32;g.drawImage(o,0,0);g.restore();
+  g.save();g.fillStyle="rgba(44,104,174,.62)";g.strokeStyle="#fff";g.lineWidth=2*dpr;g.lineJoin="round";R.forEach(r=>{poly(g,r,0);g.fill()});R.forEach(r=>{poly(g,r,0);g.stroke()});
+  /* Vorderseite rot, mit Pfeil */
+  const a=P(-S.L/2,S.B/2),b=P(S.L/2,S.B/2);g.strokeStyle="#d7262f";g.lineWidth=5*dpr;g.lineCap="round";g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  const m=P(0,S.B/2+band+Math.max(3,6/ppm*dpr)),m0=P(0,S.B/2+1.2);g.lineWidth=2.5*dpr;g.beginPath();g.moveTo(m0[0],m0[1]);g.lineTo(m[0],m[1]);g.stroke();
+  const ang=Math.atan2(m[1]-m0[1],m[0]-m0[0]),ah=9*dpr;g.fillStyle="#d7262f";g.beginPath();g.moveTo(m[0]+Math.cos(ang)*ah,m[1]+Math.sin(ang)*ah);g.lineTo(m[0]+Math.cos(ang+2.4)*ah,m[1]+Math.sin(ang+2.4)*ah);g.lineTo(m[0]+Math.cos(ang-2.4)*ah,m[1]+Math.sin(ang-2.4)*ah);g.closePath();g.fill();
+  /* Beschriftung */
+  const ctr=P(0,0);g.font=`600 ${13*dpr}px "Barlow Semi Condensed", Arial, sans-serif`;g.textAlign="center";g.textBaseline="middle";const t=`${fmt(S.L,1)} × ${fmt(S.B,1)} m`;
+  const tw=g.measureText(t).width+12*dpr;g.fillStyle="rgba(16,26,38,.78)";g.beginPath();g.roundRect?g.roundRect(ctr[0]-tw/2,ctr[1]-11*dpr,tw,22*dpr,6*dpr):g.rect(ctr[0]-tw/2,ctr[1]-11*dpr,tw,22*dpr);g.fill();g.fillStyle="#fff";g.fillText(t,ctr[0],ctr[1]+.5);
+  /* Nordpfeil, Maßstab, Quelle */
+  const nx=w-24*dpr,ny=26*dpr;g.fillStyle="rgba(255,255,255,.92)";g.beginPath();g.arc(nx,ny,15*dpr,0,7);g.fill();g.fillStyle="#18222c";g.beginPath();g.moveTo(nx,ny-10*dpr);g.lineTo(nx+6*dpr,ny+6*dpr);g.lineTo(nx,ny+2*dpr);g.lineTo(nx-6*dpr,ny+6*dpr);g.closePath();g.fill();
+  g.font=`700 ${10*dpr}px Arial, sans-serif`;g.fillText("N",nx,ny+20*dpr+2);
+  const sm=[10,20,50,100].find(v=>v*ppm>=70*dpr)||100,sx=12*dpr,sy=h-30*dpr;g.fillStyle="rgba(255,255,255,.9)";g.fillRect(sx-6*dpr,sy-14*dpr,sm*ppm+12*dpr,24*dpr);g.fillStyle="#18222c";g.fillRect(sx,sy,sm*ppm,3*dpr);g.fillRect(sx,sy-5*dpr,1.5*dpr,8*dpr);g.fillRect(sx+sm*ppm-1.5*dpr,sy-5*dpr,1.5*dpr,8*dpr);
+  g.font=`600 ${11*dpr}px Arial, sans-serif`;g.textAlign="left";g.fillText(sm+" m",sx+3*dpr,sy-6*dpr);
+  const at=LBSRC[LB.shown||L.src].att+" · Adresse © OpenStreetMap";g.font=`500 ${10*dpr}px Arial, sans-serif`;g.textAlign="right";const aw=g.measureText(at).width;g.fillStyle="rgba(255,255,255,.85)";g.fillRect(w-aw-10*dpr,h-16*dpr,aw+10*dpr,16*dpr);g.fillStyle="#18222c";g.fillText(at,w-5*dpr,h-8*dpr);
+  g.restore();$("lbBand").textContent=`Rot getönt: Abstandsfläche ${fmt(band,1)} m rundum (0,5 × Traufhöhe, mindestens 3 m, NBauO). Sie sollte auf Ihrem Grundstück liegen. Richtwert, die Bauaufsicht entscheidet.`}
+/* 3D: Luftbild als Boden unter der Halle */
+function lb3d(){if(!THREE_OK)return;const want=S.lb&&S.lb.on&&LB.cors&&LB.img&&$("lb3d").checked;
+  if(LB.mesh){scene.remove(LB.mesh);LB.mesh.geometry.dispose();if(!want){LB.mesh.material.map.dispose();LB.mesh.material.dispose();LB.mesh=null;LB.tex=null}}
+  if(!want){E.shadowDirty&&E.shadowDirty();render();return}
+  const L=S.lb,hw=L.ext/2,hh=L.ext*0.375;
+  /* Bildecken (Ost, Nord relativ zur Hallenmitte) in Hallenkoordinaten (x, z) umrechnen */
+  const toL=(e,n)=>{e-=L.dx;n-=L.dy;const u=lbDir(L.rot-90),v=lbDir(L.rot);return[e*u[0]+n*u[1],e*v[0]+n*v[1]]};
+  const C=[toL(-hw,-hh),toL(hw,-hh),toL(hw,hh),toL(-hw,hh)];
+  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute([C[0][0],0,C[0][1],C[1][0],0,C[1][1],C[2][0],0,C[2][1],C[3][0],0,C[3][1]],3));
+  geo.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));geo.setIndex([0,1,2,0,2,3]);geo.computeVertexNormals();
+  if(!LB.mesh){const tex=new THREE.Texture(LB.img);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=8;tex.needsUpdate=true;LB.tex=tex;
+    LB.mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tex,roughness:1,metalness:0,envMapIntensity:.6,side:THREE.DoubleSide}));LB.mesh.receiveShadow=true;LB.mesh.userData.noExport=true}
+  else{if(LB.tex.image!==LB.img){LB.tex.image=LB.img;LB.tex.needsUpdate=true}LB.mesh.geometry=geo}
+  LB.mesh.position.y=GROUND+0.015;LB.mesh.renderOrder=-1;scene.add(LB.mesh);E.shadowDirty&&E.shadowDirty();render()}
+function lbInit(){const fs=$("lbSet");if(!fs)return;if(!LB_ON){fs.remove();return}fs.hidden=false;
+  /* Neue Suche, wenn eine Straße eingegeben ist oder noch keine Lage gespeichert ist; sonst die gespeicherte Lage zeigen */
+  $("lbGo").onclick=()=>lbShow(!!$("lbStr").value.trim()||!(S.lb&&S.lb.e0));
+  $("lbStr").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lbShow(true)}});
+  const rot=v=>{S.lb.rot=((v%360)+360)%360;lbSync();lbDraw();lb3d();draw()};
+  $("lbRot").oninput=e=>rot(+e.target.value);$("lbL").onclick=()=>rot(S.lb.rot-5);$("lbR").onclick=()=>rot(S.lb.rot+5);
+  const zoom=f=>{const L=S.lb;L.ce+=L.dx;L.cn+=L.dy;L.dx=0;L.dy=0;L.ext=Math.max(60,Math.min(800,Math.round(L.ext*f/10)*10));lbShow(false)};
+  $("lbIn").onclick=()=>zoom(1/1.6);$("lbOut").onclick=()=>zoom(1.6);$("lbMid").onclick=()=>zoom(1);
+  $("lb3d").onchange=lb3d;
+  $("lbOff").onclick=()=>{S.lb=null;LB.img=null;$("lb3d").checked=false;lb3d();$("lbBox").hidden=true;$("lbTools").hidden=true;$("lb3dRow").hidden=true;lbMsg("Die Lage auf dem Luftbild ist entfernt.");planTouch&&planTouch()};
+  const c=$("lbC"),pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*S.lb.ext,-(e.clientY-r.top)/r.width*S.lb.ext]};
+  c.addEventListener("pointerdown",e=>{if(!S.lb)return;c.setPointerCapture(e.pointerId);LB.ptr.set(e.pointerId,pt(e));LB.gest=null;c.classList.add("drag")});
+  c.addEventListener("pointermove",e=>{if(!LB.ptr.has(e.pointerId))return;const p=pt(e),o=LB.ptr.get(e.pointerId);
+    if(LB.ptr.size===1){S.lb.dx+=p[0]-o[0];S.lb.dy+=p[1]-o[1];LB.ptr.set(e.pointerId,p)}
+    else{LB.ptr.set(e.pointerId,p);const[a,b]=[...LB.ptr.values()],an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(LB.gest!=null)S.lb.rot=((S.lb.rot-(an-LB.gest))%360+360)%360;LB.gest=an;lbSync()}
+    const lim=S.lb.ext/2;S.lb.dx=Math.max(-lim,Math.min(lim,S.lb.dx));S.lb.dy=Math.max(-lim*.75,Math.min(lim*.75,S.lb.dy));lbDraw()});
+  const up=e=>{if(!LB.ptr.delete(e.pointerId))return;LB.gest=null;if(!LB.ptr.size){c.classList.remove("drag");lb3d();planTouch&&planTouch()}};
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
+  c.addEventListener("keydown",e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(!k||!S.lb)return;e.preventDefault();const s=e.shiftKey?5:1;S.lb.dx+=k[0]*s;S.lb.dy+=k[1]*s;lbDraw();clearTimeout(LB.kt);LB.kt=setTimeout(lb3d,300)});
+  $("sunOri").addEventListener("change",()=>{if(S.lb&&S.lb.on){S.lb.rot=ORI[S.ori];lbSync();lbDraw();lb3d()}});
+  window.addEventListener("resize",()=>{clearTimeout(LB.rt);LB.rt=setTimeout(lbDraw,120)});
+  if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(LB.rt);LB.rt=setTimeout(lbDraw,60)}).observe($("lbBox"))}
+lbInit();if(window.HP_LBDBG)window.HP_LBDBG={S,LB,lbLines};
 
 /* ---------- AR: Modell als GLB exportieren, QR-Code, model-viewer ---------- */
 function exportGLB(root){
@@ -3154,7 +3305,7 @@ async function sendInquiry(nr,d,txt){
   const add=(k,v)=>fd.append(k,v==null?"":String(v));
   add("_subject",inqSubject(nr));
   add("nummer",nr);add("name",$("name").value.trim());add("email",$("mail").value.trim());add("firma",$("firma").value.trim());add("telefon",$("tel").value.trim());
-  add("rueckruf",$("rueck").checked?"ja":"nein");add("bauort",($("plz").value+" "+$("ort").value).trim());add("prioritaet",pr.t);
+  add("rueckruf",$("rueck").checked?"ja":"nein");add("bauort",($("plz").value+" "+$("ort").value).trim());if(S.lb&&S.lb.on)add("lage_luftbild",lbLines().map(l=>l.trim()).join(" "));add("prioritaet",pr.t);
   add("halle",`${PRESETS[S.preset].n}, ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}`);add("link_zur_planung",link);add("anfrage",officeText(nr,true,d,true));add("datenblatt_technisch",txt);
   add("einwilligung","Ja, Datenschutzerklärung gelesen ("+d.toLocaleString("de-DE")+")");add("_gotcha","");
   const base=`Gellhaus-Hallenplanung-${nr}`;
@@ -3225,7 +3376,7 @@ function sheetLines(nr,d){
   const lines=[
 `HALLENANFRAGE ${nr}`,`Eingang: ${d.toLocaleString("de-DE")}`,`Link zur Planung: ${location.href.split("#")[0]}#${encodeState()}`,``,
 `KUNDE`,`  Name:      ${$("name").value}`,`  Firma:     ${$("firma").value||"–"}`,`  E-Mail:    ${$("mail").value}`,`  Telefon:   ${$("tel").value||"–"}${$("rueck").checked?"  (Rückruf erwünscht)":""}`,``,
-`PROJEKT`,`  Vorlage:   ${PRESETS[S.preset].n}`,`  Art:       ${S.art}`,`  Nutzung:   ${veh}${S.reserve?"  ·  Reserve für die nächste Maschine":""}`,`  Lager:     ${[S.store.rund?S.store.rund+" Rundballen":"",S.store.quader?S.store.quader+" Quaderballen":"",S.store.pal?S.store.pal+" Paletten":"",S.store.pkw?S.store.pkw+" Pkw-Stellplätze":""].filter(Boolean).join(", ")||"–"}`,`  Gespräch:  ${$("tArt").value?$("tArt").value+($("tDatum").value?", "+new Date($("tDatum").value).toLocaleDateString("de-DE"):"")+", "+$("tZeit").value:"Rückruf"}`,`  Priorität: ${prio().t}`,`  Bauort:    ${$("plz").value||"?"} ${$("ort").value}`,`  Grundst.:  ${(g=>g?["grün","gelb","rot"][g.lvl]+": "+g.items.map(i=>i[1]).join(", "):"nicht geprüft")(grundInfo())}`,`  Zeitplan:  ${(z=>`frühestens ${z.end.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}, etwa ${z.weeks} Wochen (Richtwert)`)(zeitplanInfo())}`,`  Lastzone:  ${$("zone").hidden?"prüfen":$("zone").textContent.replace(/\s+/g," ").trim().slice(2,90)}`,`  Genehmig.: ${$("genehm").value}`,`  Fundament: ${$("fund").value}`,`  Termin:    ${$("termin").value}`,`  Phase:     ${$("phase").value}${$("etappe").checked?"  ·  Etappenbau, Verlängerung vorsehen":""}`,``,
+`PROJEKT`,`  Vorlage:   ${PRESETS[S.preset].n}`,`  Art:       ${S.art}`,`  Nutzung:   ${veh}${S.reserve?"  ·  Reserve für die nächste Maschine":""}`,`  Lager:     ${[S.store.rund?S.store.rund+" Rundballen":"",S.store.quader?S.store.quader+" Quaderballen":"",S.store.pal?S.store.pal+" Paletten":"",S.store.pkw?S.store.pkw+" Pkw-Stellplätze":""].filter(Boolean).join(", ")||"–"}`,`  Gespräch:  ${$("tArt").value?$("tArt").value+($("tDatum").value?", "+new Date($("tDatum").value).toLocaleDateString("de-DE"):"")+", "+$("tZeit").value:"Rückruf"}`,`  Priorität: ${prio().t}`,`  Bauort:    ${$("plz").value||"?"} ${$("ort").value}`,...lbLines(),`  Grundst.:  ${(g=>g?["grün","gelb","rot"][g.lvl]+": "+g.items.map(i=>i[1]).join(", "):"nicht geprüft")(grundInfo())}`,`  Zeitplan:  ${(z=>`frühestens ${z.end.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}, etwa ${z.weeks} Wochen (Richtwert)`)(zeitplanInfo())}`,`  Lastzone:  ${$("zone").hidden?"prüfen":$("zone").textContent.replace(/\s+/g," ").trim().slice(2,90)}`,`  Genehmig.: ${$("genehm").value}`,`  Fundament: ${$("fund").value}`,`  Termin:    ${$("termin").value}`,`  Phase:     ${$("phase").value}${$("etappe").checked?"  ·  Etappenbau, Verlängerung vorsehen":""}`,``,
 `GEOMETRIE`,`  Grundriss: ${formText(S)}`,`  L × B:     ${fmt(S.L,1)} × ${fmt(S.B,1)} m  (${fmt(S.L*S.B)} m²${wings().length?`, mit Flügel ${fmt(G.area)} m²`:""})`,`  Höhen:     ${traufeText(G)}`,
 `  Dach:      ${S.dach}${S.dach!=="Flachdach"?`, ${S.P}°${S.dach==="Pultdach"?", hohe Seite "+HIGHN[S.pHigh]:", First "+fmt(G.ridge,2)+" m"}`:""}  (Dachfläche ${fmt(G.roofArea)} m²)`,`  Raster:    ${G.bays} Felder à ${fmt(G.raster,2)} m`,...(S.ori&&S.ori!=="S"&&ORIN[S.ori]?[`  Lage:      Vorderseite zeigt nach ${ORIN[S.ori]}`]:[]),``,
 `HÜLLE`,`  Wände:     ${S.wand}  ·  ${RAL[S.cw][0]}${!S.wand.startsWith("Offen")&&openList()?"  ·  offen: "+openList():""}`,`  Sockel:    ${S.extras.includes("Betonsockel 1 m")?"Betonsockel "+fmt(S.sockelH,2)+" m":"–"}`,`  Räume:     ${roomList()||"–"}`,`  Dach:      ${S.dh}  ·  ${RAL[S.cr][0]}`,`  Rahmen:    ${FRAME[S.cf][0]}`,`  Extras:    ${extrasText(", ")||"–"}`,``,
