@@ -841,6 +841,24 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
 .mailbox .mb-h{margin:0 0 8px;font-size:16px}
 .mb-steps{margin:0 0 12px;padding-left:20px;line-height:1.5}.mb-steps li{margin:0 0 8px}.mb-steps .btn{margin:4px 6px 0 0;vertical-align:middle}
 .mailbox textarea{width:100%;box-sizing:border-box;font:13px/1.45 var(--body);border-radius:12px;border:1px solid var(--line);padding:10px 12px;background:var(--panel);color:var(--ink);resize:vertical}
+/* Eingebettet am PC: Planer genau bildschirmhoch, links steht die Vorschau fest, rechts scrollt die Auswahl (scroll-v8) */
+html.efix,html.efix body{height:var(--eh);overflow:hidden}
+html.efix .wrap{position:relative;box-sizing:border-box;height:var(--eh);padding-top:8px;padding-bottom:0}
+html.efix .grid{height:100%;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+html.efix .stage{align-self:start;display:flex;flex-direction:column;max-height:calc(100% - 14px)}
+html.efix .stage>*{flex:none}
+html.efix .stage>.view:not(:fullscreen){flex:0 1 auto;min-height:180px}
+html.efix #next{white-space:nowrap;padding-inline:20px}
+html.efix .view:not(:fullscreen){aspect-ratio:auto;max-height:none;height:min(calc(var(--eh) - 152px),52vw)}
+html.efix #cfg{height:100%;min-height:0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b9c0c7 transparent;padding-right:4px}
+html.efix #stepNav{position:sticky;top:0;z-index:31;background:var(--bg);padding-bottom:10px;margin-bottom:4px}
+html.efix.embed:not(.m) .nav#mainNav{position:sticky;bottom:0;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+html.efix dialog{position:fixed;max-height:calc(var(--eh) - 24px);overflow:auto}
+@media (prefers-reduced-motion:reduce){html.efix.embed:not(.m) .nav#mainNav{transition:none}}
+@media (min-width:901px) and (max-width:1180px){html.efix #navInfo{display:none}}
+/* Fehlende Angaben: Hinweis bleibt am PC über der Weiter-Leiste sichtbar, das Feld ist markiert */
+html:not(.m) #formErr:not(:empty){position:sticky;bottom:88px;z-index:29;background:linear-gradient(var(--red-soft),var(--red-soft)) var(--panel);box-shadow:var(--shadow)}
+#name.bad,#mail.bad,#tel.bad{box-shadow:inset 0 0 0 2px var(--red)}#dsgvo.bad{outline:2px solid var(--red);outline-offset:2px}
 </style>
 
 <div class="wrap">
@@ -1369,9 +1387,9 @@ const $=id=>document.getElementById(id);
 /* Eingebettet auf der Website (iFrame mit automatischer Höhe): keine Höhen nach Fenstergröße, Dialoge erscheinen dort, wo geklickt wurde */
 const EMBED=window.parent!==window&&!(window.claude&&typeof window.claude.use==="function");
 const MOB=document.documentElement.classList.contains("m");
-const EMB={vp:null,onVp:null};
+const EMB={vp:null,onVp:null,fix:false,seat:null};
 if(EMBED){document.documentElement.classList.add("embed");document.documentElement.dataset.theme="light";let lastY=0;document.addEventListener("pointerdown",e=>{lastY=e.pageY},true);
-  const SM=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){SM.call(this);const h=this.offsetHeight,H=document.documentElement.getBoundingClientRect().height;this.style.top=Math.max(16,Math.min(H-h-16,lastY-h/2))+"px"}}
+  const SM=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){SM.call(this);if(EMB.fix){const v=EMB.vp,a=Math.max(0,v.top),b=Math.min(v.height,v.top+v.height);this.style.top=Math.max(12,Math.min(v.height-this.offsetHeight-12,a+(b-a-this.offsetHeight)/2))+"px";return}const h=this.offsetHeight,H=document.documentElement.getBoundingClientRect().height;this.style.top=Math.max(16,Math.min(H-h-16,lastY-h/2))+"px"}}
 const fmt=(n,d=0)=>n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
 
 /* ---------- Daten ---------- */
@@ -1477,7 +1495,7 @@ $("wallEditor").addEventListener("click",e=>{const row=e.target.closest("[data-r
 
 function go(n){
   $("cfg").dataset.dir=n>=(go.prev??0)?"fwd":"back";go.prev=n;
-  step=n;planTouch();if(go.ready&&n<ST_RESULT)hit("s"+(mgOf(n)+1));
+  step=n;planTouch();
   document.querySelectorAll("[data-step]").forEach(c=>c.hidden=+c.dataset.step!==n);
   if(MOB&&n<ST_RESULT){const g=MG[mgOf(n)];document.querySelectorAll("[data-step]").forEach(c=>c.hidden=!g.s.includes(+c.dataset.step))}
   nav.querySelectorAll("button").forEach((b,i)=>{if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",i<n)});
@@ -1496,6 +1514,7 @@ function go(n){
   if(n!==ST_RESULT){stage=99;$("stageCap").hidden=true;clearInterval(stageTimer)}
   if(go.ready&&MOB)$("cfg").scrollTo({top:0});
   else if(go.ready&&window.innerWidth<900)document.querySelector('[data-step="'+n+'"]').scrollIntoView({block:"start",behavior:"smooth"});
+  else if(go.ready&&EMB.fix){$("cfg").scrollTop=0;EMB.seat()}
   else if(go.ready&&EMBED)document.querySelector(".grid").scrollIntoView({block:"start",behavior:"smooth"});
   draw();
 }
@@ -1935,7 +1954,7 @@ function planSave(force){if(!PLAN.on&&!force)return false;const s=encodeState();
   const old=PLAN.rec;PLAN.rec={v:1,t:Date.now(),s,step:Math.min(step,ST_CONTACT),f,nr:old&&old.s===s?old.nr:undefined};try{localStorage.setItem(PLAN.key,JSON.stringify(PLAN.rec));return true}catch(e){return false}}
 function planSent(nr){planSave(true);if(PLAN.rec){PLAN.rec.nr=nr;try{localStorage.setItem(PLAN.key,JSON.stringify(PLAN.rec))}catch(e){}}}
 function planRestore(p){if(!decodeState(p.s))return false;syncForm();for(const id of PLAN.ids){const e=$(id);if(!e||!p.f||p.f[id]==null)continue;e.value=p.f[id];if(e.tagName==="SELECT"&&e.selectedIndex<0)e.selectedIndex=0}
-  readForm();if(!(S.ori in ORI))S.ori="S";if(THREE_OK){$("sunOri").value=S.ori;applySun(false)}zoneHint();fitCamera();PLAN.rec=p;PLAN.on=true;go(Math.max(0,Math.min(ST_CONTACT,p.step||0)));draw();hit("weiter");return true}
+  readForm();if(!(S.ori in ORI))S.ori="S";if(THREE_OK){$("sunOri").value=S.ori;applySun(false)}zoneHint();fitCamera();PLAN.rec=p;PLAN.on=true;go(Math.max(0,Math.min(ST_CONTACT,p.step||0)));draw();return true}
 function planWhen(t){const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5),h=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";return k<=0?"heute um "+h:k===1?"gestern um "+h:"am "+d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:d.getFullYear()===n.getFullYear()?undefined:"numeric"})}
 /* Beim Start: im selben Tab nach Neuladen einfach weitermachen, sonst im Startfenster fragen */
 function planStart(linked){PLAN.base=encodeState();const p=linked?null:planLoad();let again=false;try{again=!!sessionStorage.getItem("hp_ses");sessionStorage.setItem("hp_ses","1")}catch(e){}
@@ -1947,7 +1966,7 @@ function planStart(linked){PLAN.base=encodeState();const p=linked?null:planLoad(
   else PLAN.on=true;
   $("cfg").addEventListener("change",planTouch);window.addEventListener("pagehide",()=>{if(PLAN.on)planSave()})}
 const planLink=()=>location.href.split("#")[0]+"#"+encodeState();
-$("share").onclick=()=>{hit("speichern");const ok=planSave(true),u=planLink(),t=`Meine Hallenplanung bei Gellhaus (${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach})`;
+$("share").onclick=()=>{const ok=planSave(true),u=planLink(),t=`Meine Hallenplanung bei Gellhaus (${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach})`;
   $("svState").textContent=ok?"In diesem Browser gespeichert.":"Dieser Browser lässt das Speichern nicht zu. Bitte nehmen Sie den Link.";
   $("svMail").href=`mailto:?subject=${encodeURIComponent("Meine Hallenplanung bei Gellhaus")}&body=${encodeURIComponent(t+".\n\nLink zum Weiterplanen:\n"+u+"\n\nFranz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta")}`;
   $("svWa").href=`https://wa.me/?text=${encodeURIComponent(t+": "+u)}`;$("svShare").hidden=!(navigator.share&&MOB);$("svShare").onclick=()=>navigator.share({title:"Hallenplanung Gellhaus",text:t,url:u}).catch(()=>{});
@@ -2909,6 +2928,9 @@ function validate(){
   if($("rueck").checked&&!$("tel").value.trim())miss.push("Telefon für den Rückruf");
   if(!$("dsgvo").checked)miss.push("die Einwilligung");
   $("formErr").textContent=miss.length?"Bitte ergänzen Sie "+miss.join(", ")+".":"";
+  const bad={name:miss.includes("Name"),mail:miss.includes("eine gültige E-Mail"),tel:miss.includes("Telefon für den Rückruf"),dsgvo:miss.includes("die Einwilligung")};let first=null;
+  for(const id in bad){const el=$(id);el.classList.toggle("bad",bad[id]);el.setAttribute("aria-invalid",bad[id]);if(bad[id]&&!first)first=el;if(bad[id])el.addEventListener("input",()=>{el.classList.remove("bad");el.setAttribute("aria-invalid",false);if(!document.querySelector("#cfg .bad"))$("formErr").textContent=""},{once:true})}
+  if(first&&!MOB)first.focus();
   return !miss.length;
 }
 function ausLines(){
@@ -3086,7 +3108,7 @@ function walkRefresh(){WALK.g0=GATES;WALK.g=null;walkStartPos();const g=walkGrid
 function walkStartPos(){const L=S.L,B=S.B,g=GATES.find(t=>t.key==="front"&&t.k==="g")||(sideOpen("front")?null:GATES.find(t=>t.k==="g"&&!t.key.startsWith("wing"))||GATES.find(t=>!t.key.startsWith("wing")))||null;
   const k=g?g.key:"front",u=g?g.u:0,d=Math.min(3,B/4,L/4),o=wCl(Math.max(S.H*1.7,L*0.32),10.5,16),at=(a,q=0)=>({front:{x:u+q,z:B/2+a},back:{x:-u-q,z:-B/2-a},left:{x:-L/2-a,z:u+q},right:{x:L/2+a,z:-u-q}})[k],wl=(k==="front"||k==="back"?L:B)/2,to=u>wl*0.15?-1:1;WALK.start=g;
   const G2=walkGrid(),v=G2.near(at(-d).x,at(-d).z);const inn=v>=0?G2.pos(v):at(-d);let out=at(o,-to*Math.min(4,o*0.3));const face=at(0,to*Math.min(3.5,wl*0.3));if(!g&&!sideOpen("front"))out=inn;WALK.s0={in:out===inn?{x:inn.x,z:inn.z-4}:at(-d),out,face:out===inn?{x:inn.x,z:inn.z-4}:face}}
-function walkStart(){if(!THREE_OK||WALK.on)return;hit("rundgang");cutOff();closeDimEdit();stopInert();orbit=false;if(explode>0.5)$("tExplode").click();const F={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov,t:0};
+function walkStart(){if(!THREE_OK||WALK.on)return;cutOff();closeDimEdit();stopInert();orbit=false;if(explode>0.5)$("tExplode").click();const F={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov,t:0};
   inside=true;WALK.og=new Set(openGates);document.body.classList.add("walking");if(MOB)document.documentElement.classList.add("walkfull");$("walkUI").hidden=false;for(const id of["tWalk","mWalk"])$(id).setAttribute("aria-pressed",true);
   for(const o of hall.children)if(o.userData.gate)openGates.add(o.userData.gate);build();WALK.g=null;WALK.g0=GATES;walkStartPos();
   Object.assign(WALK,{on:true,si:0,done:false,item:null,dw:0,mv:null,tgt:null,hov:null,gate:null,push:0,kv:0,kt:0,ks:0,play:!RMQ.matches});WALK.st=walkTour();if(E.resize)E.resize();const s=WALK.st[0];walkSet(s.p,s.face,s.pit);
@@ -3143,15 +3165,6 @@ async function sendInquiry(nr,d,txt){
   try{const r=await fetch(INQ.endpoint,{method:"POST",body:fd,headers:{Accept:"application/json"},signal:ac.signal});clearTimeout(to);return{ok:r.ok,why:r.ok?"":"http "+r.status}}
   catch(e){clearTimeout(to);return{ok:false,why:e.name==="AbortError"?"zeit":"netz"}}
 }
-/* ---------- Nutzung zählen ----------
-   Nur +1 je Ereignis und Besuch: kein Cookie, keine Kennung, keine Angaben aus der Planung. Gezählt wird nur auf der echten Seite.
-   url leer: es wird nichts gezählt. Die Zahlen darf nur Matthias Gellhaus sehen, also nur ein Dienst mit Anmeldung.
-   url gesetzt: POST mit ereignis und geraet an die eigene Adresse. Eigene Geräte zählen nicht mit: Seite einmal mit ?intern=1 öffnen. */
-const HIT=Object.assign({url:"",live:NRC.live,log:null},window.HP_HIT||{}),hitSeen=new Set();
-function hit(ev){if(hitSeen.has(ev))return;hitSeen.add(ev);const g=MOB?"handy":"pc";if(HIT.log)HIT.log(ev,g);let own=!!navigator.webdriver;try{const q=(location.search.match(/[?&]intern=([01])/)||[])[1];if(q)localStorage.setItem("hp_intern",q);if(localStorage.getItem("hp_intern")==="1")own=true;}catch(e){}
-  if(!HIT.url||!HIT.live||own||(EMBED&&MOB))return;/* am Handy steht auf gellhaus.eu nur die Startkachel, gezählt wird erst der geöffnete Planer */const o={mode:"no-cors",cache:"no-store",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"};
-  try{fetch(HIT.url,Object.assign({method:"POST",body:new URLSearchParams({ereignis:ev,geraet:g})},o)).catch(()=>{})}catch(e){}}
-setTimeout(()=>hit("offen"),1500);for(const t of["pointerdown","keydown"])document.addEventListener(t,()=>hit("benutzt"),{once:true,capture:true});
 let sending=false;
 async function submit(){
   if(sending)return;sending=true;const btn=$("next");const was=btn.textContent;btn.disabled=true;btn.textContent="Wird gesendet …";$("formErr").textContent="";
@@ -3160,7 +3173,7 @@ async function submit(){
   const txt=sheetLines(nr,d).join("\n");$("sheet").textContent=officeText(nr,true,d);$("sheet").classList.add("nice");
   let res={ok:false,why:"aus"};try{res=await sendInquiry(nr,d,txt)}catch(e){res={ok:false,why:"fehler"}}
   btn.disabled=false;btn.textContent=was;sending=false;
-  document.body.classList.toggle("sent",res.ok);hit(res.ok?"gesendet":"nurtext");planSent(nr);
+  document.body.classList.toggle("sent",res.ok);planSent(nr);
   const off=res.why==="aus";
   $("okline").textContent=res.ok?`Ihre Anfrage ${nr} ist bei Gellhaus im Büro angekommen.`:off?`Ihre Anfrage ${nr} ist fertig. Bitte schicken Sie sie jetzt wie unten beschrieben an uns.`:`Ihre Anfrage ${nr} ist fertig, konnte aber nicht automatisch übertragen werden.`;
   $("sendFail").hidden=res.ok;$("mailOffice").hidden=true;
@@ -3234,7 +3247,7 @@ async function captureViews(){const out=[];const was={xray,inside,explode,az:cam
   xray=was.xray;inside=was.inside;explode=was.explode;CUT.on=was.cut;showChain=was.chain;highlight=was.hl;cam.az=was.az;cam.pol=was.pol;cam.dist=was.dist;cam.target.copy(was.t);stage=was.stage;build();if(explode)applyExplode();render();return out}
 async function saveFile(name,blob,msgEl){if(CAP.downloads){try{await CAP.downloads.save({filename:name,data:blob});if(msgEl)msgEl.textContent=name+" gespeichert.";return}catch(e){if(msgEl)msgEl.textContent="Speichern abgebrochen.";return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);if(msgEl)msgEl.textContent=name+" wird heruntergeladen."}
-async function makePDF(msgEl){hit("pdf");if(!THREE_OK){msgEl.textContent="Ohne 3D-Ansicht kein PDF.";return}msgEl.textContent="PDF wird erstellt …";
+async function makePDF(msgEl){if(!THREE_OK){msgEl.textContent="Ohne 3D-Ansicht kein PDF.";return}msgEl.textContent="PDF wird erstellt …";
   const nr=(step===ST_RESULT&&$("okline").textContent.match(/H-[\d-]+/)||["Entwurf"])[0];let blob;
   try{blob=await buildPDF(nr,new Date())}catch(e){msgEl.textContent="PDF-Bibliothek konnte nicht geladen werden (kein Internet?).";return}
   await saveFile(`Gellhaus-Hallenplanung-${nr}.pdf`,blob,msgEl)}
@@ -3446,26 +3459,36 @@ let mqGo=null;
     const num=nm.parentElement;num.insertBefore(mk(-1,"−"),nm);num.appendChild(mk(1,"+"))});
 })();
 
-/* Eingebettet auf gellhaus.eu: Die Website scrollt, nicht der iFrame. Sie meldet den sichtbaren Bereich per
-   postMessage {type:'parentViewport', top, height}; damit laufen Vorschau (.stage) und Navigation (#mainNav) mit.
-   Nach Vorgabe von experia (2026-11-12). Ab 901 px Breite, darunter bleibt alles statisch. */
+/* Eingebettet auf gellhaus.eu, ab 901 px Breite: Der iFrame ist genau so hoch wie der sichtbare Bereich der Website.
+   Die Vorschau steht damit von selbst fest, rechts scrollt nur #cfg. Erst wenn die Auswahl am Ende ist, scrollt die Website weiter.
+   Die Website meldet den sichtbaren Bereich per postMessage {type:'parentViewport', top, height} (Vorgabe experia 2026-11-12):
+   top < 0 heißt, der Planer steht noch tiefer als die Kopfzeile, top > 0 heißt, er ist oben schon ein Stück verdeckt. */
 if(EMBED&&!MOB){
-  const stage=document.querySelector(".stage");const mnav=$("mainNav");const desktop=matchMedia("(min-width:901px)");let vp=null,raf=0;
-  /* Nur schreiben, wenn sich der Wert ändert, und auf ganze Pixel runden: Jede Stiländerung löst sonst das
-     Höhen-Skript aus, die Website antwortet mit neuen Werten, und es entsteht eine Dauerschleife, die das Bild
-     ausbremst und unscharf macht (Bildregler senkt die Auflösung). */
-  let curS=0,curN=0;const set=(el,v,cur)=>{if(v!==cur)el.style.transform=v?`translateY(${v}px)`:"";return v};
-  function place(){raf=0;if(!stage)return;
-    if(!vp||!desktop.matches){curS=set(stage,0,curS);curN=set(mnav,0,curN);return}
-    const col=stage.parentElement.getBoundingClientRect();const r=stage.getBoundingClientRect();const top0=r.top-curS,bot0=r.bottom-curS;
-    const maxShift=Math.max(0,col.bottom-bot0);const shift=Math.round(Math.min(Math.max(0,vp.top+8-top0),maxShift));
-    curS=set(stage,shift,curS);
-    let up=0;if(!mnav.hidden){const n=mnav.getBoundingClientRect();const nt=n.top-curN,nb=n.bottom-curN;const form=$("cfg").getBoundingClientRect();
-      up=Math.round(Math.min(0,Math.max(form.top-nt,vp.top+vp.height-nb)))}
-    curN=set(mnav,up,curN)}
-  const ask=()=>{if(!raf)raf=requestAnimationFrame(place)};
-  window.addEventListener("message",e=>{if(e.source!==window.parent||!e.data||e.data.type!=="parentViewport")return;const d=e.data;if(vp&&vp.top===d.top&&vp.height===d.height)return;vp={top:+d.top,height:+d.height};EMB.vp=vp;if(EMB.onVp)EMB.onVp();ask()});
-  window.addEventListener("resize",ask);new ResizeObserver(ask).observe($("cfg"));
+  const root=document.documentElement,cfg=$("cfg"),mnav=$("mainNav"),wrap=document.querySelector(".wrap"),wide=matchMedia("(min-width:901px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  const foot=document.createElement("i");foot.style.cssText="position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none";wrap.appendChild(foot);
+  let vp=null,canSeat=null,settleT=0,probeT=0,below=false,lastW=0,mode="";
+  const off=()=>vp?vp.top:0,EPS=4;
+  function layout(){const on=!!vp&&wide.matches&&vp.height>=460;if(on)root.style.setProperty("--eh",vp.height+"px");if(on!==EMB.fix){EMB.fix=on;root.classList.toggle("efix",on);if(!on){mnav.style.transform="";wrap.style.paddingTop=""}window.dispatchEvent(new Event("resize"))}}
+  /* Planer einrasten: Unterkante an den unteren Bildschirmrand, die Oberkante sitzt dann genau unter der Kopfzeile.
+     Klappt das im Browser nicht, bleibt es beim normalen Scrollen der Website. */
+  function seat(){if(!EMB.fix||Math.abs(off())<=EPS)return;const t0=off();foot.scrollIntoView({block:"end",inline:"nearest",behavior:calm.matches?"instant":"smooth"});window.parent.postMessage({type:"alignFrame"},"*");
+    if(canSeat===null){clearTimeout(probeT);probeT=setTimeout(()=>{canSeat=Math.abs(off()-t0)>1;settle()},350)}}
+  EMB.seat=seat;
+  /* Erst wenn die Website zur Ruhe kommt, wird einmal nachgesetzt, nicht während des Scrollens */
+  function settle(){if(!EMB.fix)return;const t=off();
+    if(below&&t>EPS&&t<vp.height*.35&&canSeat!==false){below=false;seat();return}
+    below=t<-EPS;const up=t<-EPS?Math.min(-t,vp.height-240):0;mnav.style.transform=up>0?`translateY(${-Math.round(up)}px)`:"";
+    if(canSeat===false){wrap.style.paddingTop=t>EPS&&t<200?t+8+"px":"";cfg.style.overflowY=t<-40&&cfg.scrollTop<1?"hidden":""}}
+  addEventListener("message",e=>{if(e.source!==window.parent||!e.data||e.data.type!=="parentViewport")return;const d=e.data;if(vp&&vp.top===+d.top&&vp.height===+d.height)return;
+    vp={top:+d.top,height:+d.height};EMB.vp=vp;if(vp.top<-EPS)below=true;layout();if(EMB.onVp)EMB.onVp();clearTimeout(settleT);settleT=setTimeout(settle,140)});
+  wide.addEventListener("change",layout);
+  const push=dy=>cfg.scrollBy({top:dy,behavior:Math.abs(dy)>=60&&!calm.matches?"smooth":"instant"}),room=dy=>dy>0?cfg.scrollTop+cfg.clientHeight<cfg.scrollHeight-1:cfg.scrollTop>0;
+  addEventListener("wheel",e=>{if(!EMB.fix||e.ctrlKey||!e.cancelable||document.fullscreenElement||document.querySelector("dialog[open]")||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+    const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?cfg.clientHeight:1),t=off(),now=performance.now(),fresh=now-lastW>180;lastW=now;if(fresh)mode="";
+    if(fresh&&canSeat!==false&&(dy>0&&t<-EPS||dy<0&&t>EPS)){mode="seat";seat()}
+    if(mode==="seat"){if(canSeat===false){mode="";return}e.preventDefault();e.stopImmediatePropagation();if(Math.abs(t)<=EPS&&room(dy))push(dy);return}
+    if(view.contains(e.target)||cfg.contains(e.target))return;
+    if(room(dy)){e.preventDefault();push(dy)}},{passive:false,capture:true});
   window.parent.postMessage({type:"requestViewport"},"*");
 }
 /* ---------- Start ---------- */
