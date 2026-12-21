@@ -1,4 +1,33 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Rundgang: Karte oben links, eine Leiste unten, alles andere tritt zurück */
+.wk{position:absolute;inset:0;z-index:6;pointer-events:none;color:#18222c;overflow:hidden}.wk[hidden]{display:none}
+.wk-fl{position:absolute;inset:0}.wk-ring,.wk-pin{position:absolute;left:0;top:0;width:100px;height:100px;margin:-50px 0 0 -50px;transform-origin:50px 50px;border-radius:50%;opacity:0;box-sizing:border-box}
+.wk-ring{border:9px solid rgba(255,255,255,.95);box-shadow:0 0 0 3px rgba(31,84,144,.55),inset 0 0 0 3px rgba(31,84,144,.35);background:rgba(255,255,255,.16)}
+.wk-ring.go{border-color:#2c68ae;background:rgba(44,104,174,.22);box-shadow:0 0 0 5px rgba(255,255,255,.85)}
+.wk-pin{display:flex;align-items:center;justify-content:center;font:700 54px/1 var(--body);color:#fff;background:rgba(44,104,174,.86);border:7px solid rgba(255,255,255,.95)}
+.wk-tip{position:absolute;left:0;top:0;padding:6px 11px;border-radius:9px;background:rgba(24,34,44,.88);color:#fff;font:600 13px/1.3 var(--body);white-space:nowrap;max-width:80%;overflow:hidden;text-overflow:ellipsis}.wk-tip[hidden]{display:none}
+.wk-map,.wk-bar{pointer-events:auto;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 8px 28px -6px rgba(16,26,38,.32);cursor:default}
+.wk-map{position:absolute;left:12px;top:12px;border-radius:16px;padding:4px;line-height:0}.wk-map canvas,.view .wk-map canvas{cursor:pointer;border-radius:12px;touch-action:manipulation}
+.wk-hint{position:absolute;left:50%;bottom:148px;transform:translate(-50%,8px);margin:0;padding:9px 16px;border-radius:999px;background:rgba(24,34,44,.86);color:#fff;font:600 14px/1.3 var(--body);white-space:nowrap;opacity:0;transition:opacity .3s,transform .3s}.wk-hint.on{opacity:1;transform:translate(-50%,0)}
+.wk-bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(740px,calc(100% - 28px));box-sizing:border-box;border-radius:22px;padding:14px 16px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 16px;align-items:center}
+.wk-seg{grid-column:1/-1;display:flex;gap:5px}.wk-seg i{flex:1;height:4px;border-radius:2px;background:rgba(24,34,44,.16);overflow:hidden}.wk-seg b{display:block;height:100%;border-radius:2px;background:#2c68ae;transform-origin:0 50%;transform:scaleX(0)}
+.wk-tx{min-width:0;min-height:76px}.wk-tx small{display:block;font:600 12.5px/1.3 var(--body);color:#4a5560;margin-bottom:2px}.wk-tx h4{margin:0 0 2px;font:700 18px/1.25 var(--display);letter-spacing:-.015em;color:#18222c}.wk-tx p{margin:0;font:400 14.5px/1.42 var(--body);color:#2c3843}
+.wk-ct{display:flex;gap:6px;align-items:center}.wk-ct button{width:46px;height:46px;border:0;border-radius:50%;background:rgba(24,34,44,.07);color:#18222c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .12s,background .2s}.wk-ct button:hover{background:rgba(24,34,44,.13)}.wk-ct button.pri{width:54px;height:54px;background:#2c68ae;color:#fff}.wk-ct button.pri:hover{background:#1f5490}.wk-ct button:active,.wk-end:active{transform:scale(.95)}.wk-ct button:disabled{color:rgba(24,34,44,.3);background:rgba(24,34,44,.04);cursor:default;transform:none}
+.wk-end{min-height:46px;padding:0 16px;border:0;border-radius:23px;background:rgba(24,34,44,.07);color:#18222c;font:600 14.5px var(--body);cursor:pointer;transition:transform .12s,background .2s}.wk-end:hover{background:rgba(24,34,44,.13)}
+.wk-bar button:focus-visible,.wk-map canvas:focus-visible{outline:3px solid #6aa6ec;outline-offset:2px}
+.wk-fade{position:absolute;inset:0;z-index:5;background:#eef2f5;opacity:0;pointer-events:none;transition:opacity .22s ease}.wk-fade.on{opacity:1;transition-duration:.15s}
+.sv-ok{display:block}.sv-ok span{color:var(--ok);font-weight:700}.linkbtn{border:0;background:none;padding:8px 0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer;min-height:36px}
+.resume{background:var(--blue-soft);border-radius:16px;padding:16px 18px 4px;margin:0 0 18px}.resume[hidden]{display:none}.resume h3{padding-right:40px}.resume .plantools{margin-top:10px}.resume-or{margin:14px 0 8px!important;color:var(--muted);font-size:13.5px}
+.walking .caption,.walking .view .tools:not(.tr),.walking .view .tools2,.walking .view .tools.tr .vp,.walking #tSun,.walking #tReset,.walking #tMore,.walking .mfacts,.walking .mtools,.walking .view .pop{display:none!important}
+html.m.walkfull .stage{position:fixed!important;inset:0!important;height:100vh!important;height:100dvh!important;z-index:70;transition:none!important}html.m.walkfull .stage .view{height:100%!important;max-height:none;aspect-ratio:auto}
+html.m .wk-map{left:10px;top:calc(env(safe-area-inset-top,0px) + 10px)}
+html.m .wk-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(100% - 20px);padding:12px 14px;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+html.m .wk-tx{grid-column:1/-1;min-height:104px}html.m .wk-tx h4{font-size:17px}html.m .wk-tx p{font-size:15px}html.m .wk-hint{bottom:calc(env(safe-area-inset-bottom,0px) + 238px);white-space:normal;text-align:center;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box}
+@media (max-width:640px){html:not(.m) .wk-bar{grid-template-columns:minmax(0,1fr) auto}html:not(.m) .wk-tx{grid-column:1/-1}html:not(.m) .wk-hint{bottom:200px}}
+@media (orientation:landscape) and (max-height:480px){html.m .wk-bar{grid-template-columns:minmax(0,1fr) auto auto}html.m .wk-tx{grid-column:auto;min-height:60px}html.m .wk-hint{bottom:130px}}
+@media (prefers-reduced-transparency:reduce){.wk-map,.wk-bar{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+@media (min-width:641px) and (max-width:1500px){html:not(.m) .wk-bar{padding:10px 12px 11px 16px;gap:8px 12px;border-radius:18px}html:not(.m) .wk-tx{min-height:58px}html:not(.m) .wk-tx small{display:inline;margin-right:8px}html:not(.m) .wk-tx h4{display:inline;font-size:16px}html:not(.m) .wk-tx p{font-size:13.5px;line-height:1.38;margin-top:1px}html:not(.m) .wk-ct button{width:42px;height:42px}html:not(.m) .wk-ct button.pri{width:48px;height:48px}html:not(.m) .wk-end{min-height:42px}html:not(.m) .wk-hint{bottom:118px}}
+</style></head><body>
 <title>Gellhaus Hallenplaner</title>
 <meta name="robots" content="noindex, nofollow"><!-- © 2026 Franz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta. Hallenplaner. Alle Rechte vorbehalten. Nutzung nur auf gellhaus.eu. -->
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -9,7 +38,7 @@ var auto=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(
 if(q)try{localStorage.setItem("hp_ui",q)}catch(e){}
 if(q?q==="handy":s?s==="handy":auto)document.documentElement.classList.add("m")})();</script>
 <script src="assets/three-r187.min.js"></script>
-<script src="assets/hp-engine.js?v=38"></script>
+<script src="assets/hp-engine.js?v=39"></script>
 <style>
 /* Konzept „Werkhalle in Glas“: Apple-Systematik für einen Stahlbauer. Ruhige Gruppenflächen, schwebende Material-Leisten über dem Modell, Systemschrift mit größenabhängiger Laufweite. Gellhaus-Blau führt, Tor-Rot bleibt Signal. */
 :root{
@@ -839,6 +868,7 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
           <div class="seg" role="group" aria-label="Ansicht">
             <button type="button" id="tXray" aria-pressed="false">Tragwerk</button>
             <button type="button" id="tInside" aria-pressed="false">Innen</button>
+            <button type="button" id="tWalk" aria-pressed="false" title="Geführter Rundgang durch die Halle">Rundgang</button>
             <button type="button" id="tExplode" aria-pressed="false">Aufbau</button>
             <button type="button" id="tCut" aria-pressed="false" title="Halle aufschneiden und hineinsehen">Schnitt</button>
           </div>
@@ -885,12 +915,25 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
           <button type="button" id="tAR" title="Auf dem Hof in Originalgröße ansehen">AR / QR</button>
         </div>
         <div class="dimedit" id="dimEdit" hidden><label for="dimEditI" id="dimEditL"></label><div class="row"><input type="text" id="dimEditI" inputmode="decimal" autocomplete="off"><select id="dimEditS" hidden aria-label="Torgröße"></select><span id="dimEditU">m</span><button type="button" class="btn small primary" id="dimEditOk">Übernehmen</button></div></div>
-        <div class="mtools"><button type="button" id="mViewBtn" aria-haspopup="dialog">Ansicht</button><button type="button" id="mBig" aria-pressed="false" aria-label="Modell größer">Groß</button></div>
+        <div class="mtools"><button type="button" id="mWalk" aria-pressed="false">Rundgang</button><button type="button" id="mViewBtn" aria-haspopup="dialog">Ansicht</button><button type="button" id="mBig" aria-pressed="false" aria-label="Modell größer">Groß</button></div>
+        <div class="wk" id="walkUI" hidden>
+          <div class="wk-fl" id="walkFl" aria-hidden="true"><i class="wk-ring" id="walkRing"></i></div>
+          <span class="wk-tip" id="walkTip" hidden aria-hidden="true"></span>
+          <div class="wk-map"><canvas id="walkMap" role="img" aria-label="Grundriss mit Ihrem Standort. Klick auf eine Stelle führt dorthin."></canvas></div>
+          <p class="wk-hint" id="walkHint" role="status"></p>
+          <div class="wk-bar" role="group" aria-label="Rundgang">
+            <div class="wk-seg" id="walkDots" aria-hidden="true"></div>
+            <div class="wk-tx" aria-live="polite"><small id="walkNo"></small><h4 id="walkT"></h4><p id="walkD"></p></div>
+            <div class="wk-ct"><button type="button" id="walkPrev" aria-label="Vorheriger Halt" title="Vorheriger Halt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.8 5.5L8.4 12l6.4 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" id="walkAuto" class="pri"></button><button type="button" id="walkNext" aria-label="Nächster Halt" title="Nächster Halt"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9.2 5.5l6.4 6.5-6.4 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+            <button type="button" id="walkEnd" class="wk-end" title="Rundgang beenden (Esc)">Beenden</button>
+          </div>
+        </div>
+        <div class="wk-fade" id="walkFade" aria-hidden="true"></div>
         <div class="caption" id="caption"><span class="stage-cap" id="stageCap" hidden></span><span class="hint">Ziehen dreht, Rollen zoomt, rechte Maustaste verschiebt. Blaue Maßzahl anklicken ändert das Maß. Tor antippen öffnet, ziehen verschiebt es.</span></div>
       </div>
       <div class="vars" id="vars"></div>
-      <div class="sharebar"><button type="button" class="btn small" id="share">Link kopieren</button><button type="button" class="btn small" id="pdfBtn">PDF-Datenblatt</button><button type="button" class="btn small" id="elevBtn">Maßzeichnung</button><button type="button" class="btn small more" id="moreBtn" aria-expanded="false" aria-controls="moreBar">Mehr</button><span class="note" id="shareMsg"></span></div>
-      <div class="sharebar more" id="moreBar" hidden><button type="button" class="btn small" id="codeBtn">Hallen-Code / WhatsApp</button><button type="button" class="btn small" id="mailSelf">Per E-Mail an mich</button><button type="button" class="btn small" id="expBtn">Export (DXF, CSV, GLB)</button></div>
+      <div class="sharebar"><button type="button" class="btn small" id="share">Planung speichern</button><button type="button" class="btn small" id="pdfBtn">PDF-Datenblatt</button><button type="button" class="btn small" id="elevBtn">Maßzeichnung</button><button type="button" class="btn small more" id="moreBtn" aria-expanded="false" aria-controls="moreBar">Mehr</button><span class="note" id="shareMsg"></span></div>
+      <div class="sharebar more" id="moreBar" hidden><button type="button" class="btn small" id="codeBtn">Hallen-Code / WhatsApp</button><button type="button" class="btn small" id="expBtn">Export (DXF, CSV, GLB)</button></div>
       <dl class="facts">
         <div><dt>Grundfläche</dt><dd id="fA">–</dd></div>
         <div><dt>Firsthöhe</dt><dd id="fF">–</dd></div>
@@ -1197,7 +1240,7 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
           <select id="fund"><option>Bitte mit anbieten</option><option>Macht der Bauherr oder ein anderer Betrieb</option><option>Bestehen schon</option></select></div>
         <div class="row2">
           <div class="field"><label for="termin">Gewünschte Fertigstellung</label>
-            <select id="termin"><option>So bald wie möglich</option><option>In 3 bis 6 Monaten</option><option>In 6 bis 12 Monaten</option><option>Später als 12 Monate</option><option>Noch offen</option></select></div>
+            <select id="termin"><option>So bald wie möglich</option><option>In 3 bis 6 Monaten</option><option>In 6 bis 12 Monaten</option><option>Später als 12 Monate</option><option selected>Noch offen</option></select></div>
           <div class="field"><label for="phase">Wo stehen Sie?</label>
             <select id="phase"><option>Erste Orientierung</option><option>Konkrete Planung</option><option>Vergleiche Angebote</option><option>Will zeitnah beauftragen</option></select></div>
         </div>
@@ -1275,6 +1318,12 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
   
 
   <dialog id="dlgCmp"><div class="dlg"><button type="button" class="x" data-close>×</button><h3>Varianten vergleichen</h3><p>Gespeicherte Varianten dieses Browsers. Laden setzt die Planung auf die Variante.</p><div id="cmpBody"></div></div></dialog>
+  <dialog id="dlgSave"><div class="dlg"><button type="button" class="x" data-close>×</button><h3>Speichern und später weitermachen</h3>
+    <p class="sv-ok"><span aria-hidden="true">✓</span> <b id="svState">In diesem Browser gespeichert.</b> Wenn Sie den Hallenplaner hier wieder öffnen, geht es an derselben Stelle weiter.</p>
+    <div class="lbl">Für ein anderes Gerät oder zum Weitergeben</div>
+    <div class="plantools"><button type="button" class="btn small primary" id="svCopy">Link kopieren</button><a class="btn small" id="svMail" target="_top" rel="noopener" href="#">Per E-Mail an mich</a><a class="btn small" id="svWa" target="_blank" rel="noopener" href="#">Per WhatsApp teilen</a><button type="button" class="btn small" id="svShare" hidden>Teilen …</button></div>
+    <p class="note" id="svMsg" aria-live="polite">Der Link enthält die ganze Planung, aber keine Namen und keine Kontaktdaten.</p>
+    <p class="note"><button type="button" class="linkbtn" id="svDel">Gespeicherte Planung aus diesem Browser löschen</button></p></div></dialog>
   <dialog id="dlgCode"><div class="dlg"><button type="button" class="x" data-close>×</button><h3>Hallen-Code</h3>
     <p>Mit dem Code holen Sie Ihre Planung auf jedem Gerät zurück, oder Sie nennen ihn uns am Telefon.</p>
     <div id="codeOut"></div>
@@ -1288,7 +1337,7 @@ dialog.mview{border:0;border-radius:22px;padding:16px;background:var(--panel);co
     <div class="plantools"><select id="fotoMode" style="flex:0 1 auto"><option value="hof">Hoffoto (Perspektive)</option><option value="luft">Luftbild von oben, mit Abstandsflächen</option></select><input type="file" id="fotoFile" accept="image/*" style="flex:1 1 200px"><label style="display:flex;align-items:center;gap:6px;font-size:13px">Größe <input type="range" id="fotoScale" min="0.2" max="2.5" step="0.02" value="1" style="width:140px"></label><button type="button" class="btn small" id="fotoRefresh">Ansicht neu übernehmen</button><button type="button" class="btn small primary" id="fotoSave">Bild speichern</button></div>
     <div class="foto"><canvas id="fotoC" width="1200" height="800"></canvas></div>
     <p id="fotoMsg" style="margin-top:8px"></p></div></dialog>
-  <dialog id="dlgQuick"><div class="dlg"><button type="button" class="x" data-close>×</button><h3>Schnellstart in drei Fragen</h3>
+  <dialog id="dlgQuick"><div class="dlg"><button type="button" class="x" data-close>×</button><div class="resume" id="resume" hidden><h3>Willkommen zurück</h3><p id="resumeT"></p><div class="plantools"><button type="button" class="btn primary" id="resumeGo">Weiterplanen</button></div><p class="resume-or">oder neu beginnen</p></div><h3>Schnellstart in drei Fragen</h3>
     <p>Drei Antworten, und das Modell steht. Alles lässt sich danach ändern.</p>
     <div class="lbl">1. Wofür ist die Halle?</div><div class="chips" id="q1"><button type="button" data-v="agrar">Landwirtschaft</button><button type="button" data-v="lkw">Lkw und Fahrzeuge</button><button type="button" data-v="werk">Werkstatt / Produktion</button><button type="button" data-v="lager">Lager</button></div>
     <div class="lbl">2. Wie groß ungefähr?</div><div class="chips" id="q2"><button type="button" data-v="20x12">klein, ca. 20 × 12 m</button><button type="button" data-v="30x15">mittel, ca. 30 × 15 m</button><button type="button" data-v="42x20">groß, ca. 42 × 20 m</button><button type="button" data-v="50x25">sehr groß, ca. 50 × 25 m</button></div>
@@ -1428,7 +1477,7 @@ $("wallEditor").addEventListener("click",e=>{const row=e.target.closest("[data-r
 
 function go(n){
   $("cfg").dataset.dir=n>=(go.prev??0)?"fwd":"back";go.prev=n;
-  step=n;
+  step=n;planTouch();if(go.ready&&n<ST_RESULT)hit("s"+(mgOf(n)+1));
   document.querySelectorAll("[data-step]").forEach(c=>c.hidden=+c.dataset.step!==n);
   if(MOB&&n<ST_RESULT){const g=MG[mgOf(n)];document.querySelectorAll("[data-step]").forEach(c=>c.hidden=!g.s.includes(+c.dataset.step))}
   nav.querySelectorAll("button").forEach((b,i)=>{if(i===n)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",i<n)});
@@ -1456,7 +1505,7 @@ $("toContact").onclick=e=>{e.preventDefault();go(ST_CONTACT);$("msg").focus()};
 
 /* Formular <-> State */
 function applyPreset(i){
-  const p=PRESETS[i];S.preset=i;Object.assign(S,{L:p.L,B:p.B,H:p.H,P:p.P,dach:p.dach,wand:p.wand,dh:p.dh,torGr:p.torGr||"4x4.5",torTyp:p.torTyp||"Sektionaltor",extras:p.extra?[...p.extra]:[],kran:p.kran||"",cw:p.cw??1,cr:p.cr??2,cf:p.cf??0,aus:Object.assign(AUS0(),p.aus||{}),fGr:"1.5x1",tuerTyp:"1",schlupf:false,ramm:false,form:"Rechteck",gpos:{},sockelH:p.sockelH||1,pHigh:p.pHigh||"back",osides:Object.assign({front:false,back:false,left:false,right:false},p.osides||{})});
+  const p=PRESETS[i];S.preset=i;Object.assign(S,{L:p.L,B:p.B,H:p.H,P:p.P,dach:p.dach,wand:p.wand,dh:p.dh,torGr:p.torGr||"4x4.5",torTyp:p.torTyp||"Sektionaltor",extras:p.extra?[...p.extra]:[],kran:p.kran||"",cw:p.cw??1,cr:p.cr??2,cf:p.cf??0,aus:Object.assign(AUS0(),p.aus||{}),fGr:p.fGr||"1.5x1",tuerTyp:p.tuerTyp||"1",schlupf:false,ramm:false,form:"Rechteck",gpos:{},sockelH:p.sockelH||1,pHigh:p.pHigh||"back",osides:Object.assign({front:false,back:false,left:false,right:false},p.osides||{})});
   S.walls=JSON.parse(JSON.stringify(p.walls));S.layout=[];S.layoutAuto=true;syncForm();
 }
 function syncForm(){
@@ -1876,8 +1925,36 @@ $("codeLoad").onclick=()=>{const c=$("codeIn").value.trim().toUpperCase();if(c.l
 /* ---------- Link teilen ---------- */
 function encodeState(){return btoa(unescape(encodeURIComponent(JSON.stringify(S)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function decodeState(h){try{const j=JSON.parse(decodeURIComponent(escape(atob(h.replace(/-/g,"+").replace(/_/g,"/")))));if(j&&j.walls){Object.assign(S,j);S.veh=S.veh||{};S.aus=Object.assign(AUS0(),j.aus||{});S.fGr=S.fGr||"1.5x1";S.tuerTyp=S.tuerTyp||"1";S.store=Object.assign({rund:0,quader:0,pal:0,pkw:0},j.store||{});S.layout=Array.isArray(j.layout)?j.layout:[];S.layoutAuto=j.layoutAuto!==false;S.form=["Rechteck","L","T","U"].includes(j.form)?j.form:"Rechteck";S.fL=+j.fL||12;S.fB=+j.fB||10;S.fSide=j.fSide==="left"?"left":"right";S.fG=j.fG==null?1:+j.fG;S.gpos=j.gpos&&typeof j.gpos==="object"?j.gpos:{};S.reserve=!!j.reserve;S.sockelH=+j.sockelH||1;S.pHigh=["front","back","left","right"].includes(j.pHigh)?j.pHigh:"back";S.osides=Object.assign({front:false,back:false,left:false,right:false},j.osides||{});S.grund=Object.assign({lage:"",bplan:"",nachbar:"",zufahrt:""},j.grund||{});return true}}catch(e){}return false}
-$("share").onclick=()=>{const u=location.href.split("#")[0]+"#"+encodeState();history.replaceState(null,"","#"+encodeState());
-  navigator.clipboard.writeText(u).then(()=>{$("share").textContent="Link kopiert"},()=>{$("share").textContent="Link steht in der Adresszeile"});setTimeout(()=>$("share").textContent="Link zur Planung kopieren",2500)};
+/* ---------- Planung speichern und weitermachen ----------
+   Die Planung liegt nur im Browser des Kunden (localStorage), ohne Name, E-Mail und Telefon. Sie wird nach jeder Änderung
+   still gesichert, beim nächsten Besuch angeboten und nach 180 Tagen vergessen. */
+const PLAN={key:"hp_plan",on:false,base:"",t:0,rec:null,ids:["plz","ort","termin","phase","genehm","fund"]};
+function planLoad(){try{const p=JSON.parse(localStorage.getItem(PLAN.key)||"null");return p&&p.s&&Date.now()-p.t<180*864e5?p:null}catch(e){return null}}
+function planTouch(){if(!PLAN.on){if(step>0&&go.ready&&!$("dlgQuick").open)PLAN.on=true;else return}clearTimeout(PLAN.t);PLAN.t=setTimeout(planSave,700)}
+function planSave(force){if(!PLAN.on&&!force)return false;const s=encodeState();if(!force&&s===PLAN.base&&step===0)return false;const f={};for(const id of PLAN.ids){const e=$(id);if(e&&e.value)f[id]=e.value}
+  const old=PLAN.rec;PLAN.rec={v:1,t:Date.now(),s,step:Math.min(step,ST_CONTACT),f,nr:old&&old.s===s?old.nr:undefined};try{localStorage.setItem(PLAN.key,JSON.stringify(PLAN.rec));return true}catch(e){return false}}
+function planSent(nr){planSave(true);if(PLAN.rec){PLAN.rec.nr=nr;try{localStorage.setItem(PLAN.key,JSON.stringify(PLAN.rec))}catch(e){}}}
+function planRestore(p){if(!decodeState(p.s))return false;syncForm();for(const id of PLAN.ids){const e=$(id);if(!e||!p.f||p.f[id]==null)continue;e.value=p.f[id];if(e.tagName==="SELECT"&&e.selectedIndex<0)e.selectedIndex=0}
+  readForm();if(!(S.ori in ORI))S.ori="S";if(THREE_OK){$("sunOri").value=S.ori;applySun(false)}zoneHint();fitCamera();PLAN.rec=p;PLAN.on=true;go(Math.max(0,Math.min(ST_CONTACT,p.step||0)));draw();hit("weiter");return true}
+function planWhen(t){const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5),h=d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";return k<=0?"heute um "+h:k===1?"gestern um "+h:"am "+d.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:d.getFullYear()===n.getFullYear()?undefined:"numeric"})}
+/* Beim Start: im selben Tab nach Neuladen einfach weitermachen, sonst im Startfenster fragen */
+function planStart(linked){PLAN.base=encodeState();const p=linked?null:planLoad();let again=false;try{again=!!sessionStorage.getItem("hp_ses");sessionStorage.setItem("hp_ses","1")}catch(e){}
+  if(p&&again&&planRestore(p))return;PLAN.rec=p;if(p){let st={};try{st=JSON.parse(decodeURIComponent(escape(atob(p.s.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){}
+    $("resumeT").textContent=`Ihre Halle mit ${fmt(st.L||0,1)} × ${fmt(st.B||0,1)} m von ${planWhen(p.t).replace(/^am /,"")} ist noch da${p.nr?`, Anfrage ${p.nr} ist dazu schon erstellt`:`. Sie waren bei „${STEPS[p.step]||STEPS[0]}“`}.`;$("resume").hidden=false;
+    $("resumeGo").onclick=()=>{$("dlgQuick").close();planRestore(p)};$("dlgQuick").addEventListener("close",()=>{$("resume").hidden=true;PLAN.on=true},{once:true});
+    /* Startfenster kommt nur einmal je Tab. War es schon da, trotzdem anbieten */
+    if(!$("dlgQuick").open){let q=null;try{q=sessionStorage.getItem("gh_quick")}catch(e){}if(q&&!(MOB&&EMBED)){PLAN.rec=p;planRestore(p)}}}
+  else PLAN.on=true;
+  $("cfg").addEventListener("change",planTouch);window.addEventListener("pagehide",()=>{if(PLAN.on)planSave()})}
+const planLink=()=>location.href.split("#")[0]+"#"+encodeState();
+$("share").onclick=()=>{hit("speichern");const ok=planSave(true),u=planLink(),t=`Meine Hallenplanung bei Gellhaus (${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach})`;
+  $("svState").textContent=ok?"In diesem Browser gespeichert.":"Dieser Browser lässt das Speichern nicht zu. Bitte nehmen Sie den Link.";
+  $("svMail").href=`mailto:?subject=${encodeURIComponent("Meine Hallenplanung bei Gellhaus")}&body=${encodeURIComponent(t+".\n\nLink zum Weiterplanen:\n"+u+"\n\nFranz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta")}`;
+  $("svWa").href=`https://wa.me/?text=${encodeURIComponent(t+": "+u)}`;$("svShare").hidden=!(navigator.share&&MOB);$("svShare").onclick=()=>navigator.share({title:"Hallenplanung Gellhaus",text:t,url:u}).catch(()=>{});
+  $("svCopy").textContent="Link kopieren";$("dlgSave").showModal()};
+$("svCopy").onclick=()=>{const u=planLink(),done=()=>{$("svCopy").textContent="Link kopiert";setTimeout(()=>$("svCopy").textContent="Link kopieren",2500)},old=()=>{const i=document.createElement("textarea");i.value=u;i.style.cssText="position:fixed;opacity:0";$("dlgSave").appendChild(i);i.select();let k=false;try{k=document.execCommand("copy")}catch(e){}i.remove();if(k)done();else{history.replaceState(null,"","#"+encodeState());$("svMsg").textContent="Kopieren ging nicht. Der Link steht jetzt in der Adresszeile."}};
+  navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u).then(done,old):old()};
+$("svDel").onclick=()=>{PLAN.on=false;clearTimeout(PLAN.t);PLAN.rec=null;try{localStorage.removeItem(PLAN.key)}catch(e){}$("svState").textContent="Gelöscht. Ab der nächsten Änderung wird wieder gespeichert.";setTimeout(()=>{PLAN.base=encodeState();PLAN.on=true},0)};
 
 /* ---------- 3D ----------
    Die Darstellung übernimmt die Gellhaus 3D-Engine 2 (assets/hp-engine.js auf three.js r187): Himmel mit Sonnenstand,
@@ -1890,7 +1967,7 @@ let E=null;try{if(window.HP3D&&THREE)E=HP3D.create(view,{lowfi:LOWFI,ground:GROU
 const THREE_OK=!!E;
 let LAYER=0,explode=0,openGates=new Set(),anims=[],orbit=false,night=false;let DRIVE=null,gateDrag=null;
 const renderer=E&&E.renderer,scene=E&&E.scene,camera=E&&E.camera,hall=E&&E.hall,yard=E&&E.yard,labels=E&&E.labels;
-let cam={az:-0.8,pol:1.26,dist:60,target:THREE_OK?new THREE.Vector3(0,3,0):null},showDim=true,showChain=false,chainAuto=true,xray=false,inside=false,showScale=false,highlight=false,blink=0,stage=99,stageTimer=null;
+let cam={az:-0.8,pol:1.33,dist:60,target:THREE_OK?new THREE.Vector3(0,3,0):null},showDim=true,showChain=false,chainAuto=true,xray=false,inside=false,showScale=false,highlight=false,blink=0,stage=99,stageTimer=null;
 const col=h=>new THREE.Color(h);
 const rng=window.HP3D?HP3D.rng:null;
 
@@ -1922,7 +1999,7 @@ function initGL(){
   resize();new ResizeObserver(resize).observe(view);
   view.addEventListener("contextmenu",e=>e.preventDefault());
   let drag=null,pinch=null;
-  view.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".dimedit,.pop,.cutbar"))return;closeDimEdit();if(e.target.closest&&e.target.closest("button"))return;stopInert();vel.az=vel.pol=0;vel.t=performance.now();orbit=false;view.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId,sx:e.clientX,sy:e.clientY,pan:(e.button===2||e.button===1||e.shiftKey)&&!inside};
+  view.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest(".dimedit,.pop,.cutbar,.wk-bar,.wk-map"))return;closeDimEdit();if(e.target.closest&&e.target.closest("button"))return;stopInert();vel.az=vel.pol=0;vel.t=performance.now();orbit=false;view.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,id:e.pointerId,sx:e.clientX,sy:e.clientY,pan:(e.button===2||e.button===1||e.shiftKey)&&!inside};
     if(!inside&&!explode&&!drag.pan){const g=gateAt(e);if(g&&!g.key.startsWith("wing")){gateDrag={key:g.key,idx:g.idx,w:g.w,moved:false}}}});
   view.addEventListener("pointermove",e=>{if(!gateDrag||!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4&&!gateDrag.moved)return;
     const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(ndc,camera);
@@ -1932,23 +2009,25 @@ function initGL(){
     const cur=GATES.filter(t=>t.key===k).map(t=>t.u);if(!Array.isArray(S.gpos[k])||S.gpos[k].length!==cur.length)S.gpos[k]=cur;
     if(S.gpos[k][gateDrag.idx]===u)return;S.gpos[k][gateDrag.idx]=u;gateDrag.moved=true;drag.x=e.clientX;drag.y=e.clientY;build();render()});
   view.addEventListener("pointerup",()=>{if(gateDrag&&gateDrag.moved){gateDrag=null;drag=null;draw();if(step===ST_PLAN)renderPlan()}else gateDrag=null});
-  view.addEventListener("pointerup",e=>{if(drag&&!drag.pan&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4){const ed=dimAt(e);if(ed){gateDrag=null;openDimEdit(ed,e)}else clickGate(e)}});
-  view.addEventListener("pointermove",e=>{if(drag||e.pointerType==="touch")return;view.style.cursor=dimAt(e)?"pointer":""});
+  view.addEventListener("pointerup",e=>{if(WALK.on){if(drag&&!drag.look)walkTap(e);return}if(drag&&!drag.pan&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4){const ed=dimAt(e);if(ed){gateDrag=null;openDimEdit(ed,e)}else clickGate(e)}});
+  view.addEventListener("pointermove",e=>{if(WALK.on||drag||e.pointerType==="touch")return;view.style.cursor=dimAt(e)?"pointer":""});
   view.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id||gateDrag)return;
+    if(WALK.on){if(WALK.fly)return;if(!drag.look){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<(e.pointerType==="touch"?10:5))return;drag.look=true;drag.x=e.clientX;drag.y=e.clientY;$("walkTip").hidden=true;walkLook()}}
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
     if(drag.pan){ /* rechte Maustaste oder Umschalt: Modell verschieben */
       const k=cam.dist*2*Math.tan(camera.fov*Math.PI/360)/Math.max(1,view.clientHeight),ca=Math.cos(cam.az),sa=Math.sin(cam.az);
       cam.target.x=Math.max(-160,Math.min(160,cam.target.x-ca*dx*k-sa*dy*k/Math.max(0.35,Math.cos(cam.pol))));cam.target.z=Math.max(-160,Math.min(160,cam.target.z+sa*dx*k-ca*dy*k/Math.max(0.35,Math.cos(cam.pol))));reqRender();return}
     {const now=performance.now(),dt=Math.max(1,now-vel.t),da=-dx*0.006,dp=-dy*0.005;if(dt>100){vel.az=0;vel.pol=0}vel.az=vel.az*0.35+0.65*da/dt;vel.pol=vel.pol*0.35+0.65*dp/dt;vel.t=now}cam.az-=dx*0.006;cam.pol=Math.max(0.15,Math.min(inside?1.75:1.45,cam.pol-dy*0.005));reqRender()});
   view.addEventListener("pointerup",e=>{if(drag&&!gateDrag&&!drag.pan&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>=4)startInert();drag=null});view.addEventListener("pointercancel",()=>drag=null);
-  view.addEventListener("wheel",e=>{if(e.target.closest&&e.target.closest(".pop,.cutbar"))return;e.preventDefault();zoomTo((zA?zT:cam.dist)*(1+Math.sign(e.deltaY)*0.12))},{passive:false});
+  view.addEventListener("wheel",e=>{if(e.target.closest&&e.target.closest(".pop,.cutbar"))return;e.preventDefault();if(WALK.on){if(!WALK.fly){walkLook();WALK.mv=null;WALK.tgt=null;WALK.push=wCl(WALK.push-Math.sign(e.deltaY)*0.9,-3.5,3.5);walkLoop()}return}zoomTo((zA?zT:cam.dist)*(1+Math.sign(e.deltaY)*0.12))},{passive:false});
   view.addEventListener("touchstart",e=>{if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);drag=null}},{passive:true});
-  view.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinch){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);cam.dist=Math.max(12,Math.min(220,cam.dist*pinch/d));pinch=d;reqRender()}},{passive:true});
+  view.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinch&&!WALK.on){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);cam.dist=Math.max(12,Math.min(220,cam.dist*pinch/d));pinch=d;reqRender()}},{passive:true});
   view.addEventListener("touchend",()=>pinch=null);
 }
 function resize(){if(E.resize())render()}
 /* Kamera aus Drehwinkel, Neigung und Abstand setzen; innen steht sie an einer freien Stelle auf Augenhöhe */
 function placeCamera(){
+  if(WALK.on){walkCam();return}
   {const fv=inside?58:34;if(camera.fov!==fv){camera.fov=fv;camera.updateProjectionMatrix()}}
   if(inside){ // Standpunkt an einer freien Stelle vorn links, Blick in die Halle; ziehen dreht den Kopf
     let px=-S.L/2+1.2,pz=S.B/2-1.2;{const its=S.layout.filter(o=>o.x<900&&o.k!=="lager").map(o=>{const f=foot(o);return[o.x,o.z,f.l/2,f.w/2]});let best=-1e9;const m=Math.min(1.5,S.L/4,S.B/4);
@@ -1959,9 +2038,23 @@ function placeCamera(){
     camera.lookAt(px+Math.cos(a)*10,1.7+(1.36-cam.pol)*8,pz+Math.sin(a)*10);
   }else{
     camera.position.set(cam.target.x+cam.dist*Math.sin(cam.pol)*Math.sin(cam.az),cam.target.y+cam.dist*Math.cos(cam.pol),cam.target.z+cam.dist*Math.sin(cam.pol)*Math.cos(cam.az));
-    camera.lookAt(cam.target);
+    camera.lookAt(cam.target);placeLabels();
   }
 }
+/* Schilder: folgen dem Zoom, bleiben lesbar und rücken auseinander, wenn sie sich im Bild überdecken */
+const lbV=THREE_OK?new THREE.Vector3():null;
+function placeLabels(){if(!labels.visible||!labels.children.length)return;camera.updateMatrixWorld();const vh=view.clientHeight||500,vw=view.clientWidth||800,f=vh/2/Math.tan(camera.fov*Math.PI/360),done=[];
+  /* am Handy liegt unten links das Feld mit Fläche und First, Schilder rücken darüber */
+  if(LOWFI){const c=$("mFacts"),a=c&&c.offsetParent?c.getBoundingClientRect():null,v=a&&view.getBoundingClientRect();if(a&&a.width)done.push({x:a.left+a.width/2-v.left,y:a.top+a.height/2-v.top,w:a.width+8,h:a.height+8,up:true})}
+  const sx=camera.position.x-cam.target.x>=0?1:-1,sz=camera.position.z-cam.target.z>=0?1:-1;
+  /* genau von vorn oder von der Seite: nur Maße zeigen, die man in dieser Ansicht auch sieht */
+  const dx=camera.position.x-cam.target.x,dz=camera.position.z-cam.target.z,dh=Math.hypot(dx,dz)||1,hx=Math.abs(dx)/dh>0.2,hz=Math.abs(dz)/dh>0.2,top=cam.pol<0.6;
+  for(const s of labels.children){const d=s.userData.side;if(d)s.visible=d.x?d.x===sx&&(hx||top):d.z?d.z===sz&&(hz||top):d.fix==="x"&&!hx?d.cz===sz:d.fix==="z"&&!hz?d.cx===sx:d.cx*sx!==d.cz*sz&&(!!d.fix||(hz?d.cz===sz:d.cx===sx));
+    const q=s.userData.lb;if(!q||!s.visible)continue;lbV.copy(s.position).applyMatrix4(camera.matrixWorldInverse);const z=-lbV.z;if(z<0.5)continue;
+    const min=(LOWFI?19:21)*Math.max(0.8,q.s)*z/f;let k=q.s*(0.6+cam.dist/55);if(!q.c)k=Math.max(k,min);s.scale.set(k*q.w,k,1);s.center.set(0.5,0.5);if(q.c)continue;
+    const h=k*f/z,w=h*q.w,x=vw/2+lbV.x*f/z;let y=vh/2-lbV.y*f/z;const y0=y;
+    for(let t=0;t<4;t++){const o=done.find(o=>Math.abs(o.x-x)<(o.w+w)/2*0.94&&Math.abs(o.y-y)<(o.h+h)/2*0.92);if(!o)break;const dir=o.up||y0<=o.y?-1:1;y=o.y+dir*(o.h+h)/2*0.96}
+    s.center.y=0.5+(y-y0)/h;done.push({x,y,w,h})}}
 function render(){placeCamera();E.render()}
 function reqRender(){if(reqRender.id)return;reqRender.id=requestAnimationFrame(()=>{reqRender.id=0;render()})}
 /* Tor anklicken: fährt auf oder zu (Sektional rollt unter die Decke) */
@@ -1977,7 +2070,7 @@ function zoomTo(t){zT=Math.max(12,Math.min(220,t));if(RMQ.matches){cam.dist=zT;r
 const ray=THREE_OK?new THREE.Raycaster():null,ndc=THREE_OK?new THREE.Vector2():null;
 /* Maßzahl im Modell anklicken: kleines Eingabefeld an der Stelle, Wert wird in den Grenzen gehalten, Modell zieht sofort nach */
 function dimAt(e){if(inside||explode>0.05||!labels.visible)return null;const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(ndc,camera);
-  const hit=ray.intersectObjects(labels.children.filter(o=>o.isSprite&&o.userData.edit),false)[0];return hit?hit.object.userData.edit:null}
+  const hit=ray.intersectObjects(labels.children.filter(o=>o.isSprite&&o.visible&&o.userData.edit),false)[0];return hit?hit.object.userData.edit:null}
 let dimCur=null;
 function closeDimEdit(){const el=$("dimEdit");if(el&&!el.hidden){el.hidden=true;dimCur=null}}
 function openDimEdit(ed,e){const G=geometry(),el=$("dimEdit"),inp=$("dimEditI"),sel=$("dimEditS");let o;
@@ -2027,7 +2120,14 @@ function flyTo(to,T,done){if(!THREE_OK)return;stopInert();const from={az:cam.az,
 function faceWall(key){if(!THREE_OK||inside)return;const L=S.L,B=S.B,len=(key==="front"||key==="back")?L:B;
   const az={front:0,right:Math.PI/2,back:Math.PI,left:-Math.PI/2}[key];const tgt=key==="front"?[0,S.H*0.35,B/2]:key==="back"?[0,S.H*0.35,-B/2]:key==="right"?[L/2,S.H*0.35,0]:[-L/2,S.H*0.35,0];
   flyTo({az,pol:1.12,dist:Math.max(22,len*1.05+12)},new THREE.Vector3(...tgt))}
-function fitCamera(){const d=wings().length?S.fL:0;const r=Math.hypot(S.L,S.B+d,S.H*2);cam.dist=r*1.55+8;cam.target.set(0,S.H*0.45,-d/2)}
+const ISOP=1.33;
+/* Abstand so wählen, dass die Halle samt Maßlinien das Bild füllt, gleich ob breites PC-Bild oder schmales Handy */
+function fitDist(az,pol,t){const b=bounds(),h=geometry().ridge,m=showDim?2.2:0.8,sp=Math.sin(pol),cp=Math.cos(pol),f=[-sp*Math.sin(az),-cp,-sp*Math.cos(az)],r=[Math.cos(az),0,-Math.sin(az)],u=[-cp*Math.sin(az),sp,-cp*Math.cos(az)];
+  const th=Math.tan(17*Math.PI/180),tw=th*(camera?camera.aspect:1.6);let d=0;
+  for(const x of[b.x1-m,b.x2+m])for(const z of[b.z1-0.6,b.z2+(showScale?8:m)])for(const y of[0,h+(showDim?1.6:0.4)]){const p=[x-t.x,y-t.y,z-t.z],dot=v=>p[0]*v[0]+p[1]*v[1]+p[2]*v[2],k=dot(f);d=Math.max(d,Math.abs(dot(r))/(tw*0.90)-k,Math.abs(dot(u))/(th*(LOWFI?0.55:0.62))-k)}
+  return Math.max(16,Math.min(215,d))}
+const fitTarget=()=>{const d=wings().length?S.fL:0;return new THREE.Vector3(0,geometry().ridge*0.42,-d/2)};
+function fitCamera(){if(!THREE_OK)return;cam.target.copy(fitTarget());cam.dist=fitDist(cam.az,cam.pol,cam.target)}
 
 /* ---------- Texturen, Materialien und Geometrie-Helfer kommen aus der Engine ----------
    Texturen sind neutrale Helligkeits- und Reliefmuster; die Farbe kommt vom Material (RAL-Ton).
@@ -2050,13 +2150,14 @@ function label(text,x,y,z,scale=1,edit=null,opt={}){
   g.fillStyle=AC;rr(8,6,10,50,5);g.fill();g.fillRect(13,6,8,50);
   g.fillStyle=opt.color?AC:edit?"#1f5490":"#18222c";g.font=F;g.textAlign="center";g.textBaseline="middle";g.fillText(text,W/2+6,32);if(edit){const tw2=g.measureText(text).width;g.fillStyle=opt.color?opt.color+"99":"rgba(44,104,174,.55)";g.fillRect(W/2+6-tw2/2,49,tw2,2.5)}
   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false}));
-  const k=scale*(0.6+cam.dist/55);s.scale.set(4*k*W/256,1*k,1);s.position.set(x,y,z);if(edit)s.userData.edit=edit;return s;
+  const k=scale*(0.6+cam.dist/55);s.scale.set(4*k*W/256,1*k,1);s.userData.lb={s:scale,w:4*W/256,c:!!opt.compact};s.renderOrder=20;s.position.set(x,y,z);if(edit)s.userData.edit=edit;return s;
 }
-function dimLine(a,b,text,edit){
+function dimLine(a,b,text,edit,side){const n0=labels.children.length;
   const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);
   labels.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x2c68ae})));
   for(const q of[a,b]){const d=new THREE.Mesh(new THREE.SphereGeometry(0.16,10,10),new THREE.MeshBasicMaterial({color:0x2c68ae}));d.position.set(q[0],q[1],q[2]);labels.add(d)}
   labels.add(label(text,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,1,edit));
+  if(side)for(const o of labels.children.slice(n0))o.userData.side=side;
 }
 /* Maßkette entlang einer Wand: Ecke, Öffnungskanten, Ecke. Öffnungen rot, Zwischenmaße blau. */
 function dimChain(key){
@@ -2115,6 +2216,9 @@ function vehicleMesh(v){
       add(prism([[-hl,0.55],[-hl,2.9],[-hl+0.22,3.72],[-hl+2.2,3.72],[-hl+2.2,0.55]],2.5,cab),box(0.05,1.05,2.2,glassV,-hl-0.005,2.55,0,false),box(0.95,0.8,2.53,glassV,-hl+0.85,2.72,0,false),box(0.3,0.3,2.46,dark,-hl-0.05,0.62,0,false));
       add(box(6,0.3,1,dark,-hl+4,0.98,0),box(13.6,2.72,2.55,body,hl-6.8,1.28+1.36,0),box(13.6,0.14,2.4,dark,hl-6.8,1.2,0),box(0.12,0.5,2.4,dark,hl-0.08,0.75,0));
       for(const s of[-1,1])add(box(0.12,0.9,0.12,dark,-hl+5.4,0.7,s*0.9,false),box(4.2,0.5,0.05,dark,hl-9,0.85,s*1.24,false));
+      const wt=std(0xf4f5f4,0.4,0.1),rd=std(0xb8232f,0.35);
+      add(box(0.06,0.26,2.3,dark,-hl-0.02,1.5,0,false),box(0.05,0.12,1.5,wt,-hl-0.055,1.5,0,false),box(0.5,0.34,2.5,dark,-hl+0.1,0.66,0,false),box(13.62,0.12,2.57,cab,hl-6.8,1.55,0,false),box(0.03,2.5,0.04,dark,hl+0.005,2.64,0,false));
+      for(const s of[-1,1])add(box(0.06,0.2,0.42,wt,-hl-0.16,0.68,s*0.95,false),box(0.16,0.62,0.12,dark,-hl+0.12,2.65,s*1.42,false),box(0.03,0.14,0.4,rd,hl+0.02,0.98,s*0.95,false),box(5.6,0.62,0.04,wt,hl-9.4,0.88,s*1.22,false));
       axle(-hl+1.35,1.25,0.52,0.32);axle(-hl+4.5,1.25,0.52,0.6);for(const x of[hl-4.1,hl-2.75,hl-1.4])axle(x,1.25,0.52,0.4);break}
     case"traktor":{const hl=v.l/2;
       add(prism([[-hl+0.2,1.05],[-hl+0.2,1.85],[-0.3,2.05],[-0.3,1.05]],1.05,body),box(3.4,0.6,0.9,dark,-0.2,1.0,0),box(0.12,0.7,0.9,dark,-hl+0.16,1.4,0,false));
@@ -2136,6 +2240,8 @@ function vehicleMesh(v){
     case"pkw":{add(prism([[-2.2,0.32],[-2.2,0.78],[-1.3,0.95],[-0.6,1.45],[0.9,1.45],[1.6,0.98],[2.2,0.9],[2.2,0.32]],1.76,body),prism([[-1.16,0.98],[-0.57,1.4],[0.85,1.4],[1.45,1]],1.78,glassV,false));axle(-1.35,0.9,0.32,0.22);axle(1.35,0.9,0.32,0.22);break}
     default:{const hl=v.l/2; /* Transporter */
       add(prism([[-hl,0.42],[-hl,1.2],[-hl+0.55,1.38],[-hl+1.15,v.h-0.08],[hl,v.h],[hl,0.42]],v.w-0.06,body),prism([[-hl+0.52,1.42],[-hl+1.1,v.h-0.16],[-hl+1.16,v.h-0.16],[-hl+0.58,1.4]],v.w-0.35,glassV,false),box(0.9,0.62,v.w-0.03,glassV,-hl+1.75,1.95,0,false),box(0.08,0.2,v.w-0.3,lamp,-hl,0.95,0,false));
+      for(const s of[-1,1])add(box(v.l-0.5,0.09,0.03,dark,0.1,0.95,s*(v.w/2-0.025),false),box(0.02,v.h-0.75,0.03,dark,-hl+2.35,1.35,s*(v.w/2-0.025),false),box(0.02,v.h-0.75,0.03,dark,-hl+3.55,1.35,s*(v.w/2-0.025),false),box(0.14,0.3,0.12,dark,-hl+1.05,1.55,s*(v.w/2+0.05),false),box(0.03,0.4,0.12,std(0xb8232f,0.35),hl+0.005,1.05,s*(v.w/2-0.16),false));
+      add(box(0.12,0.26,v.w-0.08,dark,-hl+0.02,0.52,0,false),box(0.1,0.16,v.w-0.1,dark,hl,0.52,0,false));
       axle(-hl+1.15,v.w/2,0.38,0.26);axle(hl-1.25,v.w/2,0.38,0.26)}
   }
   return g;
@@ -2297,7 +2403,7 @@ function buildHall(){
   const toW=(key,u)=>key==="front"?[u,B/2]:key==="back"?[-u,-B/2]:key==="right"?[L/2,-u]:[-L/2,u];
   const backSegs=wallSegs(L,WG).map(([a,b])=>[-b,-a]);
   const blocked=(key,u,pad,y)=>LAY[key].items.some(o=>Math.abs(u-o.u)<o.w/2+pad&&(y===undefined||y<Y0+o.h+0.15))||(y!==undefined&&LAY[key].wins.some(o=>Math.abs(u-o.u)<o.w/2+pad&&y>Y0+o.y0-0.15&&y<Y0+o.y0+o.h+0.15));
-  buildYard(L,B,WG,LAY,open,tW,vordach);
+  buildYard(L,B,WG,LAY,open,tW,vordach,st>=4&&!xr);
   if(st<1)return;
 
   /* ----- Tragwerk: Rahmen aus Stützen und Bindern, Pfetten, Wandriegel, Verbände ----- */
@@ -2451,10 +2557,11 @@ function buildHall(){
     const l=vehicleMesh(VEH[3]);l.position.set(L/2-9,0.2,B/2+7);hall.add(l);hall.add(label("Sattelzug 4,0 m hoch",L/2-9,5.3,B/2+7,1));
   }
   if(showDim&&!inside){
-    const y=0.3,ck=showChain?(step===3?curWall:"front"):"",oF=ck==="front"?7:1.8,oR=ck==="right"?7:1.8;dimLine([-L/2,y,B/2+oF],[L/2,y,B/2+oF],`${fmt(L,1)} m`,{k:"L"});
-    dimLine([L/2+oR,y,B/2],[L/2+oR,y,-B/2],`${fmt(B,1)} m`,{k:"B"});
-    {let cx=L/2,cz=-B/2;if(S.dach==="Pultdach"){if(S.pHigh==="back")cz=B/2;else if(S.pHigh==="right")cx=-L/2}const sx=Math.sign(cx),sz=Math.sign(cz);
-    dimLine([cx+sx*0.8,0.25,cz+sz*0.8],[cx+sx*0.8,H+0.25,cz+sz*0.8],`${S.dach==="Pultdach"?"niedrige ":""}Traufe ${fmt(H,2)} m`,{k:"H"})}
+    const y=0.3,ck=showChain?(step===3?curWall:"front"):"",off=k=>ck===k?7:1.8,aw=+S.aus.anbau||0;
+    for(const s of WG.length||aw?[1]:[1,-1]){const z=s*(B/2+off(s>0?"front":"back"));dimLine([-L/2,y,z],[L/2,y,z],`${fmt(L,1)} m`,{k:"L"},WG.length||aw?null:{z:s})}
+    for(const s of[1,-1]){const x=s*(L/2+off(s>0?"right":"left"));dimLine([x,y,B/2],[x,y,-B/2],`${fmt(B,1)} m`,{k:"B"},{x:s})}
+    {const pu=S.dach==="Pultdach",lx=pu&&S.pHigh==="right"?[-1]:pu&&S.pHigh==="left"?[1]:[1,-1],lz=pu&&S.pHigh==="back"?[1]:pu&&S.pHigh==="front"?[-1]:[1,-1];
+    for(const sx of lx)for(const sz of lz)dimLine([sx*(L/2+0.8),0.25,sz*(B/2+0.8)],[sx*(L/2+0.8),H+0.25,sz*(B/2+0.8)],`${pu?"niedrige ":""}Traufe ${fmt(H,2)} m`,{k:"H"},{cx:sx,cz:sz,fix:lx.length<2?"x":lz.length<2?"z":""})}
     if(S.dach==="Satteldach")labels.add(label(`First ${fmt(G.ridge,2)} m`,0,G.ridge+1.4+(lbOn?0.6:0),0,1,{k:"R"}));
     else if(S.dach==="Pultdach"){const p={back:[0,-B/2],front:[0,B/2],left:[-L/2,0],right:[L/2,0]}[S.pHigh]||[0,-B/2];labels.add(label(`hohe Traufe ${fmt(G.ridge,2)} m`,p[0],G.ridge+1.4,p[1],1,{k:"R"}))}
     for(const w of WG)labels.add(label(`Flügel ${fmt(w.fL,1)} × ${fmt(w.fB,1)} m`,w.cx,G.wridge+1.2,-B/2-w.fL/2));
@@ -2463,8 +2570,10 @@ function buildHall(){
 }
 
 /* Hof: Pflaster vor Toren, Kiesstreifen an den übrigen Seiten, Zufahrt und Straße */
-function buildYard(L,B,WG,LAY,open,tW,vordach){
-  const gated=k=>open||sideOpen(k)||LAY[k].items.some(i=>i.k==="g"),pv=MAT.pave(),gr=MAT.gravel(),top=0.2,aw=+S.aus.anbau||0;
+function buildYard(L,B,WG,LAY,open,tW,vordach,walls){
+  const gated=k=>open||sideOpen(k)||LAY[k].items.some(i=>i.k==="g"),pv=MAT.pave(),gr=MAT.gravel(),top=0.2,aw=+S.aus.anbau||0,RC=[];
+  /* Flächen merken (1 Pflaster, 2 Kies), daraus entstehen unten die Randsteine */
+  const flatRect=(x1,x2,z1,z2,y,m,f)=>{if(m===pv||m===gr)RC.push([x1,x2,z1,z2,m===pv?1:2]);return E.geo.flatRect(x1,x2,z1,z2,y,m,f)};
   const add=o=>yard.add(o),eL=gated("left")?12:5,eR=gated("right")?12:5,dF=14,zf=B/2,zb=-B/2-aw,xl=-L/2-eL,xr2=L/2+eR;
   add(flatRect(xl,xr2,zf,zf+dF,top,pv));
   for(const [k,x1,x2] of[["left",xl,-L/2],["right",L/2,xr2]]){if(gated(k))add(flatRect(x1,x2,zb,zf,top,pv));else add(flatRect(k==="left"?-L/2-0.8:L/2,k==="left"?-L/2:L/2+0.8,zb,zf,top-0.03,gr))}
@@ -2476,6 +2585,40 @@ function buildYard(L,B,WG,LAY,open,tW,vordach){
   // Zufahrt und Straße
   const xd=Math.min(L/4,L/2-4),zr=zf+dF+16;add(flatRect(xd-3.6,xd+3.6,zf+dF,zr,top-0.01,pv));
   const road=flatRect(-640,640,zr,zr+6.5,top-0.02,MAT.asphalt(),(x,z)=>[x/12,(z-zr)/6.5]);add(road);
+  yardDetails({L,B,WG,LAY,open,tW,walls,aw,RC,xd,zr,zf,top,pv});
+}
+/* Feinheiten am Hof: Randsteine, Einfahrtsbögen, Entwässerungsrinne vor den Toren, Bankett, Schattenfuge rund um die Halle */
+function yardDetails(o){
+  const {L,B,WG,LAY,open,tW,walls,aw,RC,xd,zr,zf,top,pv}=o,add=q=>yard.add(q),R=6,kb=[],soil=[];
+  /* Vierecke mit Verlauf: a,b an der dunklen Kante, c,d am auslaufenden Rand */
+  const quad=(list,a,b,c,d,y)=>list.push([a,b,c,d,y]);
+  const quads=(list,mat)=>{if(!list.length)return;const P=[],U=[],N=[];for(const [a,b,c,d,y] of list){const up=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0,T=up?[[a,1],[b,1],[c,0],[a,1],[c,0],[d,0]]:[[a,1],[c,0],[b,1],[a,1],[d,0],[c,0]];for(const [p,v] of T){P.push(p[0],y,p[1]);U.push(0.5,1-v);N.push(0,1,0)}}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));const m=new THREE.Mesh(g,mat);m.renderOrder=1;add(m)};
+  const kerb=(x1,z1,x2,z2,y)=>{const len=Math.hypot(x2-x1,z2-z1);if(len<0.05)return;const g=boxGeo(len+0.1,0.16,0.1);g.rotateY(-Math.atan2(z2-z1,x2-x1));g.translate((x1+x2)/2,y+0.035-0.08,(z1+z2)/2);kb.push(g)};
+  /* Raster über alle Flächen legen; wo sich die Art ändert, steht ein Randstein */
+  const q=v=>Math.round(v*1000)/1000,solid=[[-L/2,L/2,-B/2-aw,B/2],...WG.map(w=>[w.x1,w.x2,-B/2-w.fL,-B/2]),[-640,640,zr,zr+6.5],[xd-3.6,xd+3.6,zr-R,zr]].map(r=>[...r,3]),all=[...RC,...solid];
+  const xs=[...new Set(all.flatMap(r=>[q(r[0]),q(r[1])]))].sort((a,b)=>a-b),zs=[...new Set(all.flatMap(r=>[q(r[2]),q(r[3])]))].sort((a,b)=>a-b);
+  const cls=(i,j)=>{if(i<0||j<0||i>=xs.length-1||j>=zs.length-1)return 0;const x=(xs[i]+xs[i+1])/2,z=(zs[j]+zs[j+1])/2;let c=0;for(const r of all)if(x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]&&(c===0||r[4]===3||(r[4]===1&&c===2)))c=r[4];return c};
+  const run=(n,cl,emit)=>{let s0=-1,ka="";for(let k=0;k<=n;k++){const [a,b]=k<n?cl(k):[3,3],key=a!==b&&a!==3&&b!==3?a+"|"+b:"";if(key!==ka){if(ka)emit(s0,k,+ka[0],+ka[2]);s0=k;ka=key}}};
+  const w=0.55,ky=(a,b)=>a===1||b===1?top:top-0.03;
+  for(let i=0;i<xs.length;i++)run(zs.length-1,j=>[cls(i-1,j),cls(i,j)],(j0,j1,a,b)=>{const x=xs[i],s=a===0?-1:b===0?1:0;kerb(x,zs[j0],x,zs[j1],ky(a,b));if(s)quad(soil,[x+s*0.05,zs[j0]],[x+s*0.05,zs[j1]],[x+s*w,zs[j1]],[x+s*w,zs[j0]],GROUND+0.02)});
+  for(let j=0;j<zs.length;j++)run(xs.length-1,i=>[cls(i,j-1),cls(i,j)],(i0,i1,a,b)=>{const z=zs[j],s=a===0?-1:b===0?1:0;kerb(xs[i0],z,xs[i1],z,ky(a,b));if(s)quad(soil,[xs[i0],z+s*0.05],[xs[i1],z+s*0.05],[xs[i1],z+s*w],[xs[i0],z+s*w],GROUND+0.02)});
+  /* Einfahrt mit Bögen zur Straße */
+  {const P=[],U=[],N=[],n=8;for(const s of[-1,1]){const cx=xd+s*(3.6+R),cz=zr-R,pt=k=>[cx-s*R*Math.cos(k/n*Math.PI/2),cz+R*Math.sin(k/n*Math.PI/2)],c=[xd+s*3.6,zr];
+      for(let k=0;k<n;k++){const a=pt(k),b=pt(k+1);for(const p of s>0?[c,b,a]:[c,a,b]){P.push(p[0],top-0.01,p[1]);U.push(p[0],p[1]);N.push(0,1,0)}kerb(a[0],a[1],b[0],b[1],top-0.01)}}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));const m=new THREE.Mesh(g,pv);m.receiveShadow=true;add(m)}
+  if(kb.length){const m=new THREE.Mesh(mergeGeos(kb),MAT.kerb());m.receiveShadow=true;m.castShadow=false;add(m)}
+  quads(soil,MAT.fade(0x3a3d22,0.55));
+  /* Bankett neben der Fahrbahn */
+  quads([[[-640,zr],[640,zr],[640,zr-1.5],[-640,zr-1.5],GROUND+0.015],[[-640,zr+6.5],[640,zr+6.5],[640,zr+8],[-640,zr+8],GROUND+0.015]],MAT.fade(0x8f8870,0.8));
+  /* Entwässerungsrinne vor den Toren */
+  if(!open)for(const [key] of WALLS){const g=(LAY[key]?LAY[key].items:[]).filter(i=>i.k==="g");if(!g.length||(key==="back"&&(WG.length||aw)))continue;const a=Math.min(...g.map(i=>i.u-i.w/2))-0.3,b=Math.max(...g.map(i=>i.u+i.w/2))+0.3,l=b-a,m=(a+b)/2,d=0.75+tW;
+    const put=(wd,hh,mt)=>{const r=key==="front"?box(l,hh,wd,mt,m,top,B/2+d,false):key==="back"?box(l,hh,wd,mt,-m,top,-B/2-d,false):key==="right"?box(wd,hh,l,mt,L/2+d,top,-m,false):box(wd,hh,l,mt,-L/2-d,top,m,false);add(r)};
+    put(0.22,0.012,MAT.kerb());put(0.13,0.018,std(0x4b5156,0.6,0.4))}
+  /* Schattenfuge: dunkler Verlauf am Sockel. Ohne Umgebungsverschattung (Handy, Sparbetrieb) kräftiger */
+  if(walls&&!open){const cs=[],e=tW+0.15,d=1.1,ring=(x1,x2,z1,z2)=>{const i=[[x1-e,z1-e],[x2+e,z1-e],[x2+e,z2+e],[x1-e,z2+e]],u=[[x1-e-d,z1-e-d],[x2+e+d,z1-e-d],[x2+e+d,z2+e+d],[x1-e-d,z2+e+d]];for(let k=0;k<4;k++){const n=(k+1)%4;quad(cs,i[k],i[n],u[n],u[k],top+0.008)}};
+    ring(-L/2,L/2,-B/2-aw,B/2);for(const v of WG)ring(v.x1,v.x2,-B/2-v.fL,-B/2-0.01);
+    quads(cs,MAT.fade(0x0c1016,E.quality.ao?0.32:0.55))}
 }
 
 /* Objekt aus dem Planer als 3D-Form, Länge entlang x, Ursprung Boden-Mitte */
@@ -2493,7 +2636,7 @@ function itemMesh(it,H){
       else{g.add(box(9,0.5,2.8,steel,0,0.25,0));for(const z of[-1.1,1.1])g.add(box(8.5,0.4,0.4,yellow,0,0.7,z))}break}
     case"wasch":g.add(box(d.l,0.02,d.w,mk({color:0x7f98a8,roughness:.25,metalness:.2}),0,0.012,0,false));g.add(box(0.1,2.2,d.w,mk({color:0xdfe3e2}),-d.l/2,1.1,0));break;
     case"buero":{const bw=mk({color:0xf3f3f0,roughness:.8});g.add(box(d.l,3,0.12,bw,0,1.5,d.w/2));g.add(box(d.l,3,0.12,bw,0,1.5,-d.w/2));g.add(box(0.12,3,d.w,bw,-d.l/2,1.5,0));g.add(box(0.12,3,d.w,bw,d.l/2,1.5,0));
-      g.add(box(d.l,0.1,d.w,mk({color:0xd9dcd8}),0,3.05,0,false));g.add(box(d.l*0.6,1.2,0.06,glassMat(),0,1.65,d.w/2+0.05));g.add(box(0.9,2.1,0.06,mk({color:0x3a4146}),-d.l/2+1,1.05,d.w/2+0.05));break}
+      g.add(box(d.l,0.1,d.w,mk({color:0xd9dcd8}),0,3.05,0,false));g.add(box(d.l*0.6,1.2,0.06,std(0x2a3943,0.08,0.35),0,1.65,d.w/2+0.05));for(const s of[-1,0,1])g.add(box(0.05,1.2,0.08,std(0xe9ebec,0.6),s*d.l*0.3,1.65,d.w/2+0.05,false));for(const s of[-1,1])g.add(box(d.l*0.6+0.05,0.05,0.08,std(0xe9ebec,0.6),0,1.65+s*0.6,d.w/2+0.05,false));g.add(box(0.9,2.1,0.06,mk({color:0x3a4146}),-d.l/2+1,1.05,d.w/2+0.05));break}
     case"lager":{const y=Math.min(3.2,H-2.3);g.add(box(d.l,0.2,d.w,steel,0,y,0));for(let i=0;i<=Math.floor(d.l/5);i++)for(const z of[-d.w/2+0.3,d.w/2-0.3])g.add(box(0.2,y,0.2,steel,-d.l/2+0.3+i*Math.min(5,d.l-0.6),y/2,z));
       g.add(box(d.l,1.1,0.05,steel,0,y+0.65,d.w/2));g.add(box(0.05,1.1,d.w,steel,d.l/2,y+0.65,0));break}
     case"rund":{const m=mk({color:0xd9b25a,roughness:.95});for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.72,1.2,14),m);c.rotation.x=Math.PI/2;c.position.set(-2.25+i*1.5,0.75+k*1.45,-0.65+j*1.3);c.castShadow=true;g.add(c)}break}
@@ -2571,6 +2714,7 @@ let blinkTimer=null;
 function setFact(id,t){const el=$(id);if(MOB&&(id==="fA"||id==="fF"))setTimeout(mFacts);if(el.dataset.v===t)return;el.dataset.v=t;const m=t.match(/^(.*?\d)\s*([^\d]*)$/);el.innerHTML=m?`<b>${m[1]}</b><small>${m[2]}</small>`:t;el.classList.remove("tick");void el.offsetWidth;el.classList.add("tick")}
 function accCounts(){document.querySelectorAll('[data-step="4"] details.acc,[data-step="5"] details.acc').forEach(d=>{let n=0;d.querySelectorAll("input[type=checkbox]:checked").forEach(()=>n++);d.querySelectorAll("select").forEach(sel=>{if(sel.value&&sel.value!=="0"&&!(sel.id==="grubeN"))n++});d.querySelectorAll("input.cntn").forEach(i=>{if(+i.value>0)n++});const c=d.querySelector(".cnt");if(c)c.textContent=n?n+" gewählt":""})}
 function draw(){
+  planTouch();
   const G=geometry();
   $("pitchRow").hidden=S.dach==="Flachdach";
   setFact("fA",fmt(G.area)+" m²");
@@ -2605,9 +2749,9 @@ $("view").addEventListener("pointerdown",()=>{document.body.classList.add("touch
 press("tDim",()=>{showDim=!showDim;$("tDim").setAttribute("aria-pressed",showDim)});
 press("tChain",()=>{chainAuto=false;showChain=!showChain;$("tChain").setAttribute("aria-pressed",showChain);if(showChain)faceWall(step===3?curWall:"front")});
 press("tXray",()=>{xray=!xray;$("tXray").setAttribute("aria-pressed",xray)});
-press("tScale",()=>{showScale=!showScale;$("tScale").setAttribute("aria-pressed",showScale)});
-press("tInside",()=>{inside=!inside;if(inside)cutOff();$("tInside").setAttribute("aria-pressed",inside);cam.az=-0.8;cam.pol=1.26;if(!inside)fitCamera()});
-$("tExplode").onclick=()=>{const on=explode<0.5;$("tExplode").setAttribute("aria-pressed",on);if(on){cutOff();inside=false;$("tInside").setAttribute("aria-pressed",false);fitCamera();build()}setExplode(on)};
+press("tScale",()=>{showScale=!showScale;if(showScale&&!inside)fitCamera();$("tScale").setAttribute("aria-pressed",showScale)});
+press("tInside",()=>{inside=!inside;if(inside)cutOff();$("tInside").setAttribute("aria-pressed",inside);cam.az=-0.8;cam.pol=inside?1.26:ISOP;if(!inside)fitCamera()});
+$("tExplode").onclick=()=>{const on=explode<0.5;$("tExplode").setAttribute("aria-pressed",on);if(on){cutOff();inside=false;$("tInside").setAttribute("aria-pressed",false);fitCamera();cam.dist=Math.min(215,cam.dist*1.24);cam.target.y+=3.4;build()}else flyTo({az:cam.az,pol:cam.pol,dist:fitDist(cam.az,cam.pol,fitTarget())},fitTarget(),()=>{});setExplode(on)};
 $("driveBtn").onclick=()=>{if(!THREE_OK)return;
   const keys=Object.keys(S.veh).filter(k=>S.veh[k]>0&&k!=="regal");const v=keys.length?VEH.filter(x=>keys.includes(x.k)).sort((a,b)=>b.l*b.w*b.h-a.l*a.w*a.h)[0]:VEH[3];
   const msg=$("driveMsg");const [tw,th]=S.torGr.split("x").map(Number);
@@ -2628,7 +2772,7 @@ $("driveBtn").onclick=()=>{if(!THREE_OK)return;
   anims.push({t0:performance.now(),dur:4200,fn:k=>{const q=1-Math.pow(1-k,2);const p=at(s0+(s1-s0)*q);DRIVE.position.x=p[0];DRIVE.position.z=p[1]}});tick()};
 $("tNight").onclick=()=>{setNight(!SUNP.dusk)};
 function setNight(on){SUNP.dusk=on;$("tNight").setAttribute("aria-pressed",on);applySun()}
-$("tReset").onclick=()=>{stopInert();if(zA){cancelAnimationFrame(zA);zA=0}orbit=false;cutOff();explode=0;$("tExplode").setAttribute("aria-pressed",false);inside=false;$("tInside").setAttribute("aria-pressed",false);cam.az=-0.8;cam.pol=1.26;fitCamera();draw()};
+$("tReset").onclick=()=>{stopInert();if(zA){cancelAnimationFrame(zA);zA=0}orbit=false;cutOff();explode=0;$("tExplode").setAttribute("aria-pressed",false);inside=false;$("tInside").setAttribute("aria-pressed",false);cam.az=-0.8;cam.pol=ISOP;fitCamera();draw()};
 
 /* ---------- Sonnenstand: Uhrzeit, Jahreszeit und Ausrichtung der Halle ---------- */
 let sunRAF=0;const sunLater=()=>{if(!sunRAF)sunRAF=requestAnimationFrame(()=>{sunRAF=0;applySun()})};
@@ -2659,7 +2803,7 @@ document.querySelectorAll("#cutBar [data-cut]").forEach(bt=>bt.onclick=()=>{CUT.
 /* ---------- Blickrichtungen ---------- */
 function viewPreset(k){if(!THREE_OK)return;if(inside){inside=false;$("tInside").setAttribute("aria-pressed",false)}
   const b=bounds(),G=geometry(),cx=(b.x1+b.x2)/2,cz=(b.z1+b.z2)/2,asp=view.clientWidth/Math.max(1,view.clientHeight),tf=2*Math.tan(17*Math.PI/180),wx=b.x2-b.x1,wz=b.z2-b.z1;
-  if(k==="iso"){const d=wings().length?S.fL:0;flyTo({az:-0.8,pol:1.26,dist:Math.hypot(S.L,S.B+d,S.H*2)*1.55+8},new THREE.Vector3(0,S.H*0.45,-d/2))}
+  if(k==="iso"){const t=fitTarget();flyTo({az:-0.8,pol:ISOP,dist:fitDist(-0.8,ISOP,t)},t)}
   else if(k==="top")flyTo({az:0,pol:0.02,dist:Math.max((wx+8)/asp,wz+8)/tf*1.06+G.ridge},new THREE.Vector3(cx,0,cz));
   else{const w=k==="front"?wx:wz;flyTo({az:k==="front"?0:Math.PI/2,pol:1.43,dist:Math.max((w+9)/asp,G.ridge*2.1)/tf*1.1+(k==="front"?wz:wx)/2},new THREE.Vector3(cx,G.ridge*0.46,cz))}}
 document.querySelectorAll("[data-vp]").forEach(b=>b.onclick=()=>viewPreset(b.dataset.vp));
@@ -2775,6 +2919,198 @@ function ausLines(){
   add("Schüttwand",+A.schuett?A.schuett+" m":"");add("Lagerbühne",+A.lager?A.lager+" m²":"");add("Agrar/Lager",A.agrX.join(", "));add("Anbau",+A.anbau?o("anbau"):"");add("Büro",A.buero==="extern"?"separates Bürogebäude":+A.buero?"Hallenbüro "+A.buero+" m²":"");add("Wünsche",A.wunsch.join(", "));
   return out.length?out:["  –"];
 }
+/* ---------- Rundgang: geführt von Halt zu Halt, jederzeit selbst weitergehen ----------
+   Auf den Boden klicken oder tippen: hingehen. Ziehen: umsehen. Einrichtung antippen: davor stellen.
+   Alle Wege laufen über ein Raster um Büro, Regale und Fahrzeuge herum, hinaus nur durch Tore, Türen und offene Seiten. */
+const WALK={on:false,x:0,z:0,yaw:-Math.PI/2,vy:0,vp:0,eye:0,keys:new Set(),kv:0,kt:0,ks:0,push:0,raf:0,last:0,st:[],si:0,play:false,done:false,dw:0,mv:null,fly:null,gate:null,item:null,hov:null,tgt:null,R:0.3,start:null,g:null,g0:null};
+const wAng=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b)),wNum=x=>fmt(x,Math.abs(x-Math.round(x))<0.005?0:Math.abs(x*10-Math.round(x*10))<0.05?1:2),wCl=(v,a,b)=>Math.max(a,Math.min(b,v)),wEase=t=>t*t*(3-2*t);
+function walkHead(){return WALK.yaw+(cam.az+0.8)}
+/* Blickwinkel: am Handy hochkant so weit, dass auch zur Seite genug zu sehen ist */
+function walkFov(){const a=view.clientWidth/Math.max(1,view.clientHeight);return a>=1.2?58:Math.min(78,Math.max(58,2*Math.atan(Math.tan(27*Math.PI/180)/a)*180/Math.PI))}
+function walkHf(){const a=view.clientWidth/Math.max(1,view.clientHeight);return 2*Math.atan(Math.tan(walkFov()*Math.PI/360)*a)}
+function walkItems(){return S.layout.filter(it=>it.x<900&&it.k!=="wasch").map(it=>{const f=foot(it);return{it,x:it.x,z:it.z,a:f.l/2,b:f.w/2,h:f.d.h||0,n:f.d.n}})}
+const wIn=(x,z,r)=>inRects(x-r,z-r)&&inRects(x+r,z-r)&&inRects(x+r,z+r)&&inRects(x-r,z+r);
+const wOut=(x,z,r)=>!(inRects(x-r,z-r)||inRects(x+r,z-r)||inRects(x+r,z+r)||inRects(x-r,z+r));
+function walkDoor(x,z,r,e=r+0.35){const L=S.L,B=S.B,ops=OPEN.filter(o=>o.k!=="w");
+  if([["front",Math.abs(z-B/2),x],["back",Math.abs(z+B/2),-x],["left",Math.abs(x+L/2),z],["right",Math.abs(x-L/2),-z]]
+    .some(([k,d,u])=>d<e&&((sideOpen(k)&&Math.abs(u)<(k==="front"||k==="back"?L:B)/2-r)||ops.some(o=>o.key===k&&Math.abs(u-o.u)<=o.w/2-r))))return true;
+  return wings().some((w,k)=>Math.abs(z+B/2+w.fL)<e&&GATES.some(g=>g.key==="wing"+k&&Math.abs(x-w.cx-g.u)<=g.w/2-r))}
+/* Raster 0,5 m über Halle und Vorplatz: begehbar, Abstand zum nächsten Hindernis, Wegsuche mit Vorliebe für die Mitte */
+function walkGrid(){if(WALK.g)return WALK.g;const bd=bounds(),c=0.5,M=18,x0=bd.x1-M,z0=bd.z1-M,nx=Math.ceil((bd.x2-bd.x1+2*M)/c),nz=Math.ceil((bd.z2-bd.z1+2*M)/c),N=nx*nz,items=walkItems(),rw=Math.min(colDepth(S.B)+0.3,S.B/8,S.L/8),ok=new Uint8Array(N),clr=new Uint8Array(N);
+  const hit=(x,z,r)=>items.some(q=>Math.abs(x-q.x)<q.a+r&&Math.abs(z-q.z)<q.b+r);
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=x0+(i+0.5)*c,z=z0+(j+0.5)*c;ok[j*nx+i]=!hit(x,z,0.45)&&(wIn(x,z,rw)||wOut(x,z,rw)||walkDoor(x,z,0.22,rw+0.6))?1:0}
+  const G=geometry(),cz=S.B/2-colDepth(S.B)/2,cols=[];for(let i=0;i<=G.bays;i++)for(const z of[-cz,cz])cols.push([-S.L/2+i*G.raster,z]);
+  {let fr=[];for(let v=0;v<N;v++)if(!ok[v])fr.push(v);else clr[v]=6;for(let d=1;d<6;d++){const nf=[];for(const v of fr){const i=v%nx;for(const w of[i?v-1:-1,i<nx-1?v+1:-1,v-nx,v+nx])if(w>=0&&w<N&&ok[w]&&clr[w]===6){clr[w]=d;nf.push(w)}}fr=nf}}
+  const ci=x=>wCl(Math.floor((x-x0)/c),0,nx-1),cj=z=>wCl(Math.floor((z-z0)/c),0,nz-1),id=(x,z)=>cj(z)*nx+ci(x),pos=v=>({x:x0+(v%nx+0.5)*c,z:z0+(((v/nx)|0)+0.5)*c});
+  const near=(x,z,min=1)=>{const a=ci(x),b=cj(z);let r=-1,m=1e9;for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)if(clr[j*nx+i]>=min){const d=(i-a)**2+(j-b)**2;if(d<m){m=d;r=j*nx+i}}return r};
+  const line=(a,b,min)=>{const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.ceil(d/0.2);for(let k=0;k<=n;k++){if(clr[id(a.x+(b.x-a.x)*k/n,a.z+(b.z-a.z)*k/n)]<min)return false}return true};
+  /* Sicht: hohe Einbauten und geschlossene Wände verdecken, Öffnungen nicht */
+  const sight=(ax,az,bx,bz,skip)=>{const d=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(d/0.25));let was=inRects(ax,az);for(let k=1;k<=n;k++){const x=ax+(bx-ax)*k/n,z=az+(bz-az)*k/n;
+      if(items.some(q=>q.it!==skip&&q.h>1.4&&q.it.k!=="lager"&&Math.abs(x-q.x)<q.a&&Math.abs(z-q.z)<q.b)||(k>2&&cols.some(q=>Math.abs(x-q[0])<0.22&&Math.abs(z-q[1])<0.3)))return d*(k-1)/n;const now=inRects(x,z);if(now!==was&&!walkDoor(x,z,0))return d*(k-1)/n;was=now}return Infinity};
+  const route=(a,b)=>{const s=ok[id(a.x,a.z)]?id(a.x,a.z):near(a.x,a.z),t=ok[id(b.x,b.z)]?id(b.x,b.z):near(b.x,b.z);if(s<0||t<0)return null;
+    const D=new Float64Array(N).fill(1e9),P=new Int32Array(N).fill(-1),H=[[0,s]];D[s]=0;
+    const put=e=>{let i=H.push(e)-1;while(i){const p=(i-1)>>1;if(H[p][0]<=e[0])break;H[i]=H[p];i=p}H[i]=e},get=()=>{const r=H[0],e=H.pop();if(H.length){let i=0;for(;;){let k=2*i+1;if(k>=H.length)break;if(k+1<H.length&&H[k+1][0]<H[k][0])k++;if(H[k][0]>=e[0])break;H[i]=H[k];i=k}H[i]=e}return r};
+    while(H.length){const[d,v]=get();if(v===t)break;if(d>D[v])continue;const i=v%nx,j=(v/nx)|0;for(const[p,q,l]of[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]]){const a=i+p,o=j+q;if(a<0||o<0||a>=nx||o>=nz)continue;const w=o*nx+a;if(!ok[w]||(p&&q&&!(ok[j*nx+a]&&ok[o*nx+i])))continue;const e=d+l*(clr[w]<2?2.6:clr[w]<3?1.5:clr[w]<4?1.15:1);if(e<D[w]){D[w]=e;P[w]=v;put([e,w])}}}
+    if(D[t]>=1e9)return null;const cs=[];for(let v=t;v!==s;v=P[v])cs.push(pos(v));cs.reverse();if(ok[id(b.x,b.z)])cs.push(b);
+    const out=[a];let cur=a,k=0;while(k<cs.length){let m=k;for(let q=Math.min(cs.length-1,k+80);q>k;q--)if(line(cur,cs[q],3)||(q-k<8&&line(cur,cs[q],2))){m=q;break}out.push(cs[m]);cur=cs[m];k=m+1}return out};
+  return WALK.g={nx,nz,ok,clr,id,pos,near,line,sight,route,items,N}}
+/* Ecken ausrunden und als gleichmäßig verteilte Punkte ablegen */
+function walkCurve(p){const q=[p[0]];for(let i=1;i<p.length-1;i++){const a=p[i-1],b=p[i],c=p[i+1],la=Math.hypot(b.x-a.x,b.z-a.z),lc=Math.hypot(c.x-b.x,c.z-b.z),r=Math.min(1.4,la/2,lc/2);if(r<0.05){q.push(b);continue}
+    const u={x:b.x+(a.x-b.x)*r/la,z:b.z+(a.z-b.z)*r/la},w={x:b.x+(c.x-b.x)*r/lc,z:b.z+(c.z-b.z)*r/lc};for(let k=0;k<=8;k++){const t=k/8,m=1-t;q.push({x:m*m*u.x+2*m*t*b.x+t*t*w.x,z:m*m*u.z+2*m*t*b.z+t*t*w.z})}}
+  q.push(p[p.length-1]);const s=[0];for(let i=1;i<q.length;i++)s.push(s[i-1]+Math.hypot(q[i].x-q[i-1].x,q[i].z-q[i-1].z));
+  return{len:s[s.length-1],at(d){d=wCl(d,0,s[s.length-1]);let i=1;while(i<s.length-1&&s[i]<d)i++;const l=s[i]-s[i-1]||1,t=(d-s[i-1])/l;return{x:q[i-1].x+(q[i].x-q[i-1].x)*t,z:q[i-1].z+(q[i].z-q[i-1].z)*t}}}}
+/* die Leiste verdeckt unten einen Teil des Bildes: Blickmitte etwas nach oben rücken */
+const wLow=()=>MOB?-0.17:-0.1;
+/* ----- Halte: Standpunkte nach Bildwirkung suchen (freie Sicht, richtiger Abstand, Luft zu Wänden) ----- */
+function walkSpot(tx,tz,ideal,skip,from,cond){const g=walkGrid();let b=null,bs=-1e9;for(let v=0;v<g.N;v++){if(((v%g.nx)+((v/g.nx)|0))%2||g.clr[v]<2)continue;const p=g.pos(v);if(!inRects(p.x,p.z)||(cond&&!cond(p)))continue;
+    const dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz);if(d<1.5||d>ideal*2.2+4)continue;const dia=Math.min(Math.abs(dx),Math.abs(dz))/d;
+    let s=-Math.abs(d-ideal)/ideal*4+Math.min(g.clr[v],5)*0.25+Math.min(dia,0.5)*1.6-Math.hypot(p.x-from.x,p.z-from.z)*0.03;if(s<=bs)continue;
+    if(g.sight(p.x,p.z,tx,tz,skip)!==Infinity)continue;{const a0=Math.atan2(dz,dx),hf=walkHf()/2;for(const o of[-0.8,-0.45,0.45,0.8]){const a=a0+o*hf,q=Math.min(6,d);const t=g.sight(p.x,p.z,p.x+Math.cos(a)*q,p.z+Math.sin(a)*q,skip);if(t<q)s-=(1-t/q)*3}}if(s<=bs)continue;b=p;bs=s}return b}
+function walkVista(from,min=5){const g=walkGrid(),hf=walkHf()/2,inn=(x,z,a)=>{const t=g.sight(x,z,x+Math.cos(a)*50,z+Math.sin(a)*50);let d=0;while(d<Math.min(t,50)&&inRects(x+Math.cos(a)*(d+0.5),z+Math.sin(a)*(d+0.5)))d+=0.5;return d};let b=null,bs=-1e9;for(let j=0;j<g.nz;j+=3)for(let i=0;i<g.nx;i+=3){const v=j*g.nx+i;if(g.clr[v]<min)continue;const p=g.pos(v);if(!inRects(p.x,p.z)||p.z<-S.B/2)continue;
+    const R=[];for(let k=0;k<24;k++){const a=k*Math.PI/12;R.push(inn(p.x,p.z,a))}
+    for(let k=0;k<24;k++){let s=R[k]*0.7,n=0.7;for(const[o,w]of[[1,1],[-1,1],[2,hf>0.6?0.8:0.3],[-2,hf>0.6?0.8:0.3]]){s+=Math.min(R[(k+o+24)%24],30)*w;n+=w}s=s/n-Math.hypot(p.x-from.x,p.z-from.z)*0.12;if(s>bs){bs=s;b={p,a:k*Math.PI/12}}}}return b||(min>1?walkVista(from,min-2):null)}
+function walkItemInfo(q){const same=S.layout.filter(o=>o.x<900&&objDef(o).n===q.n).length,l=Math.max(q.a,q.b)*2,w=Math.min(q.a,q.b)*2,air=S.H-rafDepth(S.B)-q.h;
+  let d=`${wNum(l)} m lang, ${wNum(w)} m breit${q.h>=0.5&&q.it.k!=="lager"?`, ${wNum(q.h)} m hoch`:""}.`;if(q.it.k==="grube")d+=" Sie liegt in der Flucht der Tordurchfahrt.";else if(q.h>=1.2&&air>0.3&&q.it.k!=="lager")d+=` Darüber bleiben rund ${fmt(air,1)} m bis zum Dachbinder.`;
+  if(same>1)d+=` Insgesamt ${same}-mal eingeplant.`;return{t:q.n.replace(/ \d+(,\d+)? m²$/,""),d}}
+function walkItemStop(q,from){const hf=walkHf(),ideal=Math.max(0.62*Math.max(q.a,q.b)*2/Math.tan(hf/2),q.h*1.25,2)+Math.min(q.a,q.b)+0.5;const p=walkSpot(q.x,q.z,Math.min(ideal,24),q.it,from);if(!p)return null;
+  const d=Math.hypot(q.x-p.x,q.z-p.z);return Object.assign({p,face:{x:q.x,z:q.z},pit:wCl(Math.atan2(Math.min(q.h,5)*0.55-1.65,d)+wLow(),-0.42,0.2),q},walkItemInfo(q))}
+function walkTour(){const G=geometry(),L=S.L,B=S.B,g=walkGrid(),st=[],sg=WALK.start,s0=WALK.s0;let cur=s0.in;
+  st.push({p:s0.out,face:s0.face,pit:0.1+wLow(),t:"Willkommen an Ihrer Halle",d:`${wNum(L)} × ${wNum(B)} m, rund ${fmt(G.area)} m² Fläche. ${sg?(sg.k==="g"?"Wir gehen durch das Tor hinein.":"Wir gehen durch die Tür hinein."):["front","back","left","right"].some(sideOpen)?"Wir gehen hinein.":"Noch ist kein Tor geplant, das geht im Schritt Tore."}`});
+  const v=walkVista(cur);if(v){st.push({p:v.p,face:{x:v.p.x+Math.cos(v.a)*12,z:v.p.z+Math.sin(v.a)*12},pan:0.3,pit:0.12+wLow(),t:"So viel Platz haben Sie",d:`${traufeText(G).replace(/^./,c=>c.toUpperCase())}. ${wNum(B)} m frei gespannt, keine Stütze steht im Weg.`});cur=v.p}
+  {const lb=S.extras.includes("Lichtband im Dach"),kr=S.kran,c=g.near(L*0.12*(cur.x>0?-1:1),B*0.1,3),p=c<0?cur:g.pos(c),dir=Math.abs(p.x)<1?(cur.x>0?-1:1):p.x>0?-1:1;
+    st.push({p,face:{x:p.x+dir*12,z:p.z*0.4},pan:0.22,pit:B<9?0.34:0.44,t:kr&&!kr.startsWith("Vorb")?"Tragwerk und Kran":lb?"Tragwerk und Lichtband":"Das Tragwerk",d:`${G.bays+1} Stahlrahmen im Abstand von ${wNum(Math.round(G.raster*100)/100)} m tragen das Dach.${kr?kr.startsWith("Vorb")?" Ein Kran lässt sich später nachrüsten.":` Eingeplant: ${kr}.`:""}${lb?" Das Lichtband im First bringt Tageslicht bis in die Hallenmitte.":""}`});cur=p}
+  /* bis zu drei verschiedene Einrichtungen, die größten zuerst ausgewählt, dann auf kurzem Weg besucht */
+  {const by=new Map();for(const q of walkItems().concat(S.layout.filter(o=>o.x<900&&o.k==="wasch").map(it=>{const f=foot(it);return{it,x:it.x,z:it.z,a:f.l/2,b:f.w/2,h:0,n:f.d.n}})))if(q.it.k!=="twand"&&!by.has(q.n))by.set(q.n,q);
+    const pick=[...by.values()].sort((a,b)=>b.a*b.b*(1+b.h)-a.a*a.b*(1+a.h)).slice(0,3);while(pick.length){pick.sort((a,b)=>Math.hypot(a.x-cur.x,a.z-cur.z)-Math.hypot(b.x-cur.x,b.z-cur.z));const s=walkItemStop(pick.shift(),cur);if(s){st.push(s);cur=s.p}}}
+  wings().forEach((w,k,W)=>{if(st.some(s=>s.q&&s.q.x>w.x1&&s.q.x<w.x2&&s.q.z<-B/2))return;const c=w.fL>7?g.near(w.cx,-B/2-1.6,2):g.near(w.cx,-B/2+Math.min(3,B/4),2);if(c<0)return;const p=g.pos(c);st.push({p,face:{x:w.cx,z:-B/2-w.fL},pit:0.06+wLow(),t:W.length>1?`Flügel ${k+1}`:"Der Flügel",d:`${wNum(w.fL)} × ${wNum(w.fB)} m, offen mit der Haupthalle verbunden.`});cur=p});
+  {const T=GATES.filter(t=>t.k==="g"),D=GATES.filter(t=>t.k==="d").length,dl=daylight(G),tg=(S.torGr||"").split("x").map(Number),m=sg||null;let q=null;
+        if(m){const W=T.filter(t=>t.key===m.key),mu=W.length>2?W.reduce((a,t)=>a+t.u,0)/W.length:m.u;q=({front:{x:mu,z:B/2},back:{x:-mu,z:-B/2},left:{x:-L/2,z:mu},right:{x:L/2,z:-mu}})[m.key]}const f=q||{x:0,z:B/2},p=walkSpot(f.x,f.z,wCl((m&&(m.key==="left"||m.key==="right")?L:B)*0.72,5,18),null,{x:f.x,z:f.z},o=>Math.hypot(o.x-f.x,o.z-f.z)>3);
+    if(p&&(T.length||D||sideOpen("front")))st.push({p,face:f,pit:0.06+wLow(),t:T.length||D?T.length&&D?"Tore und Türen":T.length?T.length>1?"Ihre Tore":"Ihr Tor":"Ihre Türen":"Offen nach vorn",
+      d:(T.length?`${T.length} ${T.length>1?"Tore":"Tor"}${tg.length===2&&tg[0]&&tg[1]?`, ${wNum(tg[0])} m breit und ${wNum(tg[1])} m hoch`:""} (${S.torTyp}).`:"")+(D?` ${D} ${D>1?"Türen":"Tür"} für kurze Wege.`:"")+(dl.pct>=1?` Fenster und Lichtflächen: ${fmt(dl.pct)} % der Grundfläche.`:"")||"Hier fahren Sie ohne Tor direkt hinein."})}
+  st.forEach(s=>s.dur=wCl((s.t+s.d).split(/\s+/).length*0.3+2,4.5,9.5));return st}
+/* ----- Anzeige ----- */
+const WI={play:'<path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4c-.7-.5-1.6 0-1.6.8z"/>',pause:'<rect x="6" y="4.5" width="4.2" height="15" rx="1.4"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.4"/>',again:'<path d="M12 5.2a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M12.6 1.6v7.2L7.8 5.2z"/>'};
+const wIcon=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true">${WI[k]}</svg>`;
+function walkCard(){const n=WALK.st.length,i=wCl(WALK.si,0,n-1),s=WALK.item||WALK.st[i];if(!s)return;const tx=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+  tx("walkNo",WALK.item?"Angeklickt":WALK.done?"Ende der Führung":`Halt ${i+1} von ${n}${WALK.play?"":" · angehalten"}`);tx("walkT",WALK.done&&!WALK.item?"Schauen Sie sich weiter um":s.t);
+  tx("walkD",WALK.done&&!WALK.item?`${MOB?"Tippen":"Klicken"} Sie auf den Boden, dorthin gehen Sie. Oder ${MOB?"tippen":"klicken"} Sie Ihre Einrichtung an.`:s.d);
+  const D=$("walkDots");if(D.children.length!==n)D.innerHTML="<i><b></b></i>".repeat(n);
+  $("walkPrev").disabled=i<=0&&!WALK.done;$("walkNext").disabled=WALK.done||(i>=n-1&&!WALK.play);
+  const k=WALK.done?"again":WALK.play?"pause":"play",b=$("walkAuto");if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=wIcon(k);b.setAttribute("aria-label",b.title={again:"Führung noch einmal starten",pause:"Führung anhalten",play:"Führung fortsetzen"}[k])}walkBar()}
+function walkBar(){[...$("walkDots").children].forEach((e,k)=>{const f=WALK.done||k<WALK.si?1:k>WALK.si?0:WALK.mv?0.04:wCl(WALK.dw/(WALK.st[k]||{dur:1}).dur,0.04,1);e.firstChild.style.transform=`scaleX(${f.toFixed(3)})`})}
+let wHintT=0;function walkHint(t,ms){const h=$("walkHint");clearTimeout(wHintT);h.textContent=t||h.textContent;h.classList.toggle("on",!!t);if(t)wHintT=setTimeout(()=>h.classList.remove("on"),ms||6000)}
+/* Übersicht: Grundriss einmal zeichnen, Standort und Blick je Bild darüber */
+const WMAP={};
+function walkMapBase(){const cv=$("walkMap"),bd=bounds(),pr=Math.min(3,window.devicePixelRatio||1),mw=MOB?116:188,mh=MOB?104:136,m=2.4,dx=bd.x2-bd.x1+2*m,dz=bd.z2-bd.z1+2*m,k=Math.min(mw/dx,mh/dz),w=Math.max(70,dx*k),h=Math.max(56,dz*k),cx=(bd.x1+bd.x2)/2,cz=(bd.z1+bd.z2)/2;
+  cv.width=w*pr;cv.height=h*pr;cv.parentNode.style.width=w+8+"px";cv.parentNode.style.height=h+8+"px";const b=WMAP.b=document.createElement("canvas");b.width=cv.width;b.height=cv.height;Object.assign(WMAP,{k,w,h,pr,X:x=>w/2+(x-cx)*k,Z:z=>h/2+(z-cz)*k,ix:p=>(p-w/2)/k+cx,iz:p=>(p-h/2)/k+cz});
+  const g=b.getContext("2d"),X=WMAP.X,Z=WMAP.Z;g.scale(pr,pr);const rects=[[-S.L/2,-S.B/2,S.L/2,S.B/2],...wings().map(q=>[q.x1,-S.B/2-q.fL,q.x2,-S.B/2])];
+  g.strokeStyle="#4a5560";g.lineWidth=3.2;g.lineJoin="round";for(const r of rects)g.strokeRect(X(r[0]),Z(r[1]),(r[2]-r[0])*k,(r[3]-r[1])*k);g.fillStyle="#fff";for(const r of rects)g.fillRect(X(r[0]),Z(r[1])-(r[3]<=-S.B/2+0.01?0:0),(r[2]-r[0])*k,(r[3]-r[1])*k+(r[3]<=-S.B/2+0.01?2.4:0));
+  g.fillStyle="#cfd8e0";for(const it of S.layout)if(it.x<900){const f=foot(it);g.beginPath();const a=Math.max(2,f.l*k),c=Math.max(2,f.w*k);g.roundRect?g.roundRect(X(it.x)-a/2,Z(it.z)-c/2,a,c,1.5):g.rect(X(it.x)-a/2,Z(it.z)-c/2,a,c);g.fill()}
+  g.lineCap="butt";for(const o of GATES){let a,c;const u=o.u,q=o.w/2;if(o.key==="front"){a=[u-q,S.B/2];c=[u+q,S.B/2]}else if(o.key==="back"){a=[-u-q,-S.B/2];c=[-u+q,-S.B/2]}else if(o.key==="left"){a=[-S.L/2,u-q];c=[-S.L/2,u+q]}else if(o.key==="right"){a=[S.L/2,-u-q];c=[S.L/2,-u+q]}else{const w2=wings()[+o.key.slice(4)];if(!w2)continue;a=[w2.cx+u-q,-S.B/2-w2.fL];c=[w2.cx+u+q,-S.B/2-w2.fL]}
+    g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(X(a[0]),Z(a[1]));g.lineTo(X(c[0]),Z(c[1]));g.stroke();g.strokeStyle=o.k==="g"?"#b8232f":"#2c68ae";g.lineWidth=2;g.stroke()}
+  const F=$("walkFl");F.querySelectorAll(".wk-pin").forEach(e=>e.remove());WALK.st.forEach((s,i)=>{const e=document.createElement("span");e.className="wk-pin";e.textContent=i+1;F.appendChild(e);s.el=e})}
+function walkMapDraw(h){const cv=$("walkMap"),g=cv.getContext("2d"),{pr,w,h:mh,X,Z}=WMAP;if(!WMAP.b)return;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.drawImage(WMAP.b,0,0);g.scale(pr,pr);
+  WALK.st.forEach((s,i)=>{const on=i===WALK.si&&!WALK.done;g.beginPath();g.arc(wCl(X(s.p.x),4,w-4),wCl(Z(s.p.z),4,mh-4),on?3.4:2.6,0,7);g.fillStyle=i<WALK.si||WALK.done?"#8fb1d6":"#2c68ae";g.fill()});
+  const x=wCl(X(WALK.x),6,w-6),y=wCl(Z(WALK.z),6,mh-6),a=walkHf()/2,r=MOB?24:34,gr=g.createRadialGradient(x,y,2,x,y,r);gr.addColorStop(0,"rgba(44,104,174,.55)");gr.addColorStop(1,"rgba(44,104,174,0)");g.fillStyle=gr;g.beginPath();g.moveTo(x,y);g.arc(x,y,r,h-a,h+a);g.fill();
+  g.beginPath();g.arc(x,y,5.6,0,7);g.fillStyle="#fff";g.fill();g.beginPath();g.arc(x,y,4,0,7);g.fillStyle="#1f5490";g.fill()}
+/* Ringe und Haltepunkte liegen als leichte HTML-Ebene perspektivisch richtig auf dem Hallenboden */
+const wV=THREE_OK?new THREE.Vector3():null;
+function walkProj(x,z){wV.set(x,inRects(x,z)?Y0+0.02:GROUND+0.02,z).applyMatrix4(camera.matrixWorldInverse);const d=-wV.z;if(d<0.4)return null;wV.applyMatrix4(camera.projectionMatrix);return[(wV.x+1)/2*view.clientWidth,(1-wV.y)/2*view.clientHeight,d]}
+function walkDisc(el,x,z,r,h){const c=walkProj(x,z),a=c&&walkProj(x-Math.sin(h)*r,z+Math.cos(h)*r),b=a&&walkProj(x-Math.cos(h)*r,z-Math.sin(h)*r);if(!b){el.style.opacity=0;return null}
+  el.style.transform=`matrix(${((a[0]-c[0])/50).toFixed(4)},${((a[1]-c[1])/50).toFixed(4)},${((b[0]-c[0])/50).toFixed(4)},${((b[1]-c[1])/50).toFixed(4)},${c[0].toFixed(1)},${c[1].toFixed(1)})`;return c}
+function walkHud(){camera.updateMatrixWorld();const h=walkHead(),g=walkGrid(),fly=!!WALK.fly;
+  WALK.st.forEach((s,i)=>{if(!s.el)return;const d=Math.hypot(s.p.x-WALK.x,s.p.z-WALK.z),vis=!fly&&d>1.4&&d<40&&g.sight(WALK.x,WALK.z,s.p.x,s.p.z)===Infinity;s.px=vis?walkDisc(s.el,s.p.x,s.p.z,0.42,h):null;s.el.style.opacity=s.px?wCl((d-1.4)/1.2,0,1)*(i===WALK.si&&!WALK.done?1:0.8):0});
+  const R=$("walkRing"),t=WALK.tgt||WALK.hov;R.classList.toggle("go",!!WALK.tgt);if(t&&!fly&&Math.hypot(t.x-WALK.x,t.z-WALK.z)>0.5&&walkDisc(R,t.x,t.z,0.5,h))R.style.opacity=1;else R.style.opacity=0;walkMapDraw(h)}
+/* ----- Bewegen ----- */
+function walkFade(fn){const f=$("walkFade");f.classList.add("on");clearTimeout(walkFade.t);if(walkFade.fn)walkFade.fn();walkFade.fn=fn;walkFade.t=setTimeout(()=>{walkFade.fn=null;fn();render();f.classList.remove("on")},RMQ.matches?160:190)}
+function walkSet(p,face,pit){stopInert();WALK.mv=null;WALK.tgt=null;WALK.vy=WALK.vp=0;WALK.x=p.x;WALK.z=p.z;cam.az=-0.8;if(face)WALK.yaw=Math.atan2(face.z-p.z,face.x-p.x);if(pit!=null)cam.pol=1.36-Math.tan(pit)*1.25;WALK.eye=inRects(p.x,p.z)?Y0:GROUND}
+function walkTo(p,o={}){const pts=RMQ.matches||o.jump?null:walkGrid().route({x:WALK.x,z:WALK.z},p);WALK.hov=null;stopInert();
+  if(!pts){walkFade(()=>{if(!WALK.on)return;walkSet(p,o.face,o.pit);walkCard();walkLoop()});return}
+  const c=walkCurve(pts);WALK.mv={c,s:0,v:WALK.mv?WALK.mv.v:0,max:o.max||wCl(c.len/5.5,1.5,3.8),acc:o.acc||1.5,face:o.face||null,pit:o.pit,keep:!!o.keep&&pts.length<=2,gate:o.gate};
+  if(!o.tour)WALK.tgt=c.at(c.len);walkLoop()}
+function walkGo(i,o={}){const s=WALK.st[i];if(!s)return;WALK.si=i;WALK.done=false;WALK.item=null;WALK.dw=0;WALK.tgt=null;const f=s.pan?walkPan(s,0):s.face,far=Math.hypot(s.p.x-WALK.x,s.p.z-WALK.z);walkTo(s.p,{face:f,pit:s.pit,tour:true,jump:o.jump,max:o.fast?wCl(far/2.6,2.2,7):0,acc:o.fast?3:0});walkCard()}
+const walkPan=(s,k)=>{const a=Math.atan2(s.face.z-s.p.z,s.face.x-s.p.x)+(wEase(wCl(k,0,1))*2-1)*s.pan;return{x:s.p.x+Math.cos(a)*10,z:s.p.z+Math.sin(a)*10}};
+function walkJump(d){const mv=!!WALK.mv;if(WALK.done&&d<0){walkGo(WALK.st.length-1,{fast:true});return}const i=WALK.si+d;if(i<0)return;if(i>=WALK.st.length){WALK.play=false;WALK.done=true;walkCard();return}walkGo(i,{fast:true,jump:mv&&WALK.mv.c.len-WALK.mv.s>3})}
+function walkPlay(on){if(on===WALK.play&&!WALK.done)return;if(on){WALK.play=true;const i=WALK.done?0:WALK.si,s=WALK.st[i];if(WALK.done)WALK.dw=0;const dw=WALK.dw;
+    if(WALK.done||WALK.item||Math.hypot(s.p.x-WALK.x,s.p.z-WALK.z)>0.4||dw===0){const back=WALK.done;walkGo(i,{jump:back})}else{WALK.dw=dw;walkGo(i);WALK.dw=dw}}else{WALK.play=false}walkCard();walkLoop()}
+/* Nutzer schaut sich um: Führung hält an, der begonnene Weg läuft ruhig zu Ende */
+function walkLook(){if(WALK.play){WALK.play=false;walkCard()}if(WALK.mv)WALK.mv.keep=true;if(WALK.hov){WALK.hov=null}}
+/* Worauf zeigt der Finger? Haltepunkt, Einrichtung, sonst der Boden (bei Wand: der letzte freie Platz davor) */
+function walkPick(e){const r=view.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;let bp=null,bd=26;for(const s of WALK.st)if(s.px){const d=Math.hypot(s.px[0]-sx,(s.px[1]-sy)*1.3);if(d<bd){bd=d;bp=s}}if(bp)return{stop:bp};
+  ndc.set(sx/r.width*2-1,1-sy/r.height*2);ray.setFromCamera(ndc,camera);const o=ray.ray.origin,d=ray.ray.direction,g=walkGrid(),y0=inRects(WALK.x,WALK.z)?Y0:GROUND,hl=Math.hypot(d.x,d.z)||1e-6;
+  const tf=d.y<-0.01?(y0-o.y)/d.y:1e9,far=Math.min(tf*hl,50),ux=d.x/hl,uz=d.z/hl;let ti=1e9,qi=null;
+  for(const q of g.items){const a=[[o.x,d.x,q.x-q.a,q.x+q.a],[o.y,d.y,y0,y0+Math.max(q.h,0.12)],[o.z,d.z,q.z-q.b,q.z+q.b]];let lo=0,hi=1e9;for(const[p,v,m,n]of a){if(Math.abs(v)<1e-9){if(p<m||p>n)lo=1e9;continue}let t0=(m-p)/v,t1=(n-p)/v;if(t0>t1)[t0,t1]=[t1,t0];lo=Math.max(lo,t0);hi=Math.min(hi,t1)}if(lo<=hi&&lo<ti){ti=lo;qi=q}}
+  const free=g.sight(o.x,o.z,o.x+ux*far,o.z+uz*far,qi&&qi.it);if(qi&&qi.it.k!=="twand"&&ti<1e8&&ti*hl<free+0.5)return{item:qi};
+  let end=Math.min(far,free===Infinity?far:free-0.2),p=null;for(let s=end;s>0.6;s-=0.25){const x=o.x+ux*s,z=o.z+uz*s;if(g.clr[g.id(x,z)]>=1){p={x,z};break}}return p?{p}:null}
+function walkTap(e){if(e.target.closest&&e.target.closest(".wk-bar,.wk-map,button")||WALK.fly)return;const k=walkPick(e);if(!k)return;walkHint("");
+  if(k.stop){WALK.play=false;walkGo(WALK.st.indexOf(k.stop),{fast:true});return}WALK.play=false;
+  if(k.item){const s=walkItemStop(k.item,{x:WALK.x,z:WALK.z});if(s){WALK.item=s;walkTo(s.p,{face:s.face,pit:s.pit});walkCard();return}}
+  if(k.p){WALK.item=null;const len=Math.hypot(k.p.x-WALK.x,k.p.z-WALK.z);walkTo(k.p,{keep:true,max:wCl(len/2.2,1.8,6),acc:3.5});walkCard()}}
+function walkHover(e){if(e.pointerType==="touch"||WALK.fly)return;const T=$("walkTip");if(e.target.closest&&e.target.closest(".wk-bar,.wk-map,button")){WALK.hov=null;T.hidden=true;walkHud();return}
+  const k=walkPick(e);WALK.hov=k?k.p||(k.stop?k.stop.p:null):null;view.style.cursor=k?"pointer":"";const tx=k?k.item?k.item.n:k.stop?k.stop.t:"":"";T.hidden=!tx;if(tx){const r=view.getBoundingClientRect();T.textContent=tx;T.style.transform=`translate(${wCl(e.clientX-r.left+14,4,r.width-T.offsetWidth-4)}px,${wCl(e.clientY-r.top-38,4,r.height-40)}px)`}if(!WALK.raf)walkHud()}
+function walkFree(x,z,it){const r=WALK.R;if(it.some(q=>Math.abs(x-q.x)<q.a+r&&Math.abs(z-q.z)<q.b+r))return false;return wIn(x,z,r)||wOut(x,z,r)||walkDoor(x,z,r)}
+function walkMove(dx,dz){const it=walkGrid().items,bd=bounds(),n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/0.12));dx/=n;dz/=n;
+  for(let k=0;k<n;k++){if(!walkFree(WALK.x,WALK.z,it)){WALK.x+=dx;WALK.z+=dz;continue}
+    if(walkFree(WALK.x+dx,WALK.z+dz,it)){WALK.x+=dx;WALK.z+=dz}else if(walkFree(WALK.x+dx,WALK.z,it))WALK.x+=dx;else if(walkFree(WALK.x,WALK.z+dz,it))WALK.z+=dz}
+  WALK.x=wCl(WALK.x,bd.x1-17.5,bd.x2+17.5);WALK.z=wCl(WALK.z,bd.z1-17.5,bd.z2+17.5)}
+/* kritisch gedämpfte Feder: weich anfahren und ohne Überschwingen ankommen */
+function walkDamp(err,vel,T,max,dt){const w=2/T;let v=vel,x=-err;const n=Math.max(1,Math.ceil(dt/0.02)),h=dt/n;let moved=0;for(let i=0;i<n;i++){v+=(-w*w*x-2*w*v)*h;v=wCl(v,-max,max);x+=v*h;moved+=v*h}return[moved,v]}
+function walkAim(yaw,pit,dt,T){const a=walkDamp(wAng(yaw,WALK.yaw),WALK.vy,T||0.7,1.15,dt);WALK.yaw+=a[0];WALK.vy=a[1];if(pit!=null){const b=walkDamp(1.36-Math.tan(pit)*1.25-cam.pol,WALK.vp,0.9,0.8,dt);cam.pol=wCl(cam.pol+b[0],0.15,1.75);WALK.vp=b[1]}return Math.abs(WALK.vy)>0.002||Math.abs(WALK.vp)>0.002||Math.abs(wAng(yaw,WALK.yaw))>0.004}
+function walkStep(dt){let mvd=false;WALK.yaw=walkHead();cam.az=-0.8;const K=WALK.keys,f=(K.has("f")?1:0)-(K.has("b")?1:0),t=(K.has("r")?1:0)-(K.has("l")?1:0),sd=(K.has("sr")?1:0)-(K.has("sl")?1:0);
+  if(WALK.fly){WALK.fly.t=Math.min(1,WALK.fly.t+dt/1.7);if(WALK.fly.t>=1)WALK.fly=null;return true}
+  if(WALK.gate){const G=WALK.gate;G.t+=dt;const k=wCl((G.t-0.9)/1.9,0,1);if(G.m.parent&&k>0){setGate(G.m,wEase(k));E.shadowDirty();mvd=true}if(k>=1||!G.m.parent)WALK.gate=null}
+  if(f||t||sd){walkLook();WALK.mv=null;WALK.tgt=null;WALK.item=null}
+  const q=1-Math.exp(-dt*7),sp=K.has("run")?3.6:1.8;WALK.kv+=(f*sp-WALK.kv)*q;WALK.ks+=(sd*sp*0.8-WALK.ks)*q;WALK.kt+=(t*1.5-WALK.kt)*q;const kv=WALK.kv+WALK.push;WALK.push*=Math.exp(-dt*3.2);if(Math.abs(WALK.push)<0.03)WALK.push=0;
+  for(const k of["kv","ks","kt"])if(Math.abs(WALK[k])<0.01)WALK[k]=0;
+  if(kv||WALK.ks||WALK.kt){const h=WALK.yaw;WALK.yaw+=WALK.kt*dt;walkMove((Math.cos(h)*kv-Math.sin(h)*WALK.ks)*dt,(Math.sin(h)*kv+Math.cos(h)*WALK.ks)*dt);mvd=true}
+  const m=WALK.mv,s=WALK.st[WALK.si];
+  if(m){const left=m.c.len-m.s,nx=m.c.at(m.s+Math.min(2.4,Math.max(0.5,left))),dir=Math.atan2(nx.z-WALK.z,nx.x-WALK.x);
+    const aim=m.face&&left<Math.min(4.5,m.c.len*0.6)?Math.atan2(m.face.z-m.c.at(m.c.len).z,m.face.x-m.c.at(m.c.len).x):dir;let slow=1,turn=false;
+    if(!m.keep){turn=walkAim(left<0.05&&!m.face?WALK.yaw:aim,m.pit!=null&&left<6?m.pit:m.face?0:null,dt);const dh=Math.abs(wAng(dir,WALK.yaw));if(m.s<0.5||left>4.5)slow=wCl(1.5-dh*0.95,0.0,1)}
+    if(WALK.gate&&m.gate)slow=0;const vt=Math.min(m.max*slow,Math.sqrt(2*m.acc*0.7*Math.max(0,left)));m.v+=wCl(vt-m.v,-m.acc*2.4*dt,m.acc*dt);if(left>0.01&&slow>0&&m.v<0.05)m.v=0.05;m.s=Math.min(m.c.len,m.s+m.v*dt);const p=m.c.at(m.s);WALK.x=p.x;WALK.z=p.z;mvd=true;
+    if(m.c.len-m.s<0.02&&(!turn||m.keep||!m.face)){WALK.mv=null;WALK.tgt=null;WALK.vy=WALK.vp=0}}
+  else if(WALK.play&&s){WALK.dw+=dt;if(s.pan&&WALK.dw<s.dur){const p=walkPan(s,(WALK.dw-0.3)/(s.dur*0.85));mvd=walkAim(Math.atan2(p.z-s.p.z,p.x-s.p.x),s.pit,dt,0.5)||mvd}walkBar();
+    if(WALK.dw>=s.dur&&!WALK.gate){if(WALK.si>=WALK.st.length-1){WALK.play=false;WALK.done=true;walkCard()}else walkGo(WALK.si+1)}}
+  const e=inRects(WALK.x,WALK.z)?Y0:GROUND;if(Math.abs(e-WALK.eye)>0.002){WALK.eye+=(e-WALK.eye)*(1-Math.exp(-dt*6));mvd=true}
+  return mvd}
+function walkLoop(){if(WALK.raf||!WALK.on)return;WALK.last=performance.now();
+  const f=now=>{WALK.raf=0;if(!WALK.on)return;const dt=wCl((now-WALK.last)/1000,0.001,0.2);WALK.last=now;if(walkStep(dt)){if(reqRender.id){cancelAnimationFrame(reqRender.id);reqRender.id=0}render()}
+    if(WALK.mv||WALK.play||WALK.fly||WALK.gate||WALK.keys.size||WALK.kv||WALK.ks||WALK.kt||WALK.push||Math.abs((inRects(WALK.x,WALK.z)?Y0:GROUND)-WALK.eye)>0.002)WALK.raf=requestAnimationFrame(f)};
+  WALK.raf=requestAnimationFrame(f)}
+/* Kamera im Rundgang; beim Start gleitet sie aus der Außenansicht auf Augenhöhe herunter */
+function walkCam(){if(WALK.g0!==GATES)walkRefresh();const h=walkHead(),e=WALK.eye+1.65;camera.position.set(WALK.x,e,WALK.z);camera.lookAt(WALK.x+Math.cos(h)*10,e+(1.36-cam.pol)*8,WALK.z+Math.sin(h)*10);let fv=walkFov();
+  if(WALK.fly){const F=WALK.fly,k=wEase(F.t);camera.position.lerpVectors(F.p,camera.position.clone(),k);camera.quaternion.slerpQuaternions(F.q,camera.quaternion.clone(),wEase(wCl(F.t*1.15,0,1)));fv=F.f+(fv-F.f)*k}
+  if(Math.abs(camera.fov-fv)>0.01){camera.fov=fv;camera.updateProjectionMatrix()}walkHud()}
+/* Halle wurde während des Rundgangs geändert: Wege und Halte neu berechnen, Standort behalten */
+function walkRefresh(){WALK.g0=GATES;WALK.g=null;walkStartPos();const g=walkGrid();if(!g.ok[g.id(WALK.x,WALK.z)]){const v=g.near(WALK.x,WALK.z);if(v>=0)Object.assign(WALK,g.pos(v))}WALK.mv=null;WALK.tgt=null;WALK.item=null;WALK.st=walkTour();WALK.si=wCl(WALK.si,0,WALK.st.length-1);walkMapBase();walkCard()}
+function walkStartPos(){const L=S.L,B=S.B,g=GATES.find(t=>t.key==="front"&&t.k==="g")||(sideOpen("front")?null:GATES.find(t=>t.k==="g"&&!t.key.startsWith("wing"))||GATES.find(t=>!t.key.startsWith("wing")))||null;
+  const k=g?g.key:"front",u=g?g.u:0,d=Math.min(3,B/4,L/4),o=wCl(Math.max(S.H*1.7,L*0.32),10.5,16),at=(a,q=0)=>({front:{x:u+q,z:B/2+a},back:{x:-u-q,z:-B/2-a},left:{x:-L/2-a,z:u+q},right:{x:L/2+a,z:-u-q}})[k],wl=(k==="front"||k==="back"?L:B)/2,to=u>wl*0.15?-1:1;WALK.start=g;
+  const G2=walkGrid(),v=G2.near(at(-d).x,at(-d).z);const inn=v>=0?G2.pos(v):at(-d);let out=at(o,-to*Math.min(4,o*0.3));const face=at(0,to*Math.min(3.5,wl*0.3));if(!g&&!sideOpen("front"))out=inn;WALK.s0={in:out===inn?{x:inn.x,z:inn.z-4}:at(-d),out,face:out===inn?{x:inn.x,z:inn.z-4}:face}}
+function walkStart(){if(!THREE_OK||WALK.on)return;hit("rundgang");cutOff();closeDimEdit();stopInert();orbit=false;if(explode>0.5)$("tExplode").click();const F={p:camera.position.clone(),q:camera.quaternion.clone(),f:camera.fov,t:0};
+  inside=true;WALK.og=new Set(openGates);document.body.classList.add("walking");if(MOB)document.documentElement.classList.add("walkfull");$("walkUI").hidden=false;for(const id of["tWalk","mWalk"])$(id).setAttribute("aria-pressed",true);
+  for(const o of hall.children)if(o.userData.gate)openGates.add(o.userData.gate);build();WALK.g=null;WALK.g0=GATES;walkStartPos();
+  Object.assign(WALK,{on:true,si:0,done:false,item:null,dw:0,mv:null,tgt:null,hov:null,gate:null,push:0,kv:0,kt:0,ks:0,play:!RMQ.matches});WALK.st=walkTour();if(E.resize)E.resize();const s=WALK.st[0];walkSet(s.p,s.face,s.pit);
+  /* das erste Tor fährt vor den Augen des Besuchers auf */
+  if(!RMQ.matches&&WALK.start&&WALK.start.k==="g"){const id=WALK.start.key+":"+GATES.filter(t=>t.key===WALK.start.key).indexOf(WALK.start),m=hall.children.find(o=>o.userData.gate===id);if(m){setGate(m,0);E.shadowDirty();WALK.gate={m,t:-1.7}}}
+  /* Anflug nur, wenn der Weg frei an der Halle vorbeiführt */
+  const mid=[0.35,0.55,0.75,0.9].some(k=>inRects(F.p.x+(s.p.x-F.p.x)*k,F.p.z+(s.p.z-F.p.z)*k));if(!RMQ.matches&&!mid)WALK.fly=F;else{const f=$("walkFade");f.classList.add("on");setTimeout(()=>f.classList.remove("on"),60);if(WALK.gate)WALK.gate.t=0}
+  walkMapBase();walkCard();render();walkHint(MOB?"Boden antippen: hingehen. Wischen: umsehen.":"Auf den Boden klicken: hingehen. Ziehen: umsehen.",9000);walkLoop()}
+function walkStop(){if(!WALK.on)return;stopInert();WALK.on=false;WALK.play=false;WALK.mv=WALK.fly=WALK.gate=WALK.g=WALK.hov=null;WALK.keys.clear();cancelAnimationFrame(WALK.raf);WALK.raf=0;clearTimeout(walkFade.t);walkFade.fn=null;$("walkFade").classList.remove("on");walkHint("");$("walkTip").hidden=true;
+  $("walkUI").hidden=true;document.body.classList.remove("walking");document.documentElement.classList.remove("walkfull");view.style.cursor="";for(const id of["tWalk","mWalk"])$(id).setAttribute("aria-pressed",false);
+  openGates.clear();for(const k of WALK.og||[])openGates.add(k);inside=false;$("tInside").setAttribute("aria-pressed",false);if(E.resize)E.resize();cam.az=-0.8;cam.pol=ISOP;fitCamera();draw()}
+if(THREE_OK){
+  $("tWalk").onclick=$("mWalk").onclick=()=>{WALK.on?walkStop():walkStart()};
+  $("walkEnd").onclick=()=>{walkStop();$(MOB?"mWalk":"tWalk").focus({preventScroll:true})};$("walkPrev").onclick=()=>walkJump(-1);$("walkNext").onclick=()=>walkJump(1);$("walkAuto").onclick=()=>walkPlay(!WALK.play);
+  $("walkMap").onclick=e=>{if(WALK.fly)return;const r=e.currentTarget.getBoundingClientRect(),px=(e.clientX-r.left)*WMAP.w/r.width,py=(e.clientY-r.top)*WMAP.h/r.height;WALK.play=false;let b=-1,bd=MOB?16:11;WALK.st.forEach((s,i)=>{const d=Math.hypot(WMAP.X(s.p.x)-px,WMAP.Z(s.p.z)-py);if(d<bd){bd=d;b=i}});
+    if(b>=0){walkGo(b,{fast:true});return}const g=walkGrid(),v=g.near(WMAP.ix(px),WMAP.iz(py));if(v<0)return;const p=g.pos(v),l=Math.hypot(p.x-WALK.x,p.z-WALK.z);WALK.item=null;walkTo(p,{max:wCl(l/2.6,2,7),acc:3});walkCard()};
+  $("tInside").addEventListener("click",()=>{if(WALK.on)walkStop()},true);
+  view.addEventListener("pointermove",e=>{if(WALK.on&&!e.buttons)walkHover(e)});view.addEventListener("pointerleave",()=>{if(WALK.on&&WALK.hov){WALK.hov=null;$("walkTip").hidden=true;walkHud()}});
+  const KM={ArrowUp:"f",KeyW:"f",ArrowDown:"b",KeyS:"b",ArrowLeft:"l",ArrowRight:"r",KeyA:"sl",KeyD:"sr",ShiftLeft:"run",ShiftRight:"run"};
+  document.addEventListener("keydown",e=>{if(!WALK.on||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||document.querySelector("dialog[open]"))return;if(e.key==="Escape"){walkStop();return}
+    if(e.code==="Space"&&!/BUTTON/.test(e.target.tagName)){e.preventDefault();$("walkAuto").click();return}const k=KM[e.code];if(!k)return;e.preventDefault();if(WALK.fly)return;WALK.keys.add(k);walkLoop()});
+  document.addEventListener("keyup",e=>{const k=KM[e.code];if(k)WALK.keys.delete(k)});window.addEventListener("blur",()=>WALK.keys.clear());
+}else{$("tWalk").hidden=true;$("mWalk").hidden=true}
+
 /* ---------- Anfrage direkt ins Büro ----------
    endpoint: Adresse des Formulardienstes (z. B. https://formcarry.com/s/ABC123). Der Dienst leitet die Anfrage samt
    PDF und DXF als E-Mail an office weiter. Leer = Notlösung über das E-Mail-Programm des Kunden. */
@@ -2794,10 +3130,10 @@ async function sendInquiry(nr,d,txt){
   if(!INQ.endpoint)return{ok:false,why:"aus"};
   const fd=new FormData();const pr=prio();const link=location.href.split("#")[0]+"#"+encodeState();
   const add=(k,v)=>fd.append(k,v==null?"":String(v));
-  add("_subject",`[Hallenanfrage ${pr.k}] ${nr} ${fmt(S.L,1)} × ${fmt(S.B,1)} m, ${$("firma").value||$("name").value}, ${($("plz").value+" "+$("ort").value).trim()}`);
+  add("_subject",inqSubject(nr));
   add("nummer",nr);add("name",$("name").value.trim());add("email",$("mail").value.trim());add("firma",$("firma").value.trim());add("telefon",$("tel").value.trim());
   add("rueckruf",$("rueck").checked?"ja":"nein");add("bauort",($("plz").value+" "+$("ort").value).trim());add("prioritaet",pr.t);
-  add("halle",`${PRESETS[S.preset].n}, ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}`);add("link_zur_planung",link);add("anfrage",officeText(nr,true,d));add("datenblatt_technisch",txt);
+  add("halle",`${PRESETS[S.preset].n}, ${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}`);add("link_zur_planung",link);add("anfrage",officeText(nr,true,d,true));add("datenblatt_technisch",txt);
   add("einwilligung","Ja, Datenschutzerklärung gelesen ("+d.toLocaleString("de-DE")+")");add("_gotcha","");
   const base=`Gellhaus-Hallenplanung-${nr}`;
   if(THREE_OK){try{fd.append("pdf_datenblatt",await buildPDF(nr,d),base+".pdf")}catch(e){add("hinweis","PDF konnte im Browser nicht erstellt werden, bitte über den Link öffnen.")}}
@@ -2807,6 +3143,15 @@ async function sendInquiry(nr,d,txt){
   try{const r=await fetch(INQ.endpoint,{method:"POST",body:fd,headers:{Accept:"application/json"},signal:ac.signal});clearTimeout(to);return{ok:r.ok,why:r.ok?"":"http "+r.status}}
   catch(e){clearTimeout(to);return{ok:false,why:e.name==="AbortError"?"zeit":"netz"}}
 }
+/* ---------- Nutzung zählen ----------
+   Nur +1 je Ereignis und Besuch: kein Cookie, keine Kennung, keine Angaben aus der Planung. Gezählt wird nur auf der echten Seite.
+   url leer: freier Zähldienst Abacus (derselbe wie bei der Anfragenummer), je Monat ein Zähler, Auswertung in zahlen.html.
+   url gesetzt: POST mit ereignis und geraet an die eigene Adresse. Eigene Geräte zählen nicht mit: Seite einmal mit ?intern=1 öffnen. */
+const HIT=Object.assign({url:"",base:"https://abacus.jasoncameron.dev/hit/gellhaus-eu/hp-",live:NRC.live,log:null},window.HP_HIT||{}),hitSeen=new Set();
+function hit(ev){if(hitSeen.has(ev))return;hitSeen.add(ev);const g=MOB?"handy":"pc";if(HIT.log)HIT.log(ev,g);let own=!!navigator.webdriver;try{const q=(location.search.match(/[?&]intern=([01])/)||[])[1];if(q)localStorage.setItem("hp_intern",q);if(localStorage.getItem("hp_intern")==="1")own=true;}catch(e){}
+  if(!HIT.live||own||(EMBED&&MOB))return;/* am Handy steht auf gellhaus.eu nur die Startkachel, gezählt wird erst der geöffnete Planer */const o={mode:"no-cors",cache:"no-store",keepalive:true,credentials:"omit",referrerPolicy:"no-referrer"};
+  try{if(HIT.url)fetch(HIT.url,Object.assign({method:"POST",body:new URLSearchParams({ereignis:ev,geraet:g})},o)).catch(()=>{});else fetch(HIT.base+new Date().toISOString().slice(0,7)+"-"+ev+(ev==="offen"?"-"+g:""),o).catch(()=>{})}catch(e){}}
+setTimeout(()=>hit("offen"),1500);for(const t of["pointerdown","keydown"])document.addEventListener(t,()=>hit("benutzt"),{once:true,capture:true});
 let sending=false;
 async function submit(){
   if(sending)return;sending=true;const btn=$("next");const was=btn.textContent;btn.disabled=true;btn.textContent="Wird gesendet …";$("formErr").textContent="";
@@ -2815,32 +3160,46 @@ async function submit(){
   const txt=sheetLines(nr,d).join("\n");$("sheet").textContent=officeText(nr,true,d);$("sheet").classList.add("nice");
   let res={ok:false,why:"aus"};try{res=await sendInquiry(nr,d,txt)}catch(e){res={ok:false,why:"fehler"}}
   btn.disabled=false;btn.textContent=was;sending=false;
-  document.body.classList.toggle("sent",res.ok);
+  document.body.classList.toggle("sent",res.ok);hit(res.ok?"gesendet":"nurtext");planSent(nr);
   const off=res.why==="aus";
   $("okline").textContent=res.ok?`Ihre Anfrage ${nr} ist bei Gellhaus im Büro angekommen.`:off?`Ihre Anfrage ${nr} ist fertig. Bitte schicken Sie sie jetzt wie unten beschrieben an uns.`:`Ihre Anfrage ${nr} ist fertig, konnte aber nicht automatisch übertragen werden.`;
   $("sendFail").hidden=res.ok;$("mailOffice").hidden=true;
-  if(!res.ok){$("mbText").value=officeText(nr,true,d);const subj=`Hallenanfrage ${nr} – ${$("firma").value||$("name").value}`;
+  if(!res.ok){$("mbText").value=officeText(nr,true,d);const subj=inqSubject(nr);
     let body=officeText(nr,false,d);if(body.length>1500)body=body.slice(0,1500)+"\n…";
     $("mbOpen").href=`mailto:info@gellhaus.eu?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`}
   $("icsBtn").hidden=!$("tDatum").value;renderChecklist();
-  if(THREE_OK){inside=false;$("tInside").setAttribute("aria-pressed",false);cam.az=-0.8;cam.pol=1.26;fitCamera();highlight=false;stage=99;cutOff();build();placeCamera();$("shot").src=E.snapshot({frames:6,type:"image/jpeg",quality:0.86});render()}
+  if(THREE_OK){inside=false;$("tInside").setAttribute("aria-pressed",false);cam.az=-0.8;cam.pol=ISOP;fitCamera();highlight=false;stage=99;cutOff();build();placeCamera();$("shot").src=E.snapshot({frames:6,type:"image/jpeg",quality:0.86});render()}
   go(ST_RESULT);if(THREE_OK)playStages();
 }
-function prio(){const t=$("termin").value,ph=$("phase").value;if(t==="So bald wie möglich"||ph==="Will zeitnah beauftragen")return{k:"A",t:"A, zeitnah (Rückruf am selben Tag)"};if(t==="In 3 bis 6 Monaten"||ph==="Konkrete Planung"||ph==="Vergleiche Angebote")return{k:"B",t:"B, konkret (Rückruf in 2 Werktagen)"};return{k:"C",t:"C, Orientierung (Rückruf in der Woche)"}}
+/* ---------- Anfragen vorsortieren ----------
+   A, B, C aus Termin, Planungsstand und Baugenehmigung. Dazu grobe Entfernung ab Vechta (Luftlinie, aus den ersten drei
+   Ziffern der PLZ) und alles, was das Büro vor dem Rückruf wissen sollte. Der Kunde sieht die Einstufung nicht. */
+function prio(){const p={"So bald wie möglich":3,"In 3 bis 6 Monaten":2,"In 6 bis 12 Monaten":1}[$("termin").value]||0,q={"Will zeitnah beauftragen":3,"Vergleiche Angebote":2,"Konkrete Planung":2}[$("phase").value]||0,r={"Liegt vor":2,"Ist beantragt":1}[$("genehm").value]||0,n=p+q+r;
+  return n>=5?{k:"A",t:"A, zeitnah (Rückruf am selben Tag)"}:n>=2?{k:"B",t:"B, konkret (Rückruf in 2 Werktagen)"}:{k:"C",t:"C, Orientierung (Rückruf in der Woche)"}}
+const PLZKM="----------ssssspqsts------uwxustq--------llmlmnpnp-----------jjhggkkjm---mkmlkmnoppqooq---fqpprrr----nnonnnnnnf---------nnnnooo---nn-nnmn---mn--mlljkn--sq-p-opq--po-n-mkinmlqqp----kkimopr---f-dgh-----aaaaaa----a99aab88--aaaaaa9aab-----eegcf-eefgccdeg---aababeg-326786754--2476733--344---44---89db7----7--787-779998-5457-554345667-88-66f555--ccbade---edegggff--hhfgh-----cbdedb8---fbaccacbd-fghegge-----d-ddddc-efefee-ef--cccccdddd-----------aaa-9aba--bbbcba9aabbb9bb----ccc-ccdddd-6665678--445213245--ffg--feffef-eeedd--iihhgg-----gghhhgffi--nnokm----kl-lmmn--iiiighijk-e-ecdfg---bbbbbcaab-8978989aab---jjk-----jiij---------------kkkkjjilln--lmmlnnl--kgkkhijjk-rqrqqpqpqoonppmoon--ooo-onpp--pp-on-----u-ttuuut-uvtttsts--vwvxxxvww-vvvvuuuu--rrrstsqppqrtsus------sssstqrq-------vwuxzzBBCzyx--zzzyBCBCB----BBBBBBB--BBCCCCCBCBBDED----FEFFHDEF--zA-DCD----xwAAACCB---z-zyywvAB----CECA--CDBAzzBC--xwyxwvy-------ssrr--qtsqqrruv---tuwvtt--xx-xx-----DDAzBB----oppoqqrq--oonnmm----nonommjkmo-----ikk--ih-jjkhfhg";
+function plzKm(){const p=$("plz").value.trim();if(!/^\d{5}$/.test(p))return null;if(p==="49377")return 0;const c="0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".indexOf(PLZKM[+p.slice(0,3)]);return c<0?null:Math.max(10,c*15)}
+function plzFar(){const k=plzKm();return k==null?"":k===0?"in Vechta":`ca. ${k} km ab Vechta`}
+function inqPlace(){return ($("plz").value+" "+$("ort").value).trim()}
+function inqSubject(nr){const w=$("termin").value,f=plzFar();return `[Hallenanfrage ${prio().k}] ${fmt(S.L,1)} × ${fmt(S.B,1)} m | ${inqPlace()||"Bauort offen"}${f?` (${f})`:""} | ${w&&w!=="Noch offen"?w:"Termin offen"} | ${$("firma").value.trim()||$("name").value.trim()} | ${nr}`}
+function glance(intern){const G=geometry(),f=plzFar(),v=id=>$(id).value.trim(),L=[`Halle: ${fmt(S.L,1)} × ${fmt(S.B,1)} m, ${fmt(G.area)} m²`,`Bauort: ${inqPlace()||"noch offen"}${f?`, ${f} (Luftlinie, grob)`:""}`,`Fertigstellung: ${v("termin")||"Noch offen"}`,`Stand: ${v("phase")}`];if(!intern)return L;
+  const a=[],o=[],g=S.grund||{};if(G.ridge>10)a.push(`Höhe ${fmt(G.ridge,1)} m, über 10 m`);if(S.B>30)a.push(`Spannweite ${fmt(S.B,1)} m`);if(S.kran&&S.kran.startsWith("Brücken"))a.push(S.kran);if(g.lage==="aussen")a.push("Außenbereich");if(g.zufahrt==="nein")a.push("enge Zufahrt");if((plzKm()||0)>=150)a.push("weite Anfahrt für die Montage");if($("rueck").checked)a.push("Rückruf gewünscht");
+  if(!inqPlace())o.push("Bauort");if(!v("tel"))o.push("Telefon");if(v("termin")==="Noch offen")o.push("Termin");if(v("genehm").startsWith("Noch nicht"))o.push("Baugenehmigung");
+  if(a.length)L.push(`Beachten: ${a.join(", ")}`);if(o.length)L.push(`Noch offen: ${o.join(", ")}`);return L}
 /* Lesbarer Text der Anfrage fürs Büro (ohne Tabellen-Code und ohne lange Links) */
-function officeText(nr,withLink,d){
+function officeText(nr,withLink,d,intern){
   d=d||new Date();const G=geometry();const [tw,th]=S.torGr.split("x").map(Number);const v=id=>($(id)&&$(id).value||"").trim();const pr=prio();
   const walls=WALLS.map(([k,n])=>{if(sideOpen(k))return `${n}: offen`;const w=S.walls[k];const a=[];if(w.g)a.push(`${w.g} Tor${w.g>1?"e":""}`);if(w.d)a.push(`${w.d} Tür${w.d>1?"en":""}`);if(w.w)a.push(`${w.w} Fenster`);return a.length?`${n}: ${a.join(", ")}`:""}).filter(Boolean);
   const aus=ausLines().map(l=>l.trim().replace(/:\s+/,": ")).filter(l=>l&&l!=="–");
   const sec=(t,rows)=>{const r=rows.filter(Boolean);return r.length?["",`■ ${t}`,...r]:[]};
   const gw=$("tArt").value?$("tArt").value+(v("tDatum")?", "+new Date(v("tDatum")).toLocaleDateString("de-DE"):"")+", "+$("tZeit").value:"Rückruf";
-  const L=[`HALLENANFRAGE ${nr}`,`${d.toLocaleDateString("de-DE")}, ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr · Priorität ${pr.t}`,
+  const L=[`HALLENANFRAGE ${nr}`,`${d.toLocaleDateString("de-DE")}, ${d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})} Uhr${intern?` · Priorität ${pr.t}`:""}`,
+    ...sec("AUF EINEN BLICK",glance(intern)),
     ...sec("KONTAKT",[`Name: ${v("name")||"–"}`,v("firma")&&`Firma: ${v("firma")}`,`Telefon: ${v("tel")||"–"}${$("rueck").checked?" (bitte zurückrufen)":""}`,`E-Mail: ${v("mail")||"–"}`,`Bauort: ${(v("plz")+" "+v("ort")).trim()||"–"}`,`Gesprächswunsch: ${gw}`]),
     ...sec("HALLE",[`Typ: ${PRESETS[S.preset].n}, ${formText(S)}`,`Maße: ${fmt(S.L,1)} × ${fmt(S.B,1)} m, ${fmt(G.area)} m² Grundfläche`,`Höhe: ${traufeText(G)}`,
       `Dach: ${S.dach}${S.dach!=="Flachdach"?" "+S.P+"°":""}, ${S.dh}, ${RAL[S.cr][0]}`,`Wände: ${S.wand}, ${RAL[S.cw][0]}`,
       `Tore: ${S.torTyp} ${fmt(tw,1)} × ${fmt(th,1)} m${S.torE?", elektrisch":""}`,...walls.map(w=>"   – "+w),extrasText(", ")&&`Extras: ${extrasText(", ")}`]),
     ...sec("AUSSTATTUNG",aus.map(a=>"– "+a)),
-    ...sec("PROJEKT",[`Fertigstellung: ${$("termin").value}`,`Stand: ${$("phase").value}`,`Baugenehmigung: ${$("genehm").value}`,`Fundamente: ${$("fund").value}`]),
+    ...sec("PROJEKT",[`Baugenehmigung: ${$("genehm").value}`,`Fundamente: ${$("fund").value}`]),
     ...sec("HINWEIS DES KUNDEN",[v("msg"),$("plan").files[0]&&`Anhang: ${$("plan").files[0].name}`])];
   if(withLink)L.push(...sec("PLANUNG IN 3D ÖFFNEN",[location.href.split("#")[0]+"#"+encodeState()]));
   L.push("","Erstellt mit dem Gellhaus Hallenplaner · www.gellhaus.eu/hallenkonfigurator");
@@ -2867,7 +3226,7 @@ function sheetLines(nr,d){
 /* ---------- PDF-Datenblatt mit vier Ansichten ---------- */
 async function captureViews(){const out=[];const was={xray,inside,explode,az:cam.az,pol:cam.pol,dist:cam.dist,t:cam.target.clone(),stage,cut:CUT.on,chain:showChain,hl:highlight};stage=99;showChain=false;highlight=false;explode=0;inside=false;CUT.on=false;labels.visible=true;
   const shot=()=>{build();placeCamera();return E.snapshot({frames:8,type:"image/jpeg",quality:0.88})};
-  xray=false;cam.az=-0.8;cam.pol=1.26;fitCamera();out.push(["Außenansicht",shot()]);
+  xray=false;cam.az=-0.8;cam.pol=ISOP;fitCamera();out.push(["Außenansicht",shot()]);
   cam.az=2.3;out.push(["Rückseite",shot()]);
   xray=true;cam.az=-0.8;out.push(["Tragwerk und Einbauten",shot()]);
   xray=false;inside=true;cam.az=-0.8;cam.pol=1.26;out.push(["Innenansicht",shot()]);
@@ -2875,7 +3234,7 @@ async function captureViews(){const out=[];const was={xray,inside,explode,az:cam
   xray=was.xray;inside=was.inside;explode=was.explode;CUT.on=was.cut;showChain=was.chain;highlight=was.hl;cam.az=was.az;cam.pol=was.pol;cam.dist=was.dist;cam.target.copy(was.t);stage=was.stage;build();if(explode)applyExplode();render();return out}
 async function saveFile(name,blob,msgEl){if(CAP.downloads){try{await CAP.downloads.save({filename:name,data:blob});if(msgEl)msgEl.textContent=name+" gespeichert.";return}catch(e){if(msgEl)msgEl.textContent="Speichern abgebrochen.";return}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);if(msgEl)msgEl.textContent=name+" wird heruntergeladen."}
-async function makePDF(msgEl){if(!THREE_OK){msgEl.textContent="Ohne 3D-Ansicht kein PDF.";return}msgEl.textContent="PDF wird erstellt …";
+async function makePDF(msgEl){hit("pdf");if(!THREE_OK){msgEl.textContent="Ohne 3D-Ansicht kein PDF.";return}msgEl.textContent="PDF wird erstellt …";
   const nr=(step===ST_RESULT&&$("okline").textContent.match(/H-[\d-]+/)||["Entwurf"])[0];let blob;
   try{blob=await buildPDF(nr,new Date())}catch(e){msgEl.textContent="PDF-Bibliothek konnte nicht geladen werden (kein Internet?).";return}
   await saveFile(`Gellhaus-Hallenplanung-${nr}.pdf`,blob,msgEl)}
@@ -2930,7 +3289,6 @@ async function buildPDF(nr,d){await loadScript("assets/lib/jspdf.umd.min.js");tr
 $("pdfBtn").onclick=()=>makePDF($("shareMsg"));$("pdfBtn2").onclick=()=>makePDF($("pdfMsg"));
 
 /* ---------- E-Mail: Planung an mich / ans Büro ---------- */
-$("mailSelf").onclick=()=>{const link=location.href.split("#")[0]+"#"+encodeState();const body=`Meine Hallenplanung bei Gellhaus (${fmt(S.L,1)} × ${fmt(S.B,1)} m, Traufe ${fmt(S.H,2)} m, ${S.dach}).\n\nLink zum Weiterplanen:\n${link}\n\nFranz-Josef Gellhaus Stahl- und Fahrzeugbau GmbH & Co. KG, Vechta`;location.href=`mailto:?subject=${encodeURIComponent("Meine Hallenplanung bei Gellhaus")}&body=${encodeURIComponent(body)}`};
 const copyTxt=async(t,okMsg)=>{try{await navigator.clipboard.writeText(t);$("mbMsg").textContent=okMsg;return}catch(e){}
   const ta=$("mbText");const old=ta.value;ta.value=t;ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}ta.value=old;if(t===old)ta.select();
   $("mbMsg").textContent=ok?okMsg:"Kopieren ging nicht automatisch. Bitte den Text im Feld markieren und kopieren (Strg+C)."};
@@ -2980,7 +3338,7 @@ $("quickBtn").onclick=e=>{e.preventDefault();$("dlgQuick").showModal()};
 $("quickGo").onclick=()=>{const pre={agrar:3,lkw:0,werk:1,lager:2}[QA.q1];applyPreset(pre);const [L,B]=QA.q2.split("x").map(Number);S.L=L;S.B=B;
   S.dach=QA.q3;S.P=QA.q3==="Satteldach"?12:QA.q3==="Pultdach"?7:S.P;
   if(QA.q1==="lkw"){S.torGr="4x4.5";S.H=Math.max(S.H,6)}if(QA.q1==="agrar"){S.torGr="5x5";S.H=Math.max(S.H,6)}
-  syncForm();readForm();fitCamera();$("dlgQuick").close();go(1);draw()};
+  syncForm();readForm();fitCamera();$("dlgQuick").close();PLAN.on=true;go(1);draw()};
 try{if(!location.hash&&!(MOB&&EMBED)&&!sessionStorage.getItem("gh_quick")){
   /* Eingebettet erst öffnen, wenn mindestens 320 px des Planers im sichtbaren Bereich der Website liegen, und dort mittig */
   const openQ=()=>{if(step!==0)return;sessionStorage.setItem("gh_quick","1");const d=$("dlgQuick");d.showModal();
@@ -3009,7 +3367,7 @@ let mqGo=null;
   sw.onclick=e=>{e.preventDefault();try{localStorage.setItem("hp_ui",MOB?"pc":"handy")}catch(er){}const u=new URL(location.href);u.searchParams.delete("ui");u.hash=encodeState();location.replace(u.toString());setTimeout(()=>location.reload(),50)};
   if(MOB||EMBED){
   /* Ansicht-Menü statt zwölf Knöpfen im Modell */
-  const MV=MOB?[["tXray","Tragwerk"],["tInside","Innen"],["tExplode","Aufbau"],["tCut","Schnitt"],["tSun","Sonnenstand"],["tNight","Abend"],["tDim","Maße"],["tChain","Maßkette"],["tScale","Vergleich"],["vp:front","Von vorn"],["vp:side","Von der Seite"],["vp:top","Von oben"],["tReset","Gesamtansicht"],["tAR","Auf dem Hof (AR)"],["tFoto","Ins Hoffoto setzen"]]:[["tExplode","Aufbau"],["tCut","Schnitt"],["tSun","Sonnenstand"],["tNight","Abend"],["tDim","Maße"],["tChain","Maßkette"],["tScale","Vergleich"],["tShot","Bild speichern"],["tFoto","Ins Hoffoto setzen"],["tAR","Auf dem Hof (AR)"]];
+  const MV=MOB?[["share","Planung speichern"],["tXray","Tragwerk"],["tInside","Innen"],["tExplode","Aufbau"],["tCut","Schnitt"],["tSun","Sonnenstand"],["tNight","Abend"],["tDim","Maße"],["tChain","Maßkette"],["tScale","Vergleich"],["vp:front","Von vorn"],["vp:side","Von der Seite"],["vp:top","Von oben"],["tReset","Gesamtansicht"],["tAR","Auf dem Hof (AR)"],["tFoto","Ins Hoffoto setzen"]]:[["tExplode","Aufbau"],["tCut","Schnitt"],["tSun","Sonnenstand"],["tNight","Abend"],["tDim","Maße"],["tChain","Maßkette"],["tScale","Vergleich"],["tShot","Bild speichern"],["tFoto","Ins Hoffoto setzen"],["tAR","Auf dem Hof (AR)"]];
   const tgt=k=>k.startsWith("vp:")?document.querySelector(`[data-vp="${k.slice(3)}"]`):$(k);
   const fill=()=>{$("mViewG").innerHTML=MV.map(([k,t])=>{const el=tgt(k);if(!el)return"";const pr=el.getAttribute("aria-pressed");return `<button type="button" data-k="${k}"${pr!=null?` aria-pressed="${pr}"`:""}${el.hidden?" hidden":""}>${t}</button>`}).join("")};
   $("mViewBtn").onclick=$("tMore").onclick=()=>{fill();$("mView").showModal()};$("mViewX").onclick=()=>$("mView").close();
@@ -3118,7 +3476,7 @@ const fromLink=hashParts[0].length>20&&decodeState(hashParts[0]);
 if(!fromLink)applyPreset(0);else syncForm();
 readForm();if(THREE_OK){if(!(S.ori in ORI))S.ori="S";$("sunOri").value=S.ori;applySun(false)}fitCamera();go(0);go.ready=1;
 try{Promise.all([document.fonts.load('600 16px "Barlow Semi Condensed"'),document.fonts.load('500 16px "Barlow Semi Condensed"')]).then(()=>{draw()}).catch(()=>{})}catch(e){}
-if(fromLink)go(1);
+if(fromLink)go(1);planStart(!!fromLink||hashRaw.startsWith("code="));
 if(AR_FLAG&&THREE_OK)setTimeout(openAR,300);
 })();
 </script>
