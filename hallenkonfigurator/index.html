@@ -52,7 +52,7 @@ var auto=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(
 if(q)try{localStorage.setItem("hp_ui",q)}catch(e){}
 if(q?q==="handy":s?s==="handy":auto)document.documentElement.classList.add("m")})();</script>
 <script src="assets/three-r187.min.js"></script>
-<script src="assets/hp-engine.js?v=39"></script>
+<script src="assets/hp-engine.js?v=40"></script>
 <style>
 /* Konzept „Werkhalle in Glas“: Apple-Systematik für einen Stahlbauer. Ruhige Gruppenflächen, schwebende Material-Leisten über dem Modell, Systemschrift mit größenabhängiger Laufweite. Gellhaus-Blau führt, Tor-Rot bleibt Signal. */
 :root{
@@ -2140,12 +2140,12 @@ function commitDimEdit(){if(!dimCur)return;const {ed,o}=dimCur;closeDimEdit();
   else if(ed.k==="gap"){const n=ed.items.length,j=ed.j,it=ed.items[j<n?j:n-1],nu=Math.round((j<n?ed.a+v+it.w/2:ed.len/2-v-it.w/2)*100)/100,cur=GATES.filter(t=>t.key===ed.key).map(t=>t.u);
     if(!Array.isArray(S.gpos[ed.key])||S.gpos[ed.key].length!==cur.length)S.gpos[ed.key]=cur;const idx=cur.findIndex(u=>Math.abs(u-it.u)<0.011);if(idx>=0)S.gpos[ed.key][idx]=nu}
   draw();if(step===ST_PLAN)renderPlan()}
+function gateHit(){const all=ray.intersectObjects(hall.children,false),h=all.find(h=>(h.object.userData.gate||h.object.userData.pick)&&h.distance-all[0].distance<0.8);if(!h)return null;const id=h.object.userData.gate||h.object.userData.pick;return hall.children.find(o=>o.userData.gate===id)||null}
 function gateAt(e){const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(ndc,camera);
-  const all=ray.intersectObjects(hall.children,false),hits=all.filter(h=>h.object.userData.gate&&h.distance-all[0].distance<0.8);if(!hits.length)return null;const [key,idx]=hits[0].object.userData.gate.split(":");const t=GATES.filter(g=>g.key===key)[+idx];return t?{key,idx:+idx,w:t.w}:null}
+  const m=gateHit();if(!m)return null;const [key,idx]=m.userData.gate.split(":");const t=GATES.filter(g=>g.key===key)[+idx];return t?{key,idx:+idx,w:t.w}:null}
 function clickGate(e){
   const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));ray.setFromCamera(ndc,camera);
-  const all=ray.intersectObjects(hall.children,false),hits=all.filter(h=>h.object.userData.gate&&h.distance-all[0].distance<0.8);if(!hits.length)return;
-  const m=hits[0].object,id=m.userData.gate;const open=!openGates.has(id);if(open)openGates.add(id);else openGates.delete(id);
+  const m=gateHit();if(!m)return;const id=m.userData.gate;const open=!openGates.has(id);if(open)openGates.add(id);else openGates.delete(id);
   const from=open?0:1,to=open?1:0;
   anims.push({t0:performance.now(),dur:RMQ.matches?1:800,fn:k=>{if(!m.parent)return;setGate(m,from+(to-from)*(1-Math.pow(1-k,3)))}});tick();
 }
@@ -2320,7 +2320,10 @@ function build(){
   fitShadow();
 }
 /* Torblatt auf Öffnungsgrad q (0 zu, 1 offen) stellen */
-function setGate(m,q){const u=m.userData;if(u.sdir){m.position.x=u.p0.x+u.sdir.x*u.sw*q;m.position.z=u.p0.z+u.sdir.z*u.sw*q}else{m.position.y=u.gy+q*u.gh*0.88;m.scale.y=1-q*0.86}}
+function setGate(m,q){const u=m.userData;if(u.sdir){m.position.x=u.p0.x+u.sdir.x*u.sw*q;m.position.z=u.p0.z+u.sdir.z*u.sw*q}else if(u.roll){const s=1-q*0.93;m.scale.y=s;m.position.y=u.gy+u.gh/2*(1-s)} /* Rolltor: wickelt sich in den Kasten über dem Tor */
+  else{ /* Sektionaltor: Oberkante läuft nach innen, das Blatt liegt am Ende waagerecht unter der Decke */
+    if(!u.q0){u.q0=m.quaternion.clone();u.in=new THREE.Vector3(0,0,-1).applyQuaternion(u.q0)}
+    const a=q*Math.PI/2,k=u.gh/2*Math.sin(a);m.position.set(u.p0.x+u.in.x*k,u.gy+u.gh/2*(1-Math.cos(a))+0.1*q,u.p0.z+u.in.z*k);m.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),-a).premultiply(u.q0)}}
 
 function buildHall(){
   const G=geometry(),L=S.L,B=S.B,H=S.H,A=S.aus;
@@ -2357,7 +2360,8 @@ function buildHall(){
       else parts.push([uvY(partBox(w-0.04,h,0.045,0,0,0),0.5/sh),0]);
       if(S.schlupf&&w>=2.4){const x0=w/2-0.8;parts.push([partBox(0.94,0.05,0.06,x0,-h/2+2.03,0),1],[partBox(0.05,2.02,0.06,x0-0.45,-h/2+1.01,0),1],[partBox(0.05,2.02,0.06,x0+0.45,-h/2+1.01,0),1],[partBox(0.04,0.13,0.09,x0+0.34,-h/2+1.05,0),1])}
       leaf=mergeParts(parts,[MAT.sec(),mAlu,MAT.glass()]);leaf.position.set(0,Y0+h/2,tW*0.4)}
-    leaf.userData.gate=gid;leaf.userData.gh=h;leaf.userData.keep=true;
+    leaf.userData.gate=gid;leaf.userData.gh=h;leaf.userData.roll=type==="Rolltor";leaf.userData.keep=true;
+    {const pk=new THREE.Mesh(boxGeo(w,h,0.02),std(0x000000));pk.visible=false;pk.userData.pick=gid;pk.userData.keep=pk.userData.noExport=true;pk.position.set(0,Y0+h/2,tW*0.4);stat.push(pk)} /* unsichtbare Klickfläche: ein offenes Tor lässt sich wieder schließen */
     if(S.ramm)for(const dx of[-w/2-0.45,w/2+0.45]){stat.push(cyl(0.09,1.1,MAT.yellow(),dx,Y0+0.55-0.05,tW+0.85,12));stat.push(cyl(0.092,0.16,MAT.dark(),dx,Y0+0.8,tW+0.85,12,false))}
     return{leaf,stat}}
   function doorParts(w,h){const stat=[],fw=0.07,mLeaf=std(0x4b5258,0.55,0.2),zl=tW*0.45;
@@ -2504,11 +2508,12 @@ function buildHall(){
       for(let [a,b] of key==="back"?backSegs:[[-len/2,len/2]]){if(b-a<0.05)continue;const ops=LAY[key].items.filter(o=>o.u+o.w/2>a&&o.u-o.w/2<b);if(horiz){if(a<=-len/2+0.01)a-=tW;if(b>=len/2-0.01)b+=tW}
         CUT[key].push(...wallOn(o=>hall.add(o),WM[key],a,b,topFn,peaks,ops,holes,mWall(key)))}}
     // Eckprofile in Rahmenfarbe (wie an der Referenzhalle)
-    for(const x of[-L/2,L/2])for(const z of[-B/2,B/2]){if(sideOpen(z>0?"front":"back")&&sideOpen(x>0?"right":"left"))continue;const h=wallTop(x,z)-Y0;hall.add(box(0.2,h,0.2,mFrame,x+Math.sign(x)*(tW-0.09),Y0+h/2,z+Math.sign(z)*(tW-0.09),false))}
+    for(const x of[-L/2,L/2])for(const z of[-B/2,B/2]){if(sideOpen(z>0?"front":"back")&&sideOpen(x>0?"right":"left"))continue;const h=wallTop(x,z)-Y0;hall.add(box(0.2,h,0.2,mFrame,x+Math.sign(x)*(tW-0.07),Y0+h/2,z+Math.sign(z)*(tW-0.07),false))}
   }
 
   /* ----- Dach ----- */
   LAYER=5;const lbOn=S.extras.includes("Lichtband im Dach"),bw=Math.min(2.5,B*0.12),hadd=o=>hall.add(o);
+  const mEave=xr?mRoof:std(roofHex,0.55,0);
   const kups=+A.kuppel?kuppelPos(L,B):[],xe=L/2+tW+ovg,ze=B/2+tW+ovg,PL=[];
   const kupHoles=(pl,zAxis,c,sMin,sMax,xMax)=>kups.map(k=>{const rel=V(k.x,roofY(k.x,k.z),k.z).sub(pl.O),x=rel.dot(pl.X),s=rel.dot(pl.Sd),hx=(zAxis?k.l:k.b)/2,hs=(zAxis?k.b:k.l)/2/c;return[x-hx,x+hx,s-hs,s+hs]}).filter(h=>h[2]>sMin+0.2&&h[3]<sMax-0.2&&Math.abs(h[0])<xMax-0.2&&Math.abs(h[1])<xMax-0.2);
   const eaves=[]; /* {P: Punkt an der Traufkante, hd: waagerechte Richtung nach außen, half: halbe Länge, along: Achse */
@@ -2565,6 +2570,7 @@ function buildHall(){
   if(st>=4)for(const e of eaves){const gx=Math.abs(e.hd.z)>0.5,P=e.P,gy=P.y-0.09;
     const segs=e.key==="back"&&WG.length?wallSegs(L,WG):[[e.a??-e.half,e.b??e.half]];
     for(const [a,b] of segs){const len=b-a,m=(a+b)/2;hall.add(gx?box(len,0.13,0.15,mZinc,m,gy,P.z+e.hd.z*0.085,false):box(0.15,0.13,len,mZinc,P.x+e.hd.x*0.085,gy,m,false));
+      hall.add(gx?box(len,tR+0.05,0.03,mEave,m,P.y+tR/2-0.012,P.z+e.hd.z*0.022,false):box(0.03,tR+0.05,len,mEave,P.x+e.hd.x*0.022,P.y+tR/2-0.012,m,false));
       if(e.post){for(let i=0;i<=G.bays;i++){const x=Math.max(-L/2+0.2,Math.min(L/2-0.2,-L/2+i*G.raster));hall.add(column(x,P.z-e.hd.z*0.25,P.y-0.25-Y0,0.18,0.18,mSteel));hall.add(cyl(0.05,P.y-0.2-GROUND,mZinc,x+0.18,(P.y-0.2+GROUND)/2,P.z-e.hd.z*0.25,10,false))}hall.add(box(L,0.24,0.12,mSteel,0,P.y-0.3,P.z-e.hd.z*0.25));continue}
       const n=Math.max(2,Math.round(len/13)+1),wallOff=tW+0.08;
       for(let i=0;i<n;i++){let t=a+0.45+(len-0.9)*i/(n-1);const wl=Math.max(-(gx?L:B)/2+0.3,Math.min((gx?L:B)/2-0.3,t));
@@ -2658,6 +2664,13 @@ function yardDetails(o){
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));const m=new THREE.Mesh(g,pv);m.receiveShadow=true;add(m)}
   if(kb.length){const m=new THREE.Mesh(mergeGeos(kb),MAT.kerb());m.receiveShadow=true;m.castShadow=false;add(m)}
   quads(soil,MAT.fade(0x3a3d22,0.55));
+  /* Grashalme, die über die Randsteine wachsen (nicht am Handy und nicht im Sparbetrieb) */
+  if(!E.lite&&!E.opt.lowfi&&soil.length){const r=E.rng(71),P=[],N=[],U=[],C=[],I=[];
+    for(const [a,b,,d] of soil){const len=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/len,uz=(b[1]-a[1])/len,ox=d[0]-a[0],oz=d[1]-a[1],ol=Math.hypot(ox,oz)||1,n=Math.min(1100,Math.floor(len*11));
+      for(let i=0;i<n;i++){const t=(i+r())/n*len,o=0.01+Math.pow(r(),2.2)*0.34,x=a[0]+ux*t+ox/ol*o,z=a[1]+uz*t+oz/ol*o,w=0.06+r()*0.07,h=(0.06+r()*0.09)*(1.1-o*1.6),an=r()*3.14,c=0.80+r()*0.34;
+        for(let k=0;k<2;k++){const cx=Math.cos(an+k*1.57)*w,cz=Math.sin(an+k*1.57)*w,q=P.length/3;P.push(x-cx,GROUND-0.01,z-cz,x+cx,GROUND-0.01,z+cz,x+cx,GROUND+h,z+cz,x-cx,GROUND+h,z-cz);U.push(0,0,1,0,1,1,0,1);for(let m=0;m<4;m++){N.push(0,1,0);const s=c*(m<2?0.70:1);C.push(s,s,s*0.94)}I.push(q,q+1,q+2,q,q+2,q+3)}}}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
+    const m=new THREE.Mesh(g,MAT.tuft());m.receiveShadow=true;m.castShadow=false;add(m)}
   /* Bankett neben der Fahrbahn */
   quads([[[-640,zr],[640,zr],[640,zr-1.5],[-640,zr-1.5],GROUND+0.015],[[-640,zr+6.5],[640,zr+6.5],[640,zr+8],[-640,zr+8],GROUND+0.015]],MAT.fade(0x8f8870,0.8));
   /* Entwässerungsrinne vor den Toren */
@@ -2677,23 +2690,39 @@ function itemMesh(it,H){
   if(it.k.startsWith("veh:"))return vehicleMesh(VEH.find(q=>q.k===it.k.slice(4)));
   const g=new THREE.Group();
   switch(it.k){
-    case"grube":{g.add(box(d.l,0.02,1,dark,0,0.012,0,false));for(const [w,dd,x,z] of[[d.l+0.16,0.08,0,-0.54],[d.l+0.16,0.08,0,0.54],[0.08,1.16,-d.l/2-0.04,0],[0.08,1.16,d.l/2+0.04,0]])g.add(box(w,0.06,dd,yellow,x,0.03,z,false));break}
+    case"grube":{g.add(box(d.l,0.02,1,dark,0,0.012,0,false));for(const [w,dd,x,z] of[[d.l+0.16,0.08,0,-0.54],[d.l+0.16,0.08,0,0.54],[0.08,1.16,-d.l/2-0.04,0],[0.08,1.16,d.l/2+0.04,0]])g.add(box(w,0.06,dd,yellow,x,0.03,z,false));
+      const alu=mk({color:0xb9bfc3,roughness:.45,metalness:.5}),nl=Math.floor(d.l*0.3/0.16);for(let i=0;i<nl;i++)g.add(box(0.14,0.03,0.96,alu,-d.l/2+0.12+i*0.16,0.03,0,false)); /* Rollabdeckung, ein Stück zugezogen */
+      for(let i=0;i<Math.floor(d.l*0.65/1.5);i++)for(const z of[-0.46,0.46])g.add(box(0.8,0.006,0.05,mk({color:0xfff6dc,emissive:0xfff0cc,emissiveIntensity:0.9}),d.l/2-0.9-i*1.5,0.026,z,false));
+      break}
     case"buehne":{const A=S.aus;
-      if(A.buehne==="2s"){for(const z of[-1.6,1.6])g.add(box(0.35,3.6,0.35,blue,0,1.8,z));g.add(box(0.4,0.2,3.6,steel,0,3.7,0));for(const z of[-1.1,1.1])g.add(box(2.2,0.12,0.25,steel,0.8,0.25,z))}
+      if(A.buehne==="2s"){const Y=0.42;for(const s of[-1,1]){const z=s*1.6;
+          g.add(box(0.9,0.03,0.5,blue,0,0.015,z),box(0.34,3.7,0.06,blue,0,1.88,z+s*0.12),box(0.06,3.7,0.26,blue,-0.14,1.88,z-s*0.02),box(0.06,3.7,0.26,blue,0.14,1.88,z-s*0.02)); /* U-Profil, nach innen offen */
+          g.add(cyl(0.03,3.5,steel,0,1.85,z,10,false),box(0.24,0.85,0.2,dark,0,Y+0.25,z-s*0.06),box(0.3,0.16,0.18,dark,0,Y,z-s*0.2));
+          for(const q of[-1,1]){const x1=q*0.12,z1=z-s*0.28,x2=q*1.02,z2=z-s*0.86,len=Math.hypot(x2-x1,z2-z1),a=box(len,0.1,0.13,yellow,(x1+x2)/2,Y,(z1+z2)/2);a.rotation.y=-Math.atan2(z2-z1,x2-x1);g.add(a);g.add(cyl(0.075,0.1,dark,x2,Y+0.09,z2,14))}}
+        g.add(box(0.3,0.14,3.5,blue,0,3.78,0),box(0.16,0.42,0.26,dark,-0.26,1.45,1.62),box(0.04,0.09,0.05,std(0xb8232f,0.5),-0.36,1.52,1.62,false),box(0.2,0.32,0.26,steel,-0.26,2.0,1.62))}
       else if(A.buehne==="4s"){for(const x of[-2.3,2.3])for(const z of[-1.4,1.4])g.add(box(0.3,2.4,0.3,blue,x,1.2,z));for(const z of[-0.9,0.9])g.add(box(4.8,0.15,0.6,steel,0,1.35,z))}
       else if(A.buehne==="rad"){for(const x of[-6,6])for(const z of[-1.7,1.7])g.add(box(0.5,2.2,0.5,blue,x,1.1,z));g.add(box(d.l,0.01,d.w,mk({color:0x9aa3a9,roughness:.9}),0,0.006,0,false))}
       else{g.add(box(9,0.5,2.8,steel,0,0.25,0));for(const z of[-1.1,1.1])g.add(box(8.5,0.4,0.4,yellow,0,0.7,z))}break}
     case"wasch":g.add(box(d.l,0.02,d.w,mk({color:0x7f98a8,roughness:.25,metalness:.2}),0,0.012,0,false));g.add(box(0.1,2.2,d.w,mk({color:0xdfe3e2}),-d.l/2,1.1,0));break;
     case"buero":{const bw=mk({color:0xf3f3f0,roughness:.8});g.add(box(d.l,3,0.12,bw,0,1.5,d.w/2));g.add(box(d.l,3,0.12,bw,0,1.5,-d.w/2));g.add(box(0.12,3,d.w,bw,-d.l/2,1.5,0));g.add(box(0.12,3,d.w,bw,d.l/2,1.5,0));
-      g.add(box(d.l,0.1,d.w,mk({color:0xd9dcd8}),0,3.05,0,false));g.add(box(d.l*0.6,1.2,0.06,std(0x2a3943,0.08,0.35),0,1.65,d.w/2+0.05));for(const s of[-1,0,1])g.add(box(0.05,1.2,0.08,std(0xe9ebec,0.6),s*d.l*0.3,1.65,d.w/2+0.05,false));for(const s of[-1,1])g.add(box(d.l*0.6+0.05,0.05,0.08,std(0xe9ebec,0.6),0,1.65+s*0.6,d.w/2+0.05,false));g.add(box(0.9,2.1,0.06,mk({color:0x3a4146}),-d.l/2+1,1.05,d.w/2+0.05));break}
+      g.add(box(d.l,0.1,d.w,mk({color:0xd9dcd8}),0,3.05,0,false));g.add(box(d.l*0.6,1.2,0.06,std(0x2a3943,0.08,0.35),0,1.65,d.w/2+0.05));for(const s of[-1,0,1])g.add(box(0.05,1.2,0.08,std(0xe9ebec,0.6),s*d.l*0.3,1.65,d.w/2+0.05,false));for(const s of[-1,1])g.add(box(d.l*0.6+0.05,0.05,0.08,std(0xe9ebec,0.6),0,1.65+s*0.6,d.w/2+0.05,false));g.add(box(0.9,2.1,0.06,mk({color:0x3a4146}),-d.l/2+1,1.05,d.w/2+0.05));
+      const fr=std(0xe9ebec,0.6),al=MAT.alu(),sk=std(0x7d858a,0.7);for(const s of[-1,1])g.add(box(0.07,2.2,0.1,fr,-d.l/2+1+s*0.485,1.1,d.w/2+0.05,false));g.add(box(1.04,0.07,0.1,fr,-d.l/2+1,2.17,d.w/2+0.05,false),box(0.13,0.03,0.05,al,-d.l/2+1.32,1.05,d.w/2+0.11,false));
+      g.add(box(d.l+0.14,0.1,d.w+0.14,sk,0,0.05,0,false),box(d.l+0.2,0.16,d.w+0.2,fr,0,3.08,0));break}
     case"lager":{const y=Math.min(3.2,H-2.3);g.add(box(d.l,0.2,d.w,steel,0,y,0));for(let i=0;i<=Math.floor(d.l/5);i++)for(const z of[-d.w/2+0.3,d.w/2-0.3])g.add(box(0.2,y,0.2,steel,-d.l/2+0.3+i*Math.min(5,d.l-0.6),y/2,z));
-      g.add(box(d.l,1.1,0.05,steel,0,y+0.65,d.w/2));g.add(box(0.05,1.1,d.w,steel,d.l/2,y+0.65,0));break}
+      const rail=(len,put)=>{const n=Math.max(1,Math.round(len/1.4));for(let i=0;i<=n;i++)put(-len/2+i*len/n,0.05,1.1,0.05,0.65);for(const [h,t] of[[1.18,0.05],[0.66,0.035]])put(0,len,t,t,h);put(0,len,0.12,0.012,0.17)};
+      rail(d.l,(u,w,h,t,yy)=>g.add(box(w,h,t,yellow,u,y+yy,d.w/2-0.03)));rail(d.w,(u,w,h,t,yy)=>g.add(box(t,h,w,yellow,d.l/2-0.03,y+yy,u)));break}
     case"rund":{const m=mk({color:0xd9b25a,roughness:.95});for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.CylinderGeometry(0.72,0.72,1.2,14),m);c.rotation.x=Math.PI/2;c.position.set(-2.25+i*1.5,0.75+k*1.45,-0.65+j*1.3);c.castShadow=true;g.add(c)}break}
     case"quader":{const m=mk({color:0xcfa64a,roughness:.95});for(let i=0;i<2;i++)for(let j=0;j<2;j++)for(let k=0;k<4;k++)g.add(box(2.3,0.85,1.15,m,-1.2+i*2.4,0.45+k*0.9,-0.6+j*1.2));break}
     case"pal":{const m=mk({color:0xa67c52,roughness:.9}),bx=mk({color:0xc9b79a,roughness:.9});for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(let k=0;k<2;k++){g.add(box(1.15,0.14,0.75,m,-1.8+i*1.2,0.07+k*1.2,-0.4+j*0.8));g.add(box(1.1,1.0,0.7,bx,-1.8+i*1.2,0.64+k*1.2,-0.4+j*0.8))}break}
     case"pkw":return vehicleMesh({k:"pkw",c:0xd0d6db});
-    case"werkbank":g.add(box(2,0.08,0.8,mk({color:0x8c6a4a}),0,0.86,0));for(const x of[-0.9,0.9])for(const z of[-0.3,0.3])g.add(box(0.08,0.82,0.08,steel,x,0.41,z));break;
-    case"regal":{const o=mk({color:0xd9741c});for(let i=0;i<4;i++)g.add(box(d.l,0.12,d.w,o,0,0.4+i*(d.h-0.5)/3,0));for(let i=0;i<=3;i++)for(const z of[-d.w/2,d.w/2])g.add(box(0.08,d.h,0.08,blue,-d.l/2+i*d.l/3,d.h/2,z));break}
+    case"werkbank":g.add(box(2,0.08,0.8,mk({color:0x8c6a4a}),0,0.86,0));for(const x of[-0.9,0.9])for(const z of[-0.3,0.3])g.add(box(0.08,0.82,0.08,steel,x,0.41,z));
+      {const pn=mk({color:0x2c68ae,roughness:.5}),fr=mk({color:0xc9ced2,roughness:.5});g.add(box(0.62,0.62,0.66,pn,0.52,0.5,0));for(let i=0;i<4;i++)g.add(box(0.56,0.13,0.02,fr,0.52,0.27+i*0.15,0.34,false),box(0.22,0.015,0.03,dark,0.52,0.31+i*0.15,0.36,false));g.add(box(1.8,0.03,0.6,steel,0,0.22,0,false));
+        g.add(box(2,0.95,0.03,fr,0,1.55,-0.38));for(let i=0;i<9;i++)g.add(box(0.035,0.2+(i*7%5)*0.05,0.025,i%3?dark:std(0xb8232f,0.5),-0.82+i*0.2,1.62-(i*7%5)*0.025,-0.35,false));
+        g.add(box(0.16,0.12,0.2,pn,-0.6,0.96,0.2),box(0.13,0.05,0.05,steel,-0.6,1.05,0.28),box(0.13,0.05,0.05,steel,-0.6,1.05,0.36),rod([-0.6,0.98,0.3],[-0.6,0.98,0.5],0.016,steel))}break;
+    case"regal":{const o=mk({color:0xd9741c});for(let i=0;i<4;i++)g.add(box(d.l,0.12,d.w,o,0,0.4+i*(d.h-0.5)/3,0));for(let i=0;i<=3;i++)for(const z of[-d.w/2,d.w/2])g.add(box(0.08,d.h,0.08,blue,-d.l/2+i*d.l/3,d.h/2,z));
+      const wd=mk({color:0xa67c52,roughness:.9}),wr=[0xc9a878,0xb8946a,0xd8dde0,0x6f8fae,0xbfa27c].map(c=>mk({color:c,roughness:.85})),r=E.rng(11+Math.round(d.l*10)),fh=(d.h-0.5)/3,n=Math.max(1,Math.floor(d.l/1.25)),dw=Math.min(0.9,d.w-0.1);
+      for(let k=0;k<3;k++)for(let i=0;i<n;i++){if(r()<0.22)continue;const x=-d.l/2+(i+0.5)*d.l/n,hh=Math.min(fh-0.3,0.45+r()*0.7),y=0.46+k*fh;if(hh<0.15)continue;g.add(box(1.0,0.12,dw,wd,x,y+0.06,0),box(0.94,hh-0.1,dw-0.06,wr[Math.floor(r()*5)],x,y+0.12+(hh-0.1)/2,0))}
+      break}
     case"raum":{const hh=Math.min(d.h,H-0.2);const wm=mk({color:0xf3f3f0,roughness:.8});const t=0.12,dw=Math.min(1,d.l-0.6);
       g.add(box(d.l,hh,t,wm,0,hh/2,-d.w/2));g.add(box(t,hh,d.w,wm,-d.l/2,hh/2,0));g.add(box(t,hh,d.w,wm,d.l/2,hh/2,0));
       const sx=-d.l/2+0.4+dw;const a=sx-dw-(-d.l/2),b=d.l/2-sx;if(a>0.05)g.add(box(a,hh,t,wm,-d.l/2+a/2,hh/2,d.w/2));g.add(box(b,hh,t,wm,sx+b/2,hh/2,d.w/2));if(hh>2.3)g.add(box(dw,hh-2.1,t,wm,sx-dw/2,2.1+(hh-2.1)/2,d.w/2));
