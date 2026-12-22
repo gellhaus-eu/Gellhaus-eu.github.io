@@ -2917,7 +2917,7 @@ $("fotoSave").onclick=async()=>{const c=$("fotoC");const name="gellhaus-halle-ho
    Adresse -> Koordinate (OpenStreetMap Nominatim, nur auf Klick), Luftbild als WMS-Ausschnitt in ETRS89/UTM32 (EPSG:25832).
    Niedersachsen: LGLN DOP20 (CC BY 4.0), NRW: Geobasis NRW DOP (dl-de/zero-2-0), sonst Karte von basemap.de (BKG, CC BY 4.0).
    Nichts wird ohne Klick geladen. Gespeichert wird nur die Lage (S.lb), nie die eingegebene Straße. */
-const LB_ON=(()=>{try{const q=new URLSearchParams(location.search).get("luftbild");if(q==="0"){localStorage.removeItem("hp_lb");return false}if(q==="1"){localStorage.setItem("hp_lb","1");return true}return window.HP_LB===true||localStorage.getItem("hp_lb")==="1"}catch(e){return window.HP_LB===true}})();
+const LB_ON=(()=>{try{const q=new URLSearchParams(location.search).get("luftbild");if(q==="0"){localStorage.setItem("hp_lb","0");return false}if(q==="1"){localStorage.removeItem("hp_lb");return true}return window.HP_LB!==false&&localStorage.getItem("hp_lb")!=="0"}catch(e){return window.HP_LB!==false}})();
 const LBY=new Date().getFullYear();
 const LBSRC={
   ni:{t:"Luftbild",url:"https://opendata.lgln.niedersachsen.de/doorman/noauth/dop_wms",names:["ni_dop20","dop20","WMS_NI_DOP20","ni_dop"],re:/dop/i,fmt:"image/jpeg",att:`Luftbild © LGLN (${LBY}), CC BY 4.0`},
