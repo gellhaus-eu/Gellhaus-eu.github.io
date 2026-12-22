@@ -137,7 +137,7 @@ h1{font-family:var(--display);font-weight:700;font-stretch:110%;font-size:19px;l
 .sharebar.more{border-top:0;padding-top:0}
 .sharebar .btn.small{padding:6px 11px;font-size:12.5px;min-height:32px}
 .sharebar .btn.more{border-color:transparent;color:var(--blue)}
-.s0 .sharebar{display:none}
+html:not(.efix) .s0 .sharebar{display:none}
 .vars:empty{display:none}
 /* Schriftfeld */
 .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--panel-2);margin:0}
@@ -862,7 +862,8 @@ html.efix .grid{height:100%;align-items:stretch;grid-template-rows:minmax(0,1fr)
 html.efix .stage{align-self:start;display:flex;flex-direction:column;max-height:calc(100% - 14px)}
 html.efix .stage>*{flex:none}
 html.efix .stage>.view:not(:fullscreen){flex:0 1 auto;min-height:180px}
-html.efix #next{white-space:nowrap;padding-inline:20px}
+html.efix #next{white-space:nowrap;padding-inline:20px;min-width:244px}
+html.efix .choices:not(.wide){grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
 html.efix .view:not(:fullscreen){aspect-ratio:auto;max-height:none;height:min(calc(var(--eh) - 152px),52vw)}
 html.efix #cfg{height:100%;min-height:0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#b9c0c7 transparent;padding-right:4px}
 html.efix #stepNav{position:sticky;top:0;z-index:31;background:var(--bg);padding-bottom:10px;margin-bottom:4px}
@@ -1416,7 +1417,7 @@ const $=id=>document.getElementById(id);
 /* Eingebettet auf der Website (iFrame mit automatischer Höhe): keine Höhen nach Fenstergröße, Dialoge erscheinen dort, wo geklickt wurde */
 const EMBED=window.parent!==window&&!(window.claude&&typeof window.claude.use==="function");
 const MOB=document.documentElement.classList.contains("m");
-const EMB={vp:null,onVp:null,fix:false,seat:null,wheel:null};
+const EMB={vp:null,onVp:null,fix:false,wheel:null};
 if(EMBED){document.documentElement.classList.add("embed");document.documentElement.dataset.theme="light";let lastY=0;document.addEventListener("pointerdown",e=>{lastY=e.pageY},true);
   const SM=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){SM.call(this);if(EMB.fix){const v=EMB.vp,a=Math.max(0,v.top),b=Math.min(v.height,v.top+v.height);this.style.top=Math.max(12,Math.min(v.height-this.offsetHeight-12,a+(b-a-this.offsetHeight)/2))+"px";return}const h=this.offsetHeight,H=document.documentElement.getBoundingClientRect().height;this.style.top=Math.max(16,Math.min(H-h-16,lastY-h/2))+"px"}}
 const fmt=(n,d=0)=>n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -1543,7 +1544,7 @@ function go(n){
   if(n!==ST_RESULT){stage=99;$("stageCap").hidden=true;clearInterval(stageTimer)}
   if(go.ready&&MOB)$("cfg").scrollTo({top:0});
   else if(go.ready&&window.innerWidth<900)document.querySelector('[data-step="'+n+'"]').scrollIntoView({block:"start",behavior:"smooth"});
-  else if(go.ready&&EMB.fix){$("cfg").scrollTop=0;EMB.seat()}
+  else if(go.ready&&EMB.fix)$("cfg").scrollTop=0;
   else if(go.ready&&EMBED)document.querySelector(".grid").scrollIntoView({block:"start",behavior:"smooth"});
   draw();
 }
@@ -3617,18 +3618,15 @@ let mqGo=null;
    Die Website meldet den sichtbaren Bereich per postMessage {type:'parentViewport', top, height} (Vorgabe experia 2026-11-12):
    top < 0 heißt, der Planer steht noch tiefer als die Kopfzeile, top > 0 heißt, er ist oben schon ein Stück verdeckt. */
 if(EMBED&&!MOB){
-  const root=document.documentElement,cfg=$("cfg"),mnav=$("mainNav"),stageEl=document.querySelector(".stage"),wrap=document.querySelector(".wrap"),wide=matchMedia("(min-width:901px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
-  const foot=document.createElement("i");foot.style.cssText="position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none";wrap.appendChild(foot);
+  const root=document.documentElement,cfg=$("cfg"),mnav=$("mainNav"),stageEl=document.querySelector(".stage"),wide=matchMedia("(min-width:901px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
   let vp=null,restT=0,eh=0,up=0;
   const lift=v=>{if(v!==up){up=v;mnav.style.transform=v?`translateY(${-v}px)`:""}};
   function layout(){const on=!!vp&&wide.matches&&vp.height>=460;if(on&&vp.height!==eh){eh=vp.height;root.style.setProperty("--eh",eh+"px")}
     if(on!==EMB.fix){EMB.fix=on;root.classList.toggle("efix",on);if(!on)lift(0);window.dispatchEvent(new Event("resize"))}}
-  /* Nur beim Schrittwechsel: Planer unter die Kopfzeile holen. Chrome und Edge können das direkt, für Safari braucht es alignFrame auf der Website. */
-  EMB.seat=()=>{if(!EMB.fix||Math.abs(vp.top)<=4)return;foot.scrollIntoView({block:"end",inline:"nearest",behavior:calm.matches?"instant":"smooth"});window.parent.postMessage({type:"alignFrame"},"*")};
   /* Steht die Website still und ragt der Planer unten heraus, rückt die Weiter-Leiste an den sichtbaren Rand */
   const rest=()=>lift(EMB.fix&&vp.top<-4?Math.round(Math.min(-vp.top,vp.height-240)):0);
   addEventListener("message",e=>{if(e.source!==window.parent||!e.data||e.data.type!=="parentViewport")return;const d=e.data;if(vp&&vp.top===+d.top&&vp.height===+d.height)return;
-    vp={top:+d.top,height:+d.height};EMB.vp=vp;layout();if(EMB.onVp)EMB.onVp();if(up>Math.max(0,-vp.top)+8)lift(0);clearTimeout(restT);restT=setTimeout(rest,160)});
+    const first=!vp;vp={top:+d.top,height:+d.height};EMB.vp=vp;layout();if(first){mnav.style.transition="none";rest();setTimeout(()=>mnav.style.transition="",50)}if(EMB.onVp)EMB.onVp();if(up>Math.max(0,-vp.top)+8)lift(0);clearTimeout(restT);restT=setTimeout(rest,160)});
   wide.addEventListener("change",layout);
   /* Mausrad über der Vorschau: zoomt erst nach einem Klick ins Modell (oder mit Strg und beim Aufziehen mit zwei Fingern).
      Sonst scrollt es die Auswahl rechts, und wo dort nichts mehr geht, die Website. */
