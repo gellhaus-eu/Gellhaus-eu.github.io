@@ -1416,7 +1416,7 @@ const $=id=>document.getElementById(id);
 /* Eingebettet auf der Website (iFrame mit automatischer Höhe): keine Höhen nach Fenstergröße, Dialoge erscheinen dort, wo geklickt wurde */
 const EMBED=window.parent!==window&&!(window.claude&&typeof window.claude.use==="function");
 const MOB=document.documentElement.classList.contains("m");
-const EMB={vp:null,onVp:null,fix:false,seat:null};
+const EMB={vp:null,onVp:null,fix:false,seat:null,wheel:null};
 if(EMBED){document.documentElement.classList.add("embed");document.documentElement.dataset.theme="light";let lastY=0;document.addEventListener("pointerdown",e=>{lastY=e.pageY},true);
   const SM=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){SM.call(this);if(EMB.fix){const v=EMB.vp,a=Math.max(0,v.top),b=Math.min(v.height,v.top+v.height);this.style.top=Math.max(12,Math.min(v.height-this.offsetHeight-12,a+(b-a-this.offsetHeight)/2))+"px";return}const h=this.offsetHeight,H=document.documentElement.getBoundingClientRect().height;this.style.top=Math.max(16,Math.min(H-h-16,lastY-h/2))+"px"}}
 const fmt=(n,d=0)=>n.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -2067,7 +2067,7 @@ function initGL(){
       cam.target.x=Math.max(-160,Math.min(160,cam.target.x-ca*dx*k-sa*dy*k/Math.max(0.35,Math.cos(cam.pol))));cam.target.z=Math.max(-160,Math.min(160,cam.target.z+sa*dx*k-ca*dy*k/Math.max(0.35,Math.cos(cam.pol))));reqRender();return}
     {const now=performance.now(),dt=Math.max(1,now-vel.t),da=-dx*0.006,dp=-dy*0.005;if(dt>100){vel.az=0;vel.pol=0}vel.az=vel.az*0.35+0.65*da/dt;vel.pol=vel.pol*0.35+0.65*dp/dt;vel.t=now}cam.az-=dx*0.006;cam.pol=Math.max(0.15,Math.min(inside?1.75:1.45,cam.pol-dy*0.005));reqRender()});
   view.addEventListener("pointerup",e=>{if(drag&&!gateDrag&&!drag.pan&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>=4)startInert();drag=null});view.addEventListener("pointercancel",()=>drag=null);
-  view.addEventListener("wheel",e=>{if(e.target.closest&&e.target.closest(".pop,.cutbar"))return;e.preventDefault();if(WALK.on){if(!WALK.fly){walkLook();WALK.mv=null;WALK.tgt=null;WALK.push=wCl(WALK.push-Math.sign(e.deltaY)*0.9,-3.5,3.5);walkLoop()}return}zoomTo((zA?zT:cam.dist)*(1+Math.sign(e.deltaY)*0.12))},{passive:false});
+  view.addEventListener("wheel",e=>{if(e.target.closest&&e.target.closest(".pop,.cutbar"))return;if(EMB.wheel&&EMB.wheel(e))return;e.preventDefault();if(WALK.on){if(!WALK.fly){walkLook();WALK.mv=null;WALK.tgt=null;WALK.push=wCl(WALK.push-Math.sign(e.deltaY)*0.9,-3.5,3.5);walkLoop()}return}zoomTo((zA?zT:cam.dist)*(1+Math.sign(e.deltaY)*0.12))},{passive:false});
   view.addEventListener("touchstart",e=>{if(e.touches.length===2){pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);drag=null}},{passive:true});
   view.addEventListener("touchmove",e=>{if(e.touches.length===2&&pinch&&!WALK.on){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);cam.dist=Math.max(12,Math.min(220,cam.dist*pinch/d));pinch=d;reqRender()}},{passive:true});
   view.addEventListener("touchend",()=>pinch=null);
@@ -3611,35 +3611,36 @@ let mqGo=null;
 })();
 
 /* Eingebettet auf gellhaus.eu, ab 901 px Breite: Der iFrame ist genau so hoch wie der sichtbare Bereich der Website.
-   Die Vorschau steht damit von selbst fest, rechts scrollt nur #cfg. Erst wenn die Auswahl am Ende ist, scrollt die Website weiter.
+   Die Vorschau steht damit von selbst fest, rechts scrollt nur #cfg, und zwar allein durch den Browser: Über #cfg gibt es
+   bewusst keinen Rad-Lauscher und kein Nachrücken, sonst ruckelt es (Safari kann die Website von hier aus gar nicht verschieben).
+   Ist die Auswahl am Ende, scrollt der Browser von selbst die Website weiter.
    Die Website meldet den sichtbaren Bereich per postMessage {type:'parentViewport', top, height} (Vorgabe experia 2026-11-12):
    top < 0 heißt, der Planer steht noch tiefer als die Kopfzeile, top > 0 heißt, er ist oben schon ein Stück verdeckt. */
 if(EMBED&&!MOB){
-  const root=document.documentElement,cfg=$("cfg"),mnav=$("mainNav"),wrap=document.querySelector(".wrap"),wide=matchMedia("(min-width:901px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
+  const root=document.documentElement,cfg=$("cfg"),mnav=$("mainNav"),stageEl=document.querySelector(".stage"),wrap=document.querySelector(".wrap"),wide=matchMedia("(min-width:901px)"),calm=matchMedia("(prefers-reduced-motion:reduce)");
   const foot=document.createElement("i");foot.style.cssText="position:absolute;left:0;bottom:0;width:1px;height:1px;pointer-events:none";wrap.appendChild(foot);
-  let vp=null,canSeat=null,settleT=0,probeT=0,below=false,lastW=0,mode="";
-  const off=()=>vp?vp.top:0,EPS=4;
-  function layout(){const on=!!vp&&wide.matches&&vp.height>=460;if(on)root.style.setProperty("--eh",vp.height+"px");if(on!==EMB.fix){EMB.fix=on;root.classList.toggle("efix",on);if(!on){mnav.style.transform="";wrap.style.paddingTop=""}window.dispatchEvent(new Event("resize"))}}
-  /* Planer einrasten: Unterkante an den unteren Bildschirmrand, die Oberkante sitzt dann genau unter der Kopfzeile.
-     Klappt das im Browser nicht, bleibt es beim normalen Scrollen der Website. */
-  function seat(){if(!EMB.fix||Math.abs(off())<=EPS)return;const t0=off();foot.scrollIntoView({block:"end",inline:"nearest",behavior:calm.matches?"instant":"smooth"});window.parent.postMessage({type:"alignFrame"},"*");
-    if(canSeat===null){clearTimeout(probeT);probeT=setTimeout(()=>{canSeat=Math.abs(off()-t0)>1;settle()},350)}}
-  EMB.seat=seat;
-  /* Erst wenn die Website zur Ruhe kommt, wird einmal nachgesetzt, nicht während des Scrollens */
-  function settle(){if(!EMB.fix)return;const t=off();
-    if(below&&t>EPS&&t<vp.height*.35&&canSeat!==false){below=false;seat();return}
-    below=t<-EPS;const up=t<-EPS?Math.min(-t,vp.height-240):0;mnav.style.transform=up>0?`translateY(${-Math.round(up)}px)`:"";
-    if(canSeat===false){wrap.style.paddingTop=t>EPS&&t<200?t+8+"px":"";cfg.style.overflowY=t<-40&&cfg.scrollTop<1?"hidden":""}}
+  let vp=null,restT=0,eh=0,up=0;
+  const lift=v=>{if(v!==up){up=v;mnav.style.transform=v?`translateY(${-v}px)`:""}};
+  function layout(){const on=!!vp&&wide.matches&&vp.height>=460;if(on&&vp.height!==eh){eh=vp.height;root.style.setProperty("--eh",eh+"px")}
+    if(on!==EMB.fix){EMB.fix=on;root.classList.toggle("efix",on);if(!on)lift(0);window.dispatchEvent(new Event("resize"))}}
+  /* Nur beim Schrittwechsel: Planer unter die Kopfzeile holen. Chrome und Edge können das direkt, für Safari braucht es alignFrame auf der Website. */
+  EMB.seat=()=>{if(!EMB.fix||Math.abs(vp.top)<=4)return;foot.scrollIntoView({block:"end",inline:"nearest",behavior:calm.matches?"instant":"smooth"});window.parent.postMessage({type:"alignFrame"},"*")};
+  /* Steht die Website still und ragt der Planer unten heraus, rückt die Weiter-Leiste an den sichtbaren Rand */
+  const rest=()=>lift(EMB.fix&&vp.top<-4?Math.round(Math.min(-vp.top,vp.height-240)):0);
   addEventListener("message",e=>{if(e.source!==window.parent||!e.data||e.data.type!=="parentViewport")return;const d=e.data;if(vp&&vp.top===+d.top&&vp.height===+d.height)return;
-    vp={top:+d.top,height:+d.height};EMB.vp=vp;if(vp.top<-EPS)below=true;layout();if(EMB.onVp)EMB.onVp();clearTimeout(settleT);settleT=setTimeout(settle,140)});
+    vp={top:+d.top,height:+d.height};EMB.vp=vp;layout();if(EMB.onVp)EMB.onVp();if(up>Math.max(0,-vp.top)+8)lift(0);clearTimeout(restT);restT=setTimeout(rest,160)});
   wide.addEventListener("change",layout);
-  const push=dy=>cfg.scrollBy({top:dy,behavior:Math.abs(dy)>=60&&!calm.matches?"smooth":"instant"}),room=dy=>dy>0?cfg.scrollTop+cfg.clientHeight<cfg.scrollHeight-1:cfg.scrollTop>0;
-  addEventListener("wheel",e=>{if(!EMB.fix||e.ctrlKey||!e.cancelable||document.fullscreenElement||document.querySelector("dialog[open]")||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
-    const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?cfg.clientHeight:1),t=off(),now=performance.now(),fresh=now-lastW>180;lastW=now;if(fresh)mode="";
-    if(fresh&&canSeat!==false&&(dy>0&&t<-EPS||dy<0&&t>EPS)){mode="seat";seat()}
-    if(mode==="seat"){if(canSeat===false){mode="";return}e.preventDefault();e.stopImmediatePropagation();if(Math.abs(t)<=EPS&&room(dy))push(dy);return}
-    if(view.contains(e.target)||cfg.contains(e.target))return;
-    if(room(dy)){e.preventDefault();push(dy)}},{passive:false,capture:true});
+  /* Mausrad über der Vorschau: zoomt erst nach einem Klick ins Modell (oder mit Strg und beim Aufziehen mit zwei Fingern).
+     Sonst scrollt es die Auswahl rechts, und wo dort nichts mehr geht, die Website. */
+  let act=false,goal=0,run=0;view.addEventListener("pointerdown",()=>act=true);view.addEventListener("pointerleave",e=>{if(!e.buttons)act=false});
+  const glide=()=>{const d=goal-cfg.scrollTop;if(Math.abs(d)<1.5){cfg.scrollTop=goal;run=0;return}cfg.scrollTop+=d*.24+Math.sign(d)*.5;run=requestAnimationFrame(glide)};
+  EMB.wheel=e=>{if(!EMB.fix||document.fullscreenElement||e.ctrlKey||e.metaKey||act&&view.contains(e.target))return false;
+    if(Math.abs(e.deltaY)<=Math.abs(e.deltaX)||vp.top<-4&&e.deltaY>0)return true;
+    const dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?cfg.clientHeight:1),max=cfg.scrollHeight-cfg.clientHeight,from=run?goal:cfg.scrollTop,to=Math.max(0,Math.min(max,from+dy));
+    if(Math.abs(to-from)<1)return true;if(e.cancelable)e.preventDefault();goal=to;
+    if(Math.abs(dy)<50||calm.matches){if(run){cancelAnimationFrame(run);run=0}cfg.scrollTop=to}else if(!run)run=requestAnimationFrame(glide);return true};
+  stageEl.addEventListener("wheel",e=>{if(!view.contains(e.target))EMB.wheel(e)},{passive:false});
+  document.querySelectorAll("#caption .hint").forEach(h=>h.textContent=h.textContent.replace("Rollen zoomt","nach einem Klick zoomt das Mausrad"));
   window.parent.postMessage({type:"requestViewport"},"*");
 }
 /* ---------- Start ---------- */
